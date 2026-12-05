@@ -1,0 +1,9 @@
+{
+  "resources/branding/wenxin/symbol.svg": "c40587c0c1c08745cf731f1da55ea7917e9b570ee9358195c0231efad819da4f",
+  "resources/branding/wenxin/symbol-black.svg": "bc65d07c30cdd6ad78e464b18a17b385308fc5c02b69a599bca5bbb56e50955a",
+  "resources/branding/wenxin/symbol-white.svg": "47d28d0f94ca8728e158b99e40bb6f487c80640b389af23c816c6f3200a42608",
+  "resources/branding/wenxin/app-icon.svg": "da94be14b93dff9fc0ff284fd8fa9a0e819ca3d01a67eb2bd36e8f38b49a649d",
+  "resources/macos/icons/Inkora.icns": "6a751588b97b6dc4801a0b8327f89eed6f52f130c455c5a7fa5b8c7862311378",
+  "resources/macos/icons/InkoraTemplate.pdf": "07a288f64603d8b66fa192d4cac58c07e692bd0bbbec4a80b0fe97e7385a438b",
+  "resources/macos/icons/InkoraSourceTemplate.tiff": "1275e34bf21f04dd6987a57d1b5e671cd499599551c13837e0511f528fd6cbcd"
+}

@@ -1,0 +1,209 @@
+{
+  "format_version": 1,
+  "observed_on": "2026-12-04",
+  "artifact": "ReleaseSafe developer Inkora.app; not installed by this audit",
+  "audit_script_sha256": "45d0682c28535d163fa4fe4d84ee01bb3c9bef83893ea6b4300f46a88b755f7b",
+  "images": [
+    {
+      "path": "${BUNDLE}/Contents/Applications/Inkora Settings.app/Contents/MacOS/InkoraSettings",
+      "bundled": true,
+      "bytes": 2895968,
+      "sha256": "98339f7ba2485a73b1faaac9b106fd97e28e39089fc8efd6f1ebf44da1471916",
+      "architecture": "arm64",
+      "rpaths": [
+        "/opt/homebrew/Cellar/librime/1.18.0/lib"
+      ]
+    },
+    {
+      "path": "${BUNDLE}/Contents/MacOS/Inkora",
+      "bundled": true,
+      "bytes": 2804336,
+      "sha256": "c27969ce562d2aa3aba018d78e54e60f18194ad459466645903ac857850142c2",
+      "architecture": "arm64",
+      "rpaths": [
+        "/opt/homebrew/Cellar/librime/1.18.0/lib"
+      ]
+    },
+    {
+      "path": "/opt/homebrew/Cellar/capnp/1.5.0_1/lib/libcapnp.1.5.0.dylib",
+      "bundled": false,
+      "bytes": 647088,
+      "sha256": "cffc5c82afbaab9d8adcaec8908488e36bbcba7c06bc03a83fb50d5faf85c6db",
+      "architecture": "arm64",
+      "rpaths": [
+        "@loader_path/../lib"
+      ]
+    },
+    {
+      "path": "/opt/homebrew/Cellar/capnp/1.5.0_1/lib/libkj.1.5.0.dylib",
+      "bundled": false,
+      "bytes": 545760,
+      "sha256": "e156186664d8e43401b197a6aa74be5b5eb28968f662b5aea5a140ddd2355359",
+      "architecture": "arm64",
+      "rpaths": [
+        "@loader_path/../lib"
+      ]
+    },
+    {
+      "path": "/opt/homebrew/Cellar/fmt/12.2.1/lib/libfmt.12.2.1.dylib",
+      "bundled": false,
+      "bytes": 158128,
+      "sha256": "08e7dfa0b2fd39fca232d44a7f1b4c9969ef1c702cc8635fd4d1a8f0cb2ca941",
+      "architecture": "arm64",
+      "rpaths": []
+    },
+    {
+      "path": "/opt/homebrew/Cellar/leveldb/1.23_2/lib/libleveldb.1.23.0.dylib",
+      "bundled": false,
+      "bytes": 276624,
+      "sha256": "a7e3a6509089c88da2bec658ec16e5b5ade302c86e0ede169181672979070408",
+      "architecture": "arm64",
+      "rpaths": [
+        "@loader_path/../lib"
+      ]
+    },
+    {
+      "path": "/opt/homebrew/Cellar/librime/1.18.0/lib/librime.1.18.0.dylib",
+      "bundled": false,
+      "bytes": 2712224,
+      "sha256": "1af8b00dc02aca25d6d6387f0a30230c4605488daee3fdcea0198abfacfc867a",
+      "architecture": "arm64",
+      "rpaths": [
+        "@loader_path/../lib",
+        "@loader_path/.."
+      ]
+    },
+    {
+      "path": "/opt/homebrew/Cellar/librime/1.18.0/lib/rime-plugins/librime-lua.dylib",
+      "bundled": false,
+      "bytes": 1620528,
+      "sha256": "79965cbf660aa2cc75b5682a5c67af3118b03d2405b92636c098196559dc9ccb",
+      "architecture": "arm64",
+      "rpaths": [
+        "@loader_path/../lib",
+        "@loader_path/.."
+      ]
+    },
+    {
+      "path": "/opt/homebrew/Cellar/librime/1.18.0/lib/rime-plugins/librime-octagram.dylib",
+      "bundled": false,
+      "bytes": 105712,
+      "sha256": "0b2d7db0d3705d54b449f08d902c005ddec5312496f7d058e7ab1097220b3909",
+      "architecture": "arm64",
+      "rpaths": [
+        "@loader_path/../lib",
+        "@loader_path/.."
+      ]
+    },
+    {
+      "path": "/opt/homebrew/Cellar/librime/1.18.0/lib/rime-plugins/librime-predict.dylib",
+      "bundled": false,
+      "bytes": 187696,
+      "sha256": "73eb163991a426e376a2a312f7fa1dd0989ff81300804de26af90f889423d583",
+      "architecture": "arm64",
+      "rpaths": [
+        "@loader_path/../lib",
+        "@loader_path/.."
+      ]
+    },
+    {
+      "path": "/opt/homebrew/Cellar/librime/1.18.0/lib/rime-plugins/librime-proto.dylib",
+      "bundled": false,
+      "bytes": 60080,
+      "sha256": "7995d1f3deaca97ced51f0b4b8268389e736121c1d3775b39a3f98c832fb8e75",
+      "architecture": "arm64",
+      "rpaths": [
+        "@loader_path/../lib",
+        "@loader_path/.."
+      ]
+    },
+    {
+      "path": "/opt/homebrew/Cellar/lua/5.5.1/lib/liblua.5.5.1.dylib",
+      "bundled": false,
+      "bytes": 232048,
+      "sha256": "5c0d8473857115d0d8d42a67af3853b05b990d19dc665c05325bca0562eb54c4",
+      "architecture": "arm64",
+      "rpaths": []
+    },
+    {
+      "path": "/opt/homebrew/Cellar/marisa/0.3.1/lib/libmarisa.0.3.1.dylib",
+      "bundled": false,
+      "bytes": 170864,
+      "sha256": "14caf913aa43e298dfec73fcefc10caf547f0ef92e6d49a25799413f925d35d5",
+      "architecture": "arm64",
+      "rpaths": [
+        "@loader_path/../lib"
+      ]
+    },
+    {
+      "path": "/opt/homebrew/Cellar/opencc/1.4.2/lib/libopencc.1.4.2.dylib",
+      "bundled": false,
+      "bytes": 800672,
+      "sha256": "1dacf5092eba9aa835da88b1843da73f99959ff98872958af8357f3459969857",
+      "architecture": "arm64",
+      "rpaths": [
+        "@loader_path/../lib"
+      ]
+    },
+    {
+      "path": "/opt/homebrew/Cellar/snappy/1.3.1/lib/libsnappy.1.3.1.dylib",
+      "bundled": false,
+      "bytes": 63552,
+      "sha256": "17a69e7cc4be755c1cd2cbe6e5ac807a4d8bc1b53272262ceae44649191ae07e",
+      "architecture": "arm64",
+      "rpaths": []
+    },
+    {
+      "path": "/opt/homebrew/Cellar/spdlog/1.17.0/lib/libspdlog.1.17.0.dylib",
+      "bundled": false,
+      "bytes": 435136,
+      "sha256": "b7cd3c16f3a06f952e5016396fa1d403c5b112141901926b614a7658e96106e8",
+      "architecture": "arm64",
+      "rpaths": []
+    },
+    {
+      "path": "/opt/homebrew/Cellar/yaml-cpp/0.9.0/lib/libyaml-cpp.0.9.0.dylib",
+      "bundled": false,
+      "bytes": 332128,
+      "sha256": "7521cab0d780ff7be606c0b47c8337c102be9e9cc29d8fd394d0e7035002afbb",
+      "architecture": "arm64",
+      "rpaths": []
+    }
+  ],
+  "signatures": [
+    {
+      "bundle": ".",
+      "valid": true,
+      "ad_hoc": true,
+      "team_identifier": "not set"
+    },
+    {
+      "bundle": "Contents/Applications/Inkora Settings.app",
+      "valid": true,
+      "ad_hoc": true,
+      "team_identifier": "not set"
+    }
+  ],
+  "observed_rime_plugin_candidates": [
+    "/opt/homebrew/Cellar/librime/1.18.0/lib/rime-plugins/librime-lua.dylib",
+    "/opt/homebrew/Cellar/librime/1.18.0/lib/rime-plugins/librime-octagram.dylib",
+    "/opt/homebrew/Cellar/librime/1.18.0/lib/rime-plugins/librime-predict.dylib",
+    "/opt/homebrew/Cellar/librime/1.18.0/lib/rime-plugins/librime-proto.dylib"
+  ],
+  "external_image_count": 15,
+  "unresolved_load_count": 0,
+  "external_rpaths": [
+    "/opt/homebrew/Cellar/capnp/1.5.0_1/lib/../lib",
+    "/opt/homebrew/Cellar/leveldb/1.23_2/lib/../lib",
+    "/opt/homebrew/Cellar/librime/1.18.0/lib",
+    "/opt/homebrew/Cellar/librime/1.18.0/lib/..",
+    "/opt/homebrew/Cellar/librime/1.18.0/lib/../lib",
+    "/opt/homebrew/Cellar/librime/1.18.0/lib/rime-plugins/..",
+    "/opt/homebrew/Cellar/librime/1.18.0/lib/rime-plugins/../lib",
+    "/opt/homebrew/Cellar/marisa/0.3.1/lib/../lib",
+    "/opt/homebrew/Cellar/opencc/1.4.2/lib/../lib"
+  ],
+  "observed_dependency_graph_portable": false,
+  "scope": "Read-only thin-image static load graph plus adjacent Rime plugin candidates. System shared-cache images are not opened. No code is loaded; the audited bundle and input-source settings are unchanged. Does not establish dlopen completeness, architecture/deployment compatibility, license approval, Developer ID signing or notarization.",
+  "license_review": "Pending; observed binary hashes are an inventory, not redistribution approval or runtime enforcement."
+}

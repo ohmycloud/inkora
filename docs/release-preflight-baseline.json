@@ -1,0 +1,220 @@
+{
+  "format_version": 1,
+  "observed_on": "2026-12-06",
+  "scope": "Read-only metadata/dependency/individual-signature preflight; not runtime compatibility or release approval",
+  "implementation_sha256": {
+    "tools/release_preflight.py": "98613ad503735d4848248e494a137c9c5e20295331ede09dee76372ad4c56daf",
+    "tools/release_audit.py": "45d0682c28535d163fa4fe4d84ee01bb3c9bef83893ea6b4300f46a88b755f7b",
+    "tests/test_portable_bundle.py": "09a8cf8bf252591d6286bbcf5ab90e824253dd5ab74c587ce6fe2d6147e047d4",
+    "build.zig": "573805eb9cd76a5401324664d53a1acf988d90814e87aa46644a38381afb6b45"
+  },
+  "observed_compatibility": {
+    "passed": true,
+    "target_architecture": "arm64",
+    "requested_minimum_macos": "27.2.1",
+    "effective_minimum_macos": "27.2.1",
+    "issues": []
+  },
+  "observed_images": [
+    {
+      "path": "Contents/Applications/Inkora Settings.app/Contents/MacOS/InkoraSettings",
+      "architecture": "arm64",
+      "sha256": "12e48dd1af2cb3c18bcb53cd91fe59f2f9e5ca33a445fecb7cb642619db7bfe4",
+      "command": "LC_BUILD_VERSION",
+      "platform": "macOS",
+      "minimum_macos": "27.2.1",
+      "sdk": "27.2"
+    },
+    {
+      "path": "Contents/Frameworks/libfmt.12.2.1.dylib",
+      "architecture": "arm64",
+      "sha256": "29b6d512ce1d1b4cacdc98f52fae0dbf6c6dfd761d1b7ac836e1ead9ccfb07d8",
+      "command": "LC_BUILD_VERSION",
+      "platform": "macOS",
+      "minimum_macos": "27.2",
+      "sdk": "27.2"
+    },
+    {
+      "path": "Contents/Frameworks/libleveldb.1.23.0.dylib",
+      "architecture": "arm64",
+      "sha256": "03f099e8ef64c6cf8e800468a85749a751b4f9a21a9907cd662385ddc4b7aea0",
+      "command": "LC_BUILD_VERSION",
+      "platform": "macOS",
+      "minimum_macos": "27.0",
+      "sdk": "27.0"
+    },
+    {
+      "path": "Contents/Frameworks/libmarisa.0.3.1.dylib",
+      "architecture": "arm64",
+      "sha256": "2d1135cf773ffc4cfd64cfd9a2faac69c6fcc9b280aeee52291bc80d93f6ffa5",
+      "command": "LC_BUILD_VERSION",
+      "platform": "macOS",
+      "minimum_macos": "27.0",
+      "sdk": "27.0"
+    },
+    {
+      "path": "Contents/Frameworks/libopencc.1.4.2.dylib",
+      "architecture": "arm64",
+      "sha256": "dcb31f4a9b72e4e44de7ab466473a3d131b06979ddcd736a50edd53106b2bf09",
+      "command": "LC_BUILD_VERSION",
+      "platform": "macOS",
+      "minimum_macos": "27.0",
+      "sdk": "27.0"
+    },
+    {
+      "path": "Contents/Frameworks/librime.1.18.0.dylib",
+      "architecture": "arm64",
+      "sha256": "f9f38dcbcff48a65b9ecc2ac7ddb13605cd24ae307d940cc613c45a6520255cb",
+      "command": "LC_BUILD_VERSION",
+      "platform": "macOS",
+      "minimum_macos": "27.0",
+      "sdk": "27.2"
+    },
+    {
+      "path": "Contents/Frameworks/libsnappy.1.3.1.dylib",
+      "architecture": "arm64",
+      "sha256": "3ae1bf51dd23af3fcaaff63530ea58af97d39e6e90731f931e2d1d620f8ece83",
+      "command": "LC_BUILD_VERSION",
+      "platform": "macOS",
+      "minimum_macos": "27.0",
+      "sdk": "27.0"
+    },
+    {
+      "path": "Contents/Frameworks/libspdlog.1.17.0.dylib",
+      "architecture": "arm64",
+      "sha256": "741c964daeaaf3cfc7dee2d6625a0949960211f172e5aabd1b5e39ee2db37cce",
+      "command": "LC_BUILD_VERSION",
+      "platform": "macOS",
+      "minimum_macos": "27.0",
+      "sdk": "27.0"
+    },
+    {
+      "path": "Contents/Frameworks/libyaml-cpp.0.9.0.dylib",
+      "architecture": "arm64",
+      "sha256": "fa9464a98b5c75f484cb986f6c4162ab68cdf001d0bbe09516abe0d92f04b732",
+      "command": "LC_BUILD_VERSION",
+      "platform": "macOS",
+      "minimum_macos": "27.0",
+      "sdk": "27.0"
+    },
+    {
+      "path": "Contents/MacOS/Inkora",
+      "architecture": "arm64",
+      "sha256": "b2080fecc6e3c3338d93ce4d32a5af4c0d2bbb9775d8485401d524df315730ee",
+      "command": "LC_BUILD_VERSION",
+      "platform": "macOS",
+      "minimum_macos": "27.2.1",
+      "sdk": "27.2"
+    }
+  ],
+  "app_minimum_versions": [
+    {
+      "path": ".",
+      "minimum_macos": "27.2.1"
+    },
+    {
+      "path": "Contents/Applications/Inkora Settings.app",
+      "minimum_macos": "27.2.1"
+    }
+  ],
+  "image_signatures_valid": true,
+  "image_signatures_ad_hoc": true,
+  "app_signatures_valid": true,
+  "uninventoried_images": [],
+  "signing_environment": {
+    "probe_succeeded": true,
+    "valid_developer_id_application_count": 0
+  },
+  "release_gates": {
+    "local_binary_compatibility": "passed",
+    "developer_id_timestamp_and_hardened_runtime": "pending",
+    "entitlements_and_runtime_signing_acceptance": "pending",
+    "complete_license_and_corresponding_source_review": "pending",
+    "notarization_and_gatekeeper_acceptance": "pending",
+    "clean_machine_and_supported_os_acceptance": "pending",
+    "physical_app_display_spaces_voiceover_acceptance": "pending"
+  },
+  "release_ready": false,
+  "checks": [
+    {
+      "check": "format",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "build-debug",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "test-debug",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "final-format",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "final-build-debug",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "final-test-debug",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "zig-preflight",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "original",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "relocated",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "older-os-refusal",
+      "exit_code": 2,
+      "expected_exit_code": 2
+    },
+    {
+      "check": "other-architecture-refusal",
+      "exit_code": 2,
+      "expected_exit_code": 2
+    },
+    {
+      "check": "strict-release-refusal",
+      "exit_code": 2,
+      "expected_exit_code": 2
+    },
+    {
+      "check": "existing-output-refusal",
+      "exit_code": 1,
+      "expected_exit_code": 1
+    },
+    {
+      "check": "bundle-output-refusal",
+      "exit_code": 1,
+      "expected_exit_code": 1
+    },
+    {
+      "check": "invalid-image-signature",
+      "exit_code": 2,
+      "expected_exit_code": 2
+    }
+  ],
+  "policy_regression_tests": 32,
+  "original_artifact_file_tree_unchanged": true,
+  "installed_executable_and_personal_config_unchanged": true,
+  "production_endpoint_reachable": true,
+  "evidence_directory": ".zig-cache/inkora-release-preflight-20261206"
+}

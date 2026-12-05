@@ -1,0 +1,84 @@
+const std = @import("std");
+const cli = @import("cli.zig");
+const config = @import("core/ime_config.zig");
+const RimeEngine = @import("engines/rime/engine.zig").RimeEngine;
+const App = @import("core/app.zig").App(RimeEngine);
+
+/// Owns one runtime and canonical paths. Move into its final location before
+/// handing out engine pointers. IO and host Init outlive this owner.
+pub const Started = struct {
+    paths: cli.Paths,
+    engine: RimeEngine,
+    selected: config.Config,
+    owned_font: ?[]u8 = null,
+    fallback_reason: ?anyerror = null,
+
+    pub fn open(init: std.process.Init, requested: config.Config, bootstrap_shared: []const u8, temporary: bool, user_override: ?[]const u8, deploy: bool) !Started {
+        try requested.validate();
+        return openProfile(init, requested, bootstrap_shared, temporary, user_override, deploy) catch |err| {
+            if (requested.profile != .ice or !requested.fallback_to_bootstrap) return err;
+            // Recovery uses a separate bootstrap workspace, never failed Ice data.
+            var recovered = try openProfile(init, .{ .candidate = requested.candidate }, bootstrap_shared, temporary, null, true);
+            recovered.fallback_reason = err;
+            return recovered;
+        };
+    }
+
+    fn openProfile(init: std.process.Init, selected: config.Config, bootstrap_shared: []const u8, temporary: bool, user_override: ?[]const u8, deploy: bool) !Started {
+        const options: cli.Options = .{
+            .profile = selected.profile,
+            .schema = selected.schemaId(),
+            .shared_data = if (selected.profile == .ice) selected.shared_data else bootstrap_shared,
+            .user_data = user_override,
+        };
+        var paths = try cli.Paths.init(init, options, temporary);
+        errdefer paths.deinit();
+        var engine = try RimeEngine.initialize(init.gpa, .{ .io = init.io, .shared_data_dir = paths.shared, .user_data_dir = paths.user, .required_modules = options.requiredModules() });
+        errdefer engine.deinitialize();
+        if (deploy) try engine.deploy();
+        // Deployment's maintenance boolean alone does not establish a schema.
+        var client = try App.init(&engine, selected.schemaId());
+        defer client.deinit();
+        try client.configure(selected.defaults);
+        // Destroy the validation session before moving the engine's map value.
+        client.deinit();
+        std.debug.assert(engine.sessions.count() == 0);
+        var retained = selected;
+        retained.shared_data = if (selected.profile == .ice) paths.shared else null;
+        const font = if (selected.candidate.font_family) |name| try init.gpa.dupe(u8, name) else null;
+        retained.candidate.font_family = font;
+        return .{ .paths = paths, .engine = engine, .selected = retained, .owned_font = font };
+    }
+
+    pub fn deinit(self: *Started) void {
+        self.engine.deinitialize();
+        if (self.owned_font) |font| self.paths.allocator.free(font);
+        self.paths.deinit();
+    }
+
+    /// Diagnostic-only fixed fixture in a disposable workspace. Normal startup
+    /// only validates schema identity; it never types or commits test text.
+    pub fn checkFixture(self: *Started) !void {
+        var client = try App.init(&self.engine, self.selected.schemaId());
+        defer client.deinit();
+        try client.configure(self.selected.defaults);
+        if (self.selected.defaults.ascii) {
+            if (try client.processKey(.{ .code = 'a' })) return error.AsciiBypassFailed;
+            return;
+        }
+        const flypy = std.mem.eql(u8, self.selected.schemaId(), "double_pinyin_flypy");
+        try client.typePinyin(if (flypy) "vsgo" else "zhongguo");
+        var context = try client.context();
+        defer context.deinit();
+        const expected = if (self.selected.profile == .ice and self.selected.defaults.traditional) "中國" else "中国";
+        for (context.candidates, 0..) |candidate, index| {
+            if (!std.mem.eql(u8, candidate.text, expected)) continue;
+            try client.selectCandidate(index);
+            const commit = try client.takeCommit() orelse return error.NoCommit;
+            defer self.engine.allocator.free(commit);
+            if (!std.mem.eql(u8, commit, expected)) return error.CommitMismatch;
+            return;
+        }
+        return error.ExpectedCandidateMissing;
+    }
+};

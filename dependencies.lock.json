@@ -1,0 +1,80 @@
+{
+  "format": 1,
+  "reviewed_on": "2026-12-04",
+  "zig": {
+    "version": "0.17.1",
+    "pin": ".zigversion"
+  },
+  "librime": {
+    "version": "1.18.0",
+    "source": "https://github.com/rime/librime",
+    "revision": "1c0a468e7fff2b2763400abe1e892ed66d08b00e",
+    "license": "BSD-3-Clause",
+    "delivery": "system development library via pkg-config or -Drime-prefix; checked at runtime"
+  },
+  "nanoui": {
+    "version": "0.14.13",
+    "source": "https://github.com/justrach/nanoui",
+    "revision": "29bd2f37b347a8cc9f81b0c38b52580d73eeb92c",
+    "zig_package_hash": "nanoui-0.14.13-we0KMYBiZwDUWsln0omuafR20TJoXw46X5GZmFoxamJk",
+    "minimum_zig_version": "0.17.0",
+    "license": "MIT",
+    "delivery": "lazy Zig Build dependency pinned by revision and package hash; native candidate UI, macOS integration and tests"
+  },
+  "pinyin_simp": {
+    "source": "https://github.com/rime/rime-pinyin-simp",
+    "revision": "0c6861ef7420ee780270ca6d993d18d4101049d0",
+    "file": "resources/schemas/pinyin_simp.dict.yaml",
+    "sha256": "e341598343a0f0f2035bb1aafc34a7f3bb7887deeecb3f60796262aaa2983e6b",
+    "license": "Apache-2.0",
+    "delivery": "vendored, unchanged"
+  },
+  "rime_ice": {
+    "source": "https://github.com/iDvel/rime-ice",
+    "revision": "927e1cf1d3eeb9bf4be85e3f684dba4dd485b6f6",
+    "selected_files": 42,
+    "file_manifest": "src/data/ice_manifest.zig",
+    "license": "GPL-3.0 root plus per-file/source notices; redistribution audit incomplete",
+    "delivery": "explicit local prepare-ice cache only; excluded from default application bundle",
+    "prepared_profile": "v3: unchanged upstream bytes plus separate OpenCC short_circuit, private Lua math and Unicode scalar adapters"
+  },
+  "librime_lua": {
+    "source": "https://github.com/hchunhui/librime-lua",
+    "revision": "40a921789af817afbd8691a2f2a08b63812f1cc0",
+    "source_archive_sha256": "1b44cffcb1770d476089b0aa57a8d564f8bb7f67bfcffd14c17898276de5aee3",
+    "observed_development_plugin_sha256": "79965cbf660aa2cc75b5682a5c67af3118b03d2405b92636c098196559dc9ccb",
+    "observed_lua_version": "5.5.1",
+    "license": "BSD-3-Clause",
+    "delivery": "Homebrew librime 1.18.0 external plugin; formula source pin reviewed; module availability checked through public C ABI, binary hash not enforced at runtime"
+  },
+  "opencc": {
+    "version": "1.4.2",
+    "source": "https://github.com/BYVoid/OpenCC",
+    "revision": "025f371dc76b598d77384fbdab90c937471844d8",
+    "source_archive_sha256": "8e5f5cf7fe195bd9b9be851adc9738c1ef7dc5c24441dd5878a56db4087a9a70",
+    "license": "Apache-2.0",
+    "delivery": "system librime transitive dependency; installed headers, parser and config schema reviewed; no C++ API calls from Inkora"
+  },
+  "squirrel_palettes": {
+    "source": "https://github.com/rime/squirrel",
+    "revision": "5304e300cf5c57eb25b0541440aaf3c9921168b6",
+    "source_file": "data/squirrel.yaml",
+    "source_sha256": "0c563e988cacc8bcc5383a84417a5a6dbf095e73c8e9b394d075c18a3af75fea",
+    "selected_presets": [
+      "aqua",
+      "azure",
+      "luna",
+      "ink",
+      "apathy",
+      "mojave_dark",
+      "solarized_light",
+      "solarized_dark"
+    ],
+    "extracted_file": "resources/themes/squirrel-presets.json",
+    "extracted_sha256": "c957c9277475c5dabbccbafafac6d302b2dcb84689830e9e869a796863ca52ab",
+    "adapted_file": "src/core/rime_palette_data.zig",
+    "adapted_sha256": "baffe52fc680ab8a7821010b705bdb767eb9066fee96b08432d53f6bdcd39e00",
+    "license": "GPL-3.0; retained for adapted palette data",
+    "delivery": "color data compiled into native candidate UI; source subset, credits and license in developer bundle; no Squirrel code or personal configuration imported"
+  }
+}

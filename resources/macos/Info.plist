@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
+    <key>CFBundleExecutable</key><string>Inkora</string>
+    <key>CFBundleIdentifier</key><string>org.inkora.inputmethod.Inkora</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>CFBundleName</key><string>Inkora</string>
+    <key>CFBundleDisplayName</key><string>Inkora</string>
+    <key>CFBundleIconFile</key><string>Inkora.icns</string>
+    <key>CFBundleLocalizations</key><array><string>en</string><string>zh-Hans</string><string>zh-Hant</string></array>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>0.1.0</string>
+    <key>CFBundleVersion</key><string>3</string>
+    <key>LSMinimumSystemVersion</key><string>27.2.1</string>
+    <key>LSUIElement</key><true/>
+    <key>LSBackgroundOnly</key><false/>
+    <key>NSPrincipalClass</key><string>NSApplication</string>
+    <key>InputMethodConnectionName</key><string>Inkora_Connection</string>
+    <key>InputMethodServerControllerClass</key><string>InkoraInputController</string>
+    <key>TISInputSourceID</key><string>org.inkora.inputmethod.Inkora</string>
+    <key>TISIntendedLanguage</key><string>zh-Hans</string>
+    <key>tsInputMethodIconFileKey</key><string>InkoraSourceTemplate.tiff</string>
+    <key>tsInputMethodAlternateIconFileKey</key><string>InkoraSourceTemplate.tiff</string>
+    <key>ComponentInputModeDict</key>
+    <dict>
+        <key>tsInputModeListKey</key>
+        <dict>
+            <key>org.inkora.inputmethod.Inkora.Pinyin</key>
+            <dict>
+                <key>TISInputSourceID</key><string>org.inkora.inputmethod.Inkora.Pinyin</string>
+                <key>TISIntendedLanguage</key><string>zh-Hans</string>
+                <key>tsInputModeMenuIconFileKey</key><string>InkoraTemplate.pdf</string>
+                <key>tsInputModeAlternateMenuIconFileKey</key><string>InkoraTemplate.pdf</string>
+                <key>tsInputModePaletteIconFileKey</key><string>InkoraTemplate.pdf</string>
+                <key>tsInputModeCharacterRepertoireKey</key><array><string>Hans</string></array>
+                <key>tsInputModeDefaultStateKey</key><true/>
+                <key>tsInputModeIsVisibleKey</key><true/>
+                <key>tsInputModePrimaryInScriptKey</key><true/>
+                <key>tsInputModeScriptKey</key><string>smUnicodeScript</string>
+            </dict>
+        </dict>
+        <key>tsVisibleInputModeOrderedArrayKey</key>
+        <array><string>org.inkora.inputmethod.Inkora.Pinyin</string></array>
+    </dict>
+</dict>
+</plist>

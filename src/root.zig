@@ -1,0 +1,40 @@
+pub const engine = @import("core/engine.zig");
+pub const App = @import("core/app.zig").App;
+pub const RimeEngine = @import("engines/rime/engine.zig").RimeEngine;
+pub const RimeConfig = @import("engines/rime/engine.zig").Config;
+pub const bindings = @import("engines/rime/bindings.zig");
+pub const cli = @import("cli.zig");
+pub const ice = @import("data/ice.zig");
+pub const ice_checks = @import("diagnostics/ice.zig");
+pub const learning = @import("data/learning.zig");
+pub const phrases = @import("data/phrases.zig");
+pub const ime_config = @import("core/ime_config.zig");
+pub const preferences = @import("core/preferences.zig");
+pub const candidate_theme = @import("core/candidate_theme.zig");
+pub const timing = @import("diagnostics/timing.zig");
+pub const mode_hint = @import("core/mode_hint.zig");
+pub const benchmark_options = @import("diagnostics/benchmark_options.zig");
+pub const Started = @import("startup.zig").Started;
+pub const CandidateModel = @import("core/candidate_model.zig").Model;
+pub const CandidateDriver = @import("core/candidate_model.zig").Driver;
+pub const CandidateDriverPerformError = @import("core/candidate_model.zig").Error;
+pub const CandidateAction = @import("core/candidate_model.zig").Action;
+pub const MockEngine = @import("core/mock_engine.zig").MockEngine;
+pub const macos_key = @import("platform/macos/key.zig");
+pub const cocoa_text = @import("platform/macos/text.zig");
+
+test {
+    _ = @import("core/app.zig");
+    _ = @import("engines/rime/bindings.zig");
+    _ = @import("cli.zig");
+    _ = macos_key;
+    _ = cocoa_text;
+    _ = learning;
+    _ = phrases;
+    _ = ime_config;
+    _ = preferences;
+    _ = candidate_theme;
+    _ = timing;
+    _ = mode_hint;
+    _ = benchmark_options;
+}

@@ -1,0 +1,395 @@
+{
+  "format_version": 1,
+  "observed_on": "2026-12-06",
+  "scope": "Local arm64 bootstrap development material retention; not redistribution approval",
+  "implementation_sha256": {
+    "tools/release_materials.py": "07c72a149ddf1fdc3ba672adac31db76adc8027693379d6d7146f6583afc8f1d",
+    "tools/portable_bundle.py": "7779d2eb0d4444ba89bbd68c8c7545b9cd3c89ae41e75a160024fa3c37a486c6",
+    "tests/test_portable_bundle.py": "4721628a1c72d971fbaa860633f75a8593bf40b83e1499ae19c0a9ef13a76233",
+    "build.zig": "048a67e9ab5c21157dde97f649f8e4cc156d0f6108c8534e2d7a9c49b0fd9862"
+  },
+  "materials_manifest_sha256": "b1cf3643c8628cc0675416f4450f2f411be801d5cdeb4a7de87d8a266c9d6a0b",
+  "component_records": 13,
+  "retained_material_files": 44,
+  "source_archives": [
+    {
+      "path": "Sources/librime-1.18.0.tar.gz",
+      "sha256": "5768b3ac14b9b033891771d48d78fdb399860672cb864a937c5a1050068ab72c"
+    },
+    {
+      "path": "Sources/yaml-cpp-0.9.0.tar.gz",
+      "sha256": "25cb043240f828a8c51beb830569634bc7ac603978e0f69d6b63558dadefd49a"
+    },
+    {
+      "path": "Sources/leveldb-1.23_2.tar.gz",
+      "sha256": "9a37f8a6174f09bd622bc723b55881dc541cd50747cbd08831c2a82d620f6d76"
+    },
+    {
+      "path": "Sources/snappy-1.3.1.tar.gz",
+      "sha256": "893f708a0bf4b5529d555ffcee390e940e932fcf90261f682604475a76cd0247"
+    },
+    {
+      "path": "Sources/marisa-0.3.1.tar.gz",
+      "sha256": "986ed5e2967435e3a3932a8c95980993ae5a196111e377721f0849cad4e807f3"
+    },
+    {
+      "path": "Sources/opencc-1.4.2.tar.gz",
+      "sha256": "8e5f5cf7fe195bd9b9be851adc9738c1ef7dc5c24441dd5878a56db4087a9a70"
+    },
+    {
+      "path": "Sources/spdlog-1.17.0.tar.gz",
+      "sha256": "d8862955c6d74e5846b3f580b1605d2428b11d97a410d86e2fb13e857cd3a744"
+    },
+    {
+      "path": "Sources/fmt-12.2.1.zip",
+      "sha256": "870a49acec5bcdab236aeea834ebd7f0b8548a7d8cea33c996b6873a37f2d50c"
+    }
+  ],
+  "observed_dependencies": [
+    {
+      "id": "librime",
+      "version": "1.18.0",
+      "declared_license": "BSD-3-Clause",
+      "library": {
+        "name": "librime.1.18.0.dylib",
+        "sha256": "1af8b00dc02aca25d6d6387f0a30230c4605488daee3fdcea0198abfacfc867a"
+      },
+      "source_archive": {
+        "url": "https://github.com/rime/librime/archive/refs/tags/1.18.0.tar.gz",
+        "sha256": "5768b3ac14b9b033891771d48d78fdb399860672cb864a937c5a1050068ab72c",
+        "file": "librime-1.18.0.tar.gz"
+      },
+      "homebrew_formula_sha256": "505e656a8b654ea29388611aed78d535d36515e5a84751abe1a601fe53813468"
+    },
+    {
+      "id": "yaml-cpp",
+      "version": "0.9.0",
+      "declared_license": "MIT",
+      "library": {
+        "name": "libyaml-cpp.0.9.0.dylib",
+        "sha256": "7521cab0d780ff7be606c0b47c8337c102be9e9cc29d8fd394d0e7035002afbb"
+      },
+      "source_archive": {
+        "url": "https://github.com/jbeder/yaml-cpp/archive/refs/tags/yaml-cpp-0.9.0.tar.gz",
+        "sha256": "25cb043240f828a8c51beb830569634bc7ac603978e0f69d6b63558dadefd49a",
+        "file": "yaml-cpp-0.9.0.tar.gz"
+      },
+      "homebrew_formula_sha256": "1a24d38946d93135628c8ed979decd9cd198a33684e8e3da9de704d65670bda3"
+    },
+    {
+      "id": "leveldb",
+      "version": "1.23_2",
+      "declared_license": "BSD-3-Clause",
+      "library": {
+        "name": "libleveldb.1.23.0.dylib",
+        "sha256": "a7e3a6509089c88da2bec658ec16e5b5ade302c86e0ede169181672979070408"
+      },
+      "source_archive": {
+        "url": "https://github.com/google/leveldb/archive/refs/tags/1.23.tar.gz",
+        "sha256": "9a37f8a6174f09bd622bc723b55881dc541cd50747cbd08831c2a82d620f6d76",
+        "file": "leveldb-1.23_2.tar.gz"
+      },
+      "homebrew_formula_sha256": "659824d50859a4d6f3d154562688b0f84eb785691760656894bf7a7d0c587ba3"
+    },
+    {
+      "id": "snappy",
+      "version": "1.3.1",
+      "declared_license": "BSD-3-Clause",
+      "library": {
+        "name": "libsnappy.1.3.1.dylib",
+        "sha256": "17a69e7cc4be755c1cd2cbe6e5ac807a4d8bc1b53272262ceae44649191ae07e"
+      },
+      "source_archive": {
+        "url": "https://github.com/google/snappy/archive/refs/tags/1.3.1.tar.gz",
+        "sha256": "893f708a0bf4b5529d555ffcee390e940e932fcf90261f682604475a76cd0247",
+        "file": "snappy-1.3.1.tar.gz"
+      },
+      "homebrew_formula_sha256": "1687b50d43ecec882c4a7434459f10197d1e619662daeb069ba5344f8d8c273d"
+    },
+    {
+      "id": "marisa",
+      "version": "0.3.1",
+      "declared_license": "BSD-2-Clause OR LGPL-2.1-or-later",
+      "library": {
+        "name": "libmarisa.0.3.1.dylib",
+        "sha256": "14caf913aa43e298dfec73fcefc10caf547f0ef92e6d49a25799413f925d35d5"
+      },
+      "source_archive": {
+        "url": "https://github.com/s-yata/marisa-trie/archive/refs/tags/v0.3.1.tar.gz",
+        "sha256": "986ed5e2967435e3a3932a8c95980993ae5a196111e377721f0849cad4e807f3",
+        "file": "marisa-0.3.1.tar.gz"
+      },
+      "homebrew_formula_sha256": "e21e7f533a347e895085cef1ec94660f85e5e7890bf6e0aebdaf8197d5b4052f"
+    },
+    {
+      "id": "opencc",
+      "version": "1.4.2",
+      "declared_license": "Apache-2.0",
+      "library": {
+        "name": "libopencc.1.4.2.dylib",
+        "sha256": "1dacf5092eba9aa835da88b1843da73f99959ff98872958af8357f3459969857"
+      },
+      "source_archive": {
+        "url": "https://github.com/BYVoid/OpenCC/archive/refs/tags/ver.1.4.2.tar.gz",
+        "sha256": "8e5f5cf7fe195bd9b9be851adc9738c1ef7dc5c24441dd5878a56db4087a9a70",
+        "file": "opencc-1.4.2.tar.gz"
+      },
+      "homebrew_formula_sha256": "082f772e2a8c1b0d1101db53392ff31643e1ddc03eb1cc78d752a19df5d45276"
+    },
+    {
+      "id": "spdlog",
+      "version": "1.17.0",
+      "declared_license": "MIT",
+      "library": {
+        "name": "libspdlog.1.17.0.dylib",
+        "sha256": "b7cd3c16f3a06f952e5016396fa1d403c5b112141901926b614a7658e96106e8"
+      },
+      "source_archive": {
+        "url": "https://github.com/gabime/spdlog/archive/refs/tags/v1.17.0.tar.gz",
+        "sha256": "d8862955c6d74e5846b3f580b1605d2428b11d97a410d86e2fb13e857cd3a744",
+        "file": "spdlog-1.17.0.tar.gz"
+      },
+      "homebrew_formula_sha256": "b66576c8ff1e52f887ff0a7dfc30b6fd399ef4c59833914101ac636aa1882ed4"
+    },
+    {
+      "id": "fmt",
+      "version": "12.2.1",
+      "declared_license": "MIT",
+      "library": {
+        "name": "libfmt.12.2.1.dylib",
+        "sha256": "08e7dfa0b2fd39fca232d44a7f1b4c9969ef1c702cc8635fd4d1a8f0cb2ca941"
+      },
+      "source_archive": {
+        "url": "https://github.com/fmtlib/fmt/releases/download/12.2.1/fmt-12.2.1.zip",
+        "sha256": "870a49acec5bcdab236aeea834ebd7f0b8548a7d8cea33c996b6873a37f2d50c",
+        "file": "fmt-12.2.1.zip"
+      },
+      "homebrew_formula_sha256": "bc5e3a024491f9e3e61ba3e6253df55328a246201862af28bd4206abd70c568a"
+    }
+  ],
+  "staged_images": [
+    {
+      "path": "Inkora.app/Contents/Applications/Inkora Settings.app/Contents/MacOS/InkoraSettings",
+      "sha256": "12e48dd1af2cb3c18bcb53cd91fe59f2f9e5ca33a445fecb7cb642619db7bfe4"
+    },
+    {
+      "path": "Inkora.app/Contents/MacOS/Inkora",
+      "sha256": "b2080fecc6e3c3338d93ce4d32a5af4c0d2bbb9775d8485401d524df315730ee"
+    },
+    {
+      "path": "Inkora.app/Contents/Frameworks/libfmt.12.2.1.dylib",
+      "sha256": "29b6d512ce1d1b4cacdc98f52fae0dbf6c6dfd761d1b7ac836e1ead9ccfb07d8"
+    },
+    {
+      "path": "Inkora.app/Contents/Frameworks/libleveldb.1.23.0.dylib",
+      "sha256": "03f099e8ef64c6cf8e800468a85749a751b4f9a21a9907cd662385ddc4b7aea0"
+    },
+    {
+      "path": "Inkora.app/Contents/Frameworks/librime.1.18.0.dylib",
+      "sha256": "f9f38dcbcff48a65b9ecc2ac7ddb13605cd24ae307d940cc613c45a6520255cb"
+    },
+    {
+      "path": "Inkora.app/Contents/Frameworks/libmarisa.0.3.1.dylib",
+      "sha256": "2d1135cf773ffc4cfd64cfd9a2faac69c6fcc9b280aeee52291bc80d93f6ffa5"
+    },
+    {
+      "path": "Inkora.app/Contents/Frameworks/libopencc.1.4.2.dylib",
+      "sha256": "dcb31f4a9b72e4e44de7ab466473a3d131b06979ddcd736a50edd53106b2bf09"
+    },
+    {
+      "path": "Inkora.app/Contents/Frameworks/libsnappy.1.3.1.dylib",
+      "sha256": "3ae1bf51dd23af3fcaaff63530ea58af97d39e6e90731f931e2d1d620f8ece83"
+    },
+    {
+      "path": "Inkora.app/Contents/Frameworks/libspdlog.1.17.0.dylib",
+      "sha256": "741c964daeaaf3cfc7dee2d6625a0949960211f172e5aabd1b5e39ee2db37cce"
+    },
+    {
+      "path": "Inkora.app/Contents/Frameworks/libyaml-cpp.0.9.0.dylib",
+      "sha256": "fa9464a98b5c75f484cb986f6c4162ab68cdf001d0bbe09516abe0d92f04b732"
+    }
+  ],
+  "observed_dependency_graph_portable": true,
+  "runtime_checks": {
+    "original": {
+      "main_loader": {
+        "exit_code": 0,
+        "loaded_non_system_images": [
+          "libfmt.12.2.1.dylib",
+          "libleveldb.1.23.0.dylib",
+          "libmarisa.0.3.1.dylib",
+          "libopencc.1.4.2.dylib",
+          "librime.1.18.0.dylib",
+          "libsnappy.1.3.1.dylib",
+          "libspdlog.1.17.0.dylib",
+          "libyaml-cpp.0.9.0.dylib",
+          "Inkora"
+        ]
+      },
+      "bootstrap_conversion_and_endpoint": {
+        "exit_code": 0,
+        "loaded_non_system_images": [
+          "libfmt.12.2.1.dylib",
+          "libleveldb.1.23.0.dylib",
+          "libmarisa.0.3.1.dylib",
+          "libopencc.1.4.2.dylib",
+          "librime.1.18.0.dylib",
+          "libsnappy.1.3.1.dylib",
+          "libspdlog.1.17.0.dylib",
+          "libyaml-cpp.0.9.0.dylib",
+          "Inkora"
+        ]
+      },
+      "settings_native_pages": {
+        "exit_code": 0,
+        "loaded_non_system_images": [
+          "InkoraSettings",
+          "libfmt.12.2.1.dylib",
+          "libleveldb.1.23.0.dylib",
+          "libmarisa.0.3.1.dylib",
+          "libopencc.1.4.2.dylib",
+          "librime.1.18.0.dylib",
+          "libsnappy.1.3.1.dylib",
+          "libspdlog.1.17.0.dylib",
+          "libyaml-cpp.0.9.0.dylib"
+        ]
+      }
+    },
+    "relocated": {
+      "main_loader": {
+        "exit_code": 0,
+        "loaded_non_system_images": [
+          "libfmt.12.2.1.dylib",
+          "libleveldb.1.23.0.dylib",
+          "libmarisa.0.3.1.dylib",
+          "libopencc.1.4.2.dylib",
+          "librime.1.18.0.dylib",
+          "libsnappy.1.3.1.dylib",
+          "libspdlog.1.17.0.dylib",
+          "libyaml-cpp.0.9.0.dylib",
+          "Inkora"
+        ]
+      },
+      "bootstrap_conversion_and_endpoint": {
+        "exit_code": 0,
+        "loaded_non_system_images": [
+          "libfmt.12.2.1.dylib",
+          "libleveldb.1.23.0.dylib",
+          "libmarisa.0.3.1.dylib",
+          "libopencc.1.4.2.dylib",
+          "librime.1.18.0.dylib",
+          "libsnappy.1.3.1.dylib",
+          "libspdlog.1.17.0.dylib",
+          "libyaml-cpp.0.9.0.dylib",
+          "Inkora"
+        ]
+      },
+      "settings_native_pages": {
+        "exit_code": 0,
+        "loaded_non_system_images": [
+          "InkoraSettings",
+          "libfmt.12.2.1.dylib",
+          "libleveldb.1.23.0.dylib",
+          "libmarisa.0.3.1.dylib",
+          "libopencc.1.4.2.dylib",
+          "librime.1.18.0.dylib",
+          "libsnappy.1.3.1.dylib",
+          "libspdlog.1.17.0.dylib",
+          "libyaml-cpp.0.9.0.dylib"
+        ]
+      }
+    }
+  },
+  "checks": [
+    {
+      "check": "build-debug",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "test-debug",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "materials-check",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "portable-stage",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "strict-inventory",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "corrupt-archive-refusal",
+      "exit_code": 1,
+      "expected_exit_code": 1
+    },
+    {
+      "check": "existing-output-refusal",
+      "exit_code": 1,
+      "expected_exit_code": 1
+    },
+    {
+      "check": "final-format",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "final-build-debug",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "final-test-debug",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "final-materials-check",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "final-portable-stage",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "final-strict-inventory",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "final-existing-output-refusal",
+      "exit_code": 1,
+      "expected_exit_code": 1
+    }
+  ],
+  "source_comparison": {
+    "archives": 8,
+    "notice_files_matching_source_archives": 23,
+    "notice_files_matching_pinned_git_blobs": 10,
+    "squirrel_license_matches_pinned_retained_copy": true
+  },
+  "policy_regression_tests": 21,
+  "installed_executable_and_personal_config_unchanged": true,
+  "production_endpoint_reachable": true,
+  "remaining_reviews": [
+    "Complete header-only, static and compiler-runtime inventory, including the Homebrew build-time Boost version and its notices.",
+    "Homebrew build options, embedded sources, patches and source-to-binary reconstruction; archive hashes alone do not establish reproducibility.",
+    "Squirrel GPL palette/data compatibility, complete corresponding source and release distribution obligations.",
+    "Ice data, external Rime plugins and optional OpenCC data/plugin paths remain excluded from this artifact acceptance.",
+    "Developer ID signing, notarization, clean-machine and architecture/deployment coverage.",
+    "Physical app, multi-display, Spaces and VoiceOver compatibility acceptance."
+  ],
+  "evidence_directory": ".zig-cache/inkora-release-materials-20261206/",
+  "final_artifact": ".zig-cache/inkora-release-materials-20261206/stage-v2/Inkora.app",
+  "redistribution_review": "Pending"
+}

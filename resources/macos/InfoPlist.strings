@@ -1,0 +1,5 @@
+/* Input mode identifiers are lookup keys, never user-facing names. */
+"CFBundleName" = "Inkora";
+"CFBundleDisplayName" = "Inkora";
+"org.inkora.inputmethod.Inkora" = "Inkora";
+"org.inkora.inputmethod.Inkora.Pinyin" = "Inkora";

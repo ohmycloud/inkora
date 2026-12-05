@@ -1,0 +1,1695 @@
+{
+  "format_version": 1,
+  "observed_on": "2026-12-04",
+  "host": {
+    "chip": "Apple M2",
+    "memory_bytes": 25769803776,
+    "os": "macOS 27.2.1",
+    "build": "26B131"
+  },
+  "source_revision": "Uncommitted development workspace",
+  "source_fingerprint_method": "SHA256 of sorted path + NUL + bytes + NUL; all src .zig/.m/.c/.h, build.zig, build.zig.zon, dependencies.lock.json and tools/benchmark.zig / benchmark_memory.c",
+  "source_fingerprint_sha256": "01e6ebe361d1ee463d32f5008a56b7dbd4026cfedaeea36180587b6db966d1e0",
+  "benchmark_binary_sha256": "f1ccfcd0228b6101e67d70bdc6b50d01ef2fd76841facdc63ab58272a1fd3ac8",
+  "execution": "Serial runs, after all build jobs finished; normal desktop activity was not controlled. One process and a new workspace per run. Percentiles are not aggregated across profiles/layouts.",
+  "reports": [
+    {
+      "format_version": 1,
+      "profile": "bootstrap",
+      "schema": "inkora_pinyin",
+      "layout": "vertical",
+      "zig": "0.17.1",
+      "optimization": "safe",
+      "arch": "aarch64",
+      "os": "macos",
+      "librime": "1.18.0",
+      "fixture_set": "fixed-three-compositions-v1",
+      "warmup_compositions": 100,
+      "measured_compositions": 1000,
+      "measured_keys": 6332,
+      "validated_commits": 1100,
+      "clock": "awake / CLOCK_UPTIME_RAW; nanoseconds; nearest-rank percentiles; no trimming",
+      "clock_resolution_ns": 42,
+      "clock_pair_overhead": {
+        "count": 1000,
+        "min_ns": 0,
+        "p50_ns": 41,
+        "p95_ns": 42,
+        "p99_ns": 42,
+        "max_ns": 42,
+        "mean_ns": 21
+      },
+      "startup": {
+        "initialize_ns": 9828625,
+        "deploy_ns": 87855791,
+        "session_ns": 51222459,
+        "ui_init_ns": 52229458
+      },
+      "measurement_wall_ns": 2060690250,
+      "viewport": {
+        "width_points": 640,
+        "height_points": 360,
+        "scale": 2
+      },
+      "timings": [
+        {
+          "metric": "process_key",
+          "timing": {
+            "count": 6332,
+            "min_ns": 2625,
+            "p50_ns": 8000,
+            "p95_ns": 27250,
+            "p99_ns": 37916,
+            "max_ns": 139583,
+            "mean_ns": 10184
+          }
+        },
+        {
+          "metric": "snapshot_refresh",
+          "timing": {
+            "count": 6332,
+            "min_ns": 2916,
+            "p50_ns": 7166,
+            "p95_ns": 11292,
+            "p99_ns": 15125,
+            "max_ns": 54417,
+            "mean_ns": 7455
+          }
+        },
+        {
+          "metric": "layout",
+          "timing": {
+            "count": 6332,
+            "min_ns": 5625,
+            "p50_ns": 8542,
+            "p95_ns": 12542,
+            "p99_ns": 15167,
+            "max_ns": 62833,
+            "mean_ns": 9347
+          }
+        },
+        {
+          "metric": "key_to_layout",
+          "timing": {
+            "count": 6332,
+            "min_ns": 15750,
+            "p50_ns": 25000,
+            "p95_ns": 45834,
+            "p99_ns": 60916,
+            "max_ns": 185708,
+            "mean_ns": 26988
+          }
+        },
+        {
+          "metric": "offscreen_render_readback",
+          "timing": {
+            "count": 1000,
+            "min_ns": 1477167,
+            "p50_ns": 1693833,
+            "p95_ns": 2565791,
+            "p99_ns": 3182292,
+            "max_ns": 4034875,
+            "mean_ns": 1878113
+          }
+        },
+        {
+          "metric": "candidate_select_snapshot",
+          "timing": {
+            "count": 1000,
+            "min_ns": 5667,
+            "p50_ns": 7750,
+            "p95_ns": 14708,
+            "p99_ns": 21209,
+            "max_ns": 110709,
+            "mean_ns": 8774
+          }
+        }
+      ],
+      "memory": [
+        {
+          "stage": "process_start",
+          "resident_bytes": 9650176,
+          "physical_footprint_bytes": 2228680,
+          "lifetime_peak_resident_bytes": 9650176
+        },
+        {
+          "stage": "runtime_ready",
+          "resident_bytes": 35504128,
+          "physical_footprint_bytes": 25461240,
+          "lifetime_peak_resident_bytes": 36323328
+        },
+        {
+          "stage": "ui_ready_and_samples_allocated",
+          "resident_bytes": 49856512,
+          "physical_footprint_bytes": 35406496,
+          "lifetime_peak_resident_bytes": 49856512
+        },
+        {
+          "stage": "after_warmup",
+          "resident_bytes": 70090752,
+          "physical_footprint_bytes": 52626152,
+          "lifetime_peak_resident_bytes": 73809920
+        },
+        {
+          "stage": "measurement_halfway",
+          "resident_bytes": 70090752,
+          "physical_footprint_bytes": 52626152,
+          "lifetime_peak_resident_bytes": 77791232
+        },
+        {
+          "stage": "after_measurement",
+          "resident_bytes": 70090752,
+          "physical_footprint_bytes": 52626152,
+          "lifetime_peak_resident_bytes": 77791232
+        },
+        {
+          "stage": "after_ui_teardown",
+          "resident_bytes": 56459264,
+          "physical_footprint_bytes": 33358568,
+          "lifetime_peak_resident_bytes": 77791232
+        },
+        {
+          "stage": "after_runtime_teardown",
+          "resident_bytes": 55902208,
+          "physical_footprint_bytes": 33358568,
+          "lifetime_peak_resident_bytes": 77791232
+        }
+      ],
+      "scope": "Fresh private workspace; one runtime/session; fixed fixtures; per-composition autorelease pool. Memory includes diagnostic storage, native caches and Metal. Offscreen render includes synchronous GPU readback. Excludes IMK transport, AppKit scheduling, vsync, screen presentation and human input. Not a leak proof or release gate."
+    },
+    {
+      "format_version": 1,
+      "profile": "bootstrap",
+      "schema": "inkora_pinyin",
+      "layout": "horizontal",
+      "zig": "0.17.1",
+      "optimization": "safe",
+      "arch": "aarch64",
+      "os": "macos",
+      "librime": "1.18.0",
+      "fixture_set": "fixed-three-compositions-v1",
+      "warmup_compositions": 100,
+      "measured_compositions": 1000,
+      "measured_keys": 6332,
+      "validated_commits": 1100,
+      "clock": "awake / CLOCK_UPTIME_RAW; nanoseconds; nearest-rank percentiles; no trimming",
+      "clock_resolution_ns": 42,
+      "clock_pair_overhead": {
+        "count": 1000,
+        "min_ns": 0,
+        "p50_ns": 41,
+        "p95_ns": 42,
+        "p99_ns": 42,
+        "max_ns": 42,
+        "mean_ns": 21
+      },
+      "startup": {
+        "initialize_ns": 7753000,
+        "deploy_ns": 89921375,
+        "session_ns": 45222917,
+        "ui_init_ns": 62831209
+      },
+      "measurement_wall_ns": 1906366625,
+      "viewport": {
+        "width_points": 640,
+        "height_points": 360,
+        "scale": 2
+      },
+      "timings": [
+        {
+          "metric": "process_key",
+          "timing": {
+            "count": 6332,
+            "min_ns": 2583,
+            "p50_ns": 7458,
+            "p95_ns": 23875,
+            "p99_ns": 35792,
+            "max_ns": 205166,
+            "mean_ns": 9457
+          }
+        },
+        {
+          "metric": "snapshot_refresh",
+          "timing": {
+            "count": 6332,
+            "min_ns": 2792,
+            "p50_ns": 6375,
+            "p95_ns": 10500,
+            "p99_ns": 14167,
+            "max_ns": 102459,
+            "mean_ns": 6979
+          }
+        },
+        {
+          "metric": "layout",
+          "timing": {
+            "count": 6332,
+            "min_ns": 6042,
+            "p50_ns": 9209,
+            "p95_ns": 13166,
+            "p99_ns": 16250,
+            "max_ns": 311541,
+            "mean_ns": 9837
+          }
+        },
+        {
+          "metric": "key_to_layout",
+          "timing": {
+            "count": 6332,
+            "min_ns": 16583,
+            "p50_ns": 24209,
+            "p95_ns": 41625,
+            "p99_ns": 59083,
+            "max_ns": 322125,
+            "mean_ns": 26274
+          }
+        },
+        {
+          "metric": "offscreen_render_readback",
+          "timing": {
+            "count": 1000,
+            "min_ns": 1441875,
+            "p50_ns": 1603333,
+            "p95_ns": 2235750,
+            "p99_ns": 2805250,
+            "max_ns": 19704459,
+            "mean_ns": 1729694
+          }
+        },
+        {
+          "metric": "candidate_select_snapshot",
+          "timing": {
+            "count": 1000,
+            "min_ns": 5583,
+            "p50_ns": 6458,
+            "p95_ns": 13042,
+            "p99_ns": 20250,
+            "max_ns": 83625,
+            "mean_ns": 7691
+          }
+        }
+      ],
+      "memory": [
+        {
+          "stage": "process_start",
+          "resident_bytes": 9666560,
+          "physical_footprint_bytes": 2245064,
+          "lifetime_peak_resident_bytes": 9666560
+        },
+        {
+          "stage": "runtime_ready",
+          "resident_bytes": 36552704,
+          "physical_footprint_bytes": 26509816,
+          "lifetime_peak_resident_bytes": 37355520
+        },
+        {
+          "stage": "ui_ready_and_samples_allocated",
+          "resident_bytes": 50954240,
+          "physical_footprint_bytes": 36520632,
+          "lifetime_peak_resident_bytes": 50954240
+        },
+        {
+          "stage": "after_warmup",
+          "resident_bytes": 71139328,
+          "physical_footprint_bytes": 53609192,
+          "lifetime_peak_resident_bytes": 74858496
+        },
+        {
+          "stage": "measurement_halfway",
+          "resident_bytes": 71139328,
+          "physical_footprint_bytes": 53609192,
+          "lifetime_peak_resident_bytes": 75169792
+        },
+        {
+          "stage": "after_measurement",
+          "resident_bytes": 71139328,
+          "physical_footprint_bytes": 53609192,
+          "lifetime_peak_resident_bytes": 75169792
+        },
+        {
+          "stage": "after_ui_teardown",
+          "resident_bytes": 57475072,
+          "physical_footprint_bytes": 34374376,
+          "lifetime_peak_resident_bytes": 75169792
+        },
+        {
+          "stage": "after_runtime_teardown",
+          "resident_bytes": 56918016,
+          "physical_footprint_bytes": 34374376,
+          "lifetime_peak_resident_bytes": 75169792
+        }
+      ],
+      "scope": "Fresh private workspace; one runtime/session; fixed fixtures; per-composition autorelease pool. Memory includes diagnostic storage, native caches and Metal. Offscreen render includes synchronous GPU readback. Excludes IMK transport, AppKit scheduling, vsync, screen presentation and human input. Not a leak proof or release gate."
+    },
+    {
+      "format_version": 1,
+      "profile": "ice",
+      "schema": "rime_ice",
+      "layout": "vertical",
+      "zig": "0.17.1",
+      "optimization": "safe",
+      "arch": "aarch64",
+      "os": "macos",
+      "librime": "1.18.0",
+      "fixture_set": "fixed-three-compositions-v1",
+      "warmup_compositions": 100,
+      "measured_compositions": 1000,
+      "measured_keys": 6332,
+      "validated_commits": 1100,
+      "clock": "awake / CLOCK_UPTIME_RAW; nanoseconds; nearest-rank percentiles; no trimming",
+      "clock_resolution_ns": 42,
+      "clock_pair_overhead": {
+        "count": 1000,
+        "min_ns": 0,
+        "p50_ns": 41,
+        "p95_ns": 42,
+        "p99_ns": 42,
+        "max_ns": 42,
+        "mean_ns": 22
+      },
+      "startup": {
+        "initialize_ns": 7617875,
+        "deploy_ns": 8123581667,
+        "session_ns": 70940083,
+        "ui_init_ns": 60271125
+      },
+      "measurement_wall_ns": 4580345708,
+      "viewport": {
+        "width_points": 640,
+        "height_points": 360,
+        "scale": 2
+      },
+      "timings": [
+        {
+          "metric": "process_key",
+          "timing": {
+            "count": 6332,
+            "min_ns": 79125,
+            "p50_ns": 126083,
+            "p95_ns": 443667,
+            "p99_ns": 516417,
+            "max_ns": 3402750,
+            "mean_ns": 160508
+          }
+        },
+        {
+          "metric": "snapshot_refresh",
+          "timing": {
+            "count": 6332,
+            "min_ns": 62084,
+            "p50_ns": 244000,
+            "p95_ns": 329708,
+            "p99_ns": 382542,
+            "max_ns": 1867084,
+            "mean_ns": 215056
+          }
+        },
+        {
+          "metric": "layout",
+          "timing": {
+            "count": 6332,
+            "min_ns": 8166,
+            "p50_ns": 9458,
+            "p95_ns": 12917,
+            "p99_ns": 17666,
+            "max_ns": 674916,
+            "mean_ns": 10158
+          }
+        },
+        {
+          "metric": "key_to_layout",
+          "timing": {
+            "count": 6332,
+            "min_ns": 155125,
+            "p50_ns": 390292,
+            "p95_ns": 611917,
+            "p99_ns": 737625,
+            "max_ns": 4112500,
+            "mean_ns": 385723
+          }
+        },
+        {
+          "metric": "offscreen_render_readback",
+          "timing": {
+            "count": 1000,
+            "min_ns": 1543917,
+            "p50_ns": 2028125,
+            "p95_ns": 2803209,
+            "p99_ns": 4414709,
+            "max_ns": 5219625,
+            "mean_ns": 2121941
+          }
+        },
+        {
+          "metric": "candidate_select_snapshot",
+          "timing": {
+            "count": 1000,
+            "min_ns": 7083,
+            "p50_ns": 10250,
+            "p95_ns": 20500,
+            "p99_ns": 48792,
+            "max_ns": 317416,
+            "mean_ns": 13053
+          }
+        }
+      ],
+      "memory": [
+        {
+          "stage": "process_start",
+          "resident_bytes": 9666560,
+          "physical_footprint_bytes": 2245064,
+          "lifetime_peak_resident_bytes": 9666560
+        },
+        {
+          "stage": "runtime_ready",
+          "resident_bytes": 619970560,
+          "physical_footprint_bytes": 95683592,
+          "lifetime_peak_resident_bytes": 785121280
+        },
+        {
+          "stage": "ui_ready_and_samples_allocated",
+          "resident_bytes": 633962496,
+          "physical_footprint_bytes": 105301192,
+          "lifetime_peak_resident_bytes": 785121280
+        },
+        {
+          "stage": "after_warmup",
+          "resident_bytes": 663846912,
+          "physical_footprint_bytes": 126092680,
+          "lifetime_peak_resident_bytes": 785121280
+        },
+        {
+          "stage": "measurement_halfway",
+          "resident_bytes": 663863296,
+          "physical_footprint_bytes": 126109064,
+          "lifetime_peak_resident_bytes": 785121280
+        },
+        {
+          "stage": "after_measurement",
+          "resident_bytes": 663846912,
+          "physical_footprint_bytes": 126092680,
+          "lifetime_peak_resident_bytes": 785121280
+        },
+        {
+          "stage": "after_ui_teardown",
+          "resident_bytes": 650215424,
+          "physical_footprint_bytes": 108234120,
+          "lifetime_peak_resident_bytes": 785121280
+        },
+        {
+          "stage": "after_runtime_teardown",
+          "resident_bytes": 644513792,
+          "physical_footprint_bytes": 106792280,
+          "lifetime_peak_resident_bytes": 785121280
+        }
+      ],
+      "scope": "Fresh private workspace; one runtime/session; fixed fixtures; per-composition autorelease pool. Memory includes diagnostic storage, native caches and Metal. Offscreen render includes synchronous GPU readback. Excludes IMK transport, AppKit scheduling, vsync, screen presentation and human input. Not a leak proof or release gate."
+    },
+    {
+      "format_version": 1,
+      "profile": "ice",
+      "schema": "rime_ice",
+      "layout": "horizontal",
+      "zig": "0.17.1",
+      "optimization": "safe",
+      "arch": "aarch64",
+      "os": "macos",
+      "librime": "1.18.0",
+      "fixture_set": "fixed-three-compositions-v1",
+      "warmup_compositions": 100,
+      "measured_compositions": 1000,
+      "measured_keys": 6332,
+      "validated_commits": 1100,
+      "clock": "awake / CLOCK_UPTIME_RAW; nanoseconds; nearest-rank percentiles; no trimming",
+      "clock_resolution_ns": 42,
+      "clock_pair_overhead": {
+        "count": 1000,
+        "min_ns": 0,
+        "p50_ns": 0,
+        "p95_ns": 42,
+        "p99_ns": 42,
+        "max_ns": 84,
+        "mean_ns": 19
+      },
+      "startup": {
+        "initialize_ns": 8265125,
+        "deploy_ns": 7854736083,
+        "session_ns": 63198708,
+        "ui_init_ns": 47172541
+      },
+      "measurement_wall_ns": 4486466583,
+      "viewport": {
+        "width_points": 640,
+        "height_points": 360,
+        "scale": 2
+      },
+      "timings": [
+        {
+          "metric": "process_key",
+          "timing": {
+            "count": 6332,
+            "min_ns": 78500,
+            "p50_ns": 124375,
+            "p95_ns": 434250,
+            "p99_ns": 502458,
+            "max_ns": 978792,
+            "mean_ns": 156507
+          }
+        },
+        {
+          "metric": "snapshot_refresh",
+          "timing": {
+            "count": 6332,
+            "min_ns": 61958,
+            "p50_ns": 241583,
+            "p95_ns": 318167,
+            "p99_ns": 359166,
+            "max_ns": 637792,
+            "mean_ns": 209874
+          }
+        },
+        {
+          "metric": "layout",
+          "timing": {
+            "count": 6332,
+            "min_ns": 8958,
+            "p50_ns": 10292,
+            "p95_ns": 13542,
+            "p99_ns": 17250,
+            "max_ns": 74208,
+            "mean_ns": 10767
+          }
+        },
+        {
+          "metric": "key_to_layout",
+          "timing": {
+            "count": 6332,
+            "min_ns": 155000,
+            "p50_ns": 382875,
+            "p95_ns": 595083,
+            "p99_ns": 683250,
+            "max_ns": 1199750,
+            "mean_ns": 377149
+          }
+        },
+        {
+          "metric": "offscreen_render_readback",
+          "timing": {
+            "count": 1000,
+            "min_ns": 1492459,
+            "p50_ns": 1946125,
+            "p95_ns": 2564959,
+            "p99_ns": 5745000,
+            "max_ns": 8843458,
+            "mean_ns": 2083465
+          }
+        },
+        {
+          "metric": "candidate_select_snapshot",
+          "timing": {
+            "count": 1000,
+            "min_ns": 7167,
+            "p50_ns": 9459,
+            "p95_ns": 16750,
+            "p99_ns": 29667,
+            "max_ns": 314458,
+            "mean_ns": 11905
+          }
+        }
+      ],
+      "memory": [
+        {
+          "stage": "process_start",
+          "resident_bytes": 9650176,
+          "physical_footprint_bytes": 2228680,
+          "lifetime_peak_resident_bytes": 9650176
+        },
+        {
+          "stage": "runtime_ready",
+          "resident_bytes": 664453120,
+          "physical_footprint_bytes": 140149816,
+          "lifetime_peak_resident_bytes": 785055744
+        },
+        {
+          "stage": "ui_ready_and_samples_allocated",
+          "resident_bytes": 678313984,
+          "physical_footprint_bytes": 149636344,
+          "lifetime_peak_resident_bytes": 785055744
+        },
+        {
+          "stage": "after_warmup",
+          "resident_bytes": 706740224,
+          "physical_footprint_bytes": 168805792,
+          "lifetime_peak_resident_bytes": 785055744
+        },
+        {
+          "stage": "measurement_halfway",
+          "resident_bytes": 706740224,
+          "physical_footprint_bytes": 168805792,
+          "lifetime_peak_resident_bytes": 785055744
+        },
+        {
+          "stage": "after_measurement",
+          "resident_bytes": 706740224,
+          "physical_footprint_bytes": 168805792,
+          "lifetime_peak_resident_bytes": 785055744
+        },
+        {
+          "stage": "after_ui_teardown",
+          "resident_bytes": 692961280,
+          "physical_footprint_bytes": 149538208,
+          "lifetime_peak_resident_bytes": 785055744
+        },
+        {
+          "stage": "after_runtime_teardown",
+          "resident_bytes": 687259648,
+          "physical_footprint_bytes": 149505392,
+          "lifetime_peak_resident_bytes": 785055744
+        }
+      ],
+      "scope": "Fresh private workspace; one runtime/session; fixed fixtures; per-composition autorelease pool. Memory includes diagnostic storage, native caches and Metal. Offscreen render includes synchronous GPU readback. Excludes IMK transport, AppKit scheduling, vsync, screen presentation and human input. Not a leak proof or release gate."
+    },
+    {
+      "format_version": 1,
+      "profile": "ice",
+      "schema": "double_pinyin_flypy",
+      "layout": "vertical",
+      "zig": "0.17.1",
+      "optimization": "safe",
+      "arch": "aarch64",
+      "os": "macos",
+      "librime": "1.18.0",
+      "fixture_set": "fixed-three-compositions-v1",
+      "warmup_compositions": 100,
+      "measured_compositions": 1000,
+      "measured_keys": 4000,
+      "validated_commits": 1100,
+      "clock": "awake / CLOCK_UPTIME_RAW; nanoseconds; nearest-rank percentiles; no trimming",
+      "clock_resolution_ns": 42,
+      "clock_pair_overhead": {
+        "count": 1000,
+        "min_ns": 0,
+        "p50_ns": 41,
+        "p95_ns": 42,
+        "p99_ns": 42,
+        "max_ns": 83,
+        "mean_ns": 22
+      },
+      "startup": {
+        "initialize_ns": 7874583,
+        "deploy_ns": 7792901459,
+        "session_ns": 74954458,
+        "ui_init_ns": 43537834
+      },
+      "measurement_wall_ns": 2647718875,
+      "viewport": {
+        "width_points": 640,
+        "height_points": 360,
+        "scale": 2
+      },
+      "timings": [
+        {
+          "metric": "process_key",
+          "timing": {
+            "count": 4000,
+            "min_ns": 90792,
+            "p50_ns": 128291,
+            "p95_ns": 262959,
+            "p99_ns": 322959,
+            "max_ns": 822875,
+            "mean_ns": 139903
+          }
+        },
+        {
+          "metric": "snapshot_refresh",
+          "timing": {
+            "count": 4000,
+            "min_ns": 37792,
+            "p50_ns": 48959,
+            "p95_ns": 70833,
+            "p99_ns": 87709,
+            "max_ns": 208417,
+            "mean_ns": 50807
+          }
+        },
+        {
+          "metric": "layout",
+          "timing": {
+            "count": 4000,
+            "min_ns": 8000,
+            "p50_ns": 9042,
+            "p95_ns": 13084,
+            "p99_ns": 18792,
+            "max_ns": 56292,
+            "mean_ns": 9730
+          }
+        },
+        {
+          "metric": "key_to_layout",
+          "timing": {
+            "count": 4000,
+            "min_ns": 141333,
+            "p50_ns": 188417,
+            "p95_ns": 317708,
+            "p99_ns": 395500,
+            "max_ns": 971458,
+            "mean_ns": 200440
+          }
+        },
+        {
+          "metric": "offscreen_render_readback",
+          "timing": {
+            "count": 1000,
+            "min_ns": 1525333,
+            "p50_ns": 1770041,
+            "p95_ns": 2249750,
+            "p99_ns": 2804416,
+            "max_ns": 4415292,
+            "mean_ns": 1833318
+          }
+        },
+        {
+          "metric": "candidate_select_snapshot",
+          "timing": {
+            "count": 1000,
+            "min_ns": 6375,
+            "p50_ns": 7958,
+            "p95_ns": 17875,
+            "p99_ns": 31042,
+            "max_ns": 126250,
+            "mean_ns": 9823
+          }
+        }
+      ],
+      "memory": [
+        {
+          "stage": "process_start",
+          "resident_bytes": 9633792,
+          "physical_footprint_bytes": 2212296,
+          "lifetime_peak_resident_bytes": 9633792
+        },
+        {
+          "stage": "runtime_ready",
+          "resident_bytes": 628326400,
+          "physical_footprint_bytes": 104481776,
+          "lifetime_peak_resident_bytes": 784482304
+        },
+        {
+          "stage": "ui_ready_and_samples_allocated",
+          "resident_bytes": 641957888,
+          "physical_footprint_bytes": 113755336,
+          "lifetime_peak_resident_bytes": 784482304
+        },
+        {
+          "stage": "after_warmup",
+          "resident_bytes": 668188672,
+          "physical_footprint_bytes": 133989768,
+          "lifetime_peak_resident_bytes": 784482304
+        },
+        {
+          "stage": "measurement_halfway",
+          "resident_bytes": 668205056,
+          "physical_footprint_bytes": 134006152,
+          "lifetime_peak_resident_bytes": 784482304
+        },
+        {
+          "stage": "after_measurement",
+          "resident_bytes": 668205056,
+          "physical_footprint_bytes": 134006152,
+          "lifetime_peak_resident_bytes": 784482304
+        },
+        {
+          "stage": "after_ui_teardown",
+          "resident_bytes": 654606336,
+          "physical_footprint_bytes": 115688840,
+          "lifetime_peak_resident_bytes": 784482304
+        },
+        {
+          "stage": "after_runtime_teardown",
+          "resident_bytes": 651427840,
+          "physical_footprint_bytes": 114738520,
+          "lifetime_peak_resident_bytes": 784482304
+        }
+      ],
+      "scope": "Fresh private workspace; one runtime/session; fixed fixtures; per-composition autorelease pool. Memory includes diagnostic storage, native caches and Metal. Offscreen render includes synchronous GPU readback. Excludes IMK transport, AppKit scheduling, vsync, screen presentation and human input. Not a leak proof or release gate."
+    },
+    {
+      "format_version": 1,
+      "profile": "ice",
+      "schema": "double_pinyin_flypy",
+      "layout": "horizontal",
+      "zig": "0.17.1",
+      "optimization": "safe",
+      "arch": "aarch64",
+      "os": "macos",
+      "librime": "1.18.0",
+      "fixture_set": "fixed-three-compositions-v1",
+      "warmup_compositions": 100,
+      "measured_compositions": 1000,
+      "measured_keys": 4000,
+      "validated_commits": 1100,
+      "clock": "awake / CLOCK_UPTIME_RAW; nanoseconds; nearest-rank percentiles; no trimming",
+      "clock_resolution_ns": 42,
+      "clock_pair_overhead": {
+        "count": 1000,
+        "min_ns": 0,
+        "p50_ns": 0,
+        "p95_ns": 42,
+        "p99_ns": 42,
+        "max_ns": 42,
+        "mean_ns": 19
+      },
+      "startup": {
+        "initialize_ns": 9242375,
+        "deploy_ns": 7801454500,
+        "session_ns": 64534542,
+        "ui_init_ns": 57566916
+      },
+      "measurement_wall_ns": 2664854875,
+      "viewport": {
+        "width_points": 640,
+        "height_points": 360,
+        "scale": 2
+      },
+      "timings": [
+        {
+          "metric": "process_key",
+          "timing": {
+            "count": 4000,
+            "min_ns": 90666,
+            "p50_ns": 127459,
+            "p95_ns": 252250,
+            "p99_ns": 303000,
+            "max_ns": 19094417,
+            "mean_ns": 141990
+          }
+        },
+        {
+          "metric": "snapshot_refresh",
+          "timing": {
+            "count": 4000,
+            "min_ns": 37625,
+            "p50_ns": 49041,
+            "p95_ns": 70583,
+            "p99_ns": 82250,
+            "max_ns": 216083,
+            "mean_ns": 50466
+          }
+        },
+        {
+          "metric": "layout",
+          "timing": {
+            "count": 4000,
+            "min_ns": 9042,
+            "p50_ns": 9916,
+            "p95_ns": 13084,
+            "p99_ns": 17375,
+            "max_ns": 1358583,
+            "mean_ns": 10690
+          }
+        },
+        {
+          "metric": "key_to_layout",
+          "timing": {
+            "count": 4000,
+            "min_ns": 142458,
+            "p50_ns": 187250,
+            "p95_ns": 307917,
+            "p99_ns": 371458,
+            "max_ns": 19335000,
+            "mean_ns": 203147
+          }
+        },
+        {
+          "metric": "offscreen_render_readback",
+          "timing": {
+            "count": 1000,
+            "min_ns": 1453042,
+            "p50_ns": 1773625,
+            "p95_ns": 2191042,
+            "p99_ns": 2746875,
+            "max_ns": 5391667,
+            "mean_ns": 1840456
+          }
+        },
+        {
+          "metric": "candidate_select_snapshot",
+          "timing": {
+            "count": 1000,
+            "min_ns": 6375,
+            "p50_ns": 7458,
+            "p95_ns": 16042,
+            "p99_ns": 21666,
+            "max_ns": 235500,
+            "mean_ns": 8874
+          }
+        }
+      ],
+      "memory": [
+        {
+          "stage": "process_start",
+          "resident_bytes": 9666560,
+          "physical_footprint_bytes": 2261472,
+          "lifetime_peak_resident_bytes": 9666560
+        },
+        {
+          "stage": "runtime_ready",
+          "resident_bytes": 628850688,
+          "physical_footprint_bytes": 104547408,
+          "lifetime_peak_resident_bytes": 784908288
+        },
+        {
+          "stage": "ui_ready_and_samples_allocated",
+          "resident_bytes": 642777088,
+          "physical_footprint_bytes": 114066656,
+          "lifetime_peak_resident_bytes": 784908288
+        },
+        {
+          "stage": "after_warmup",
+          "resident_bytes": 668614656,
+          "physical_footprint_bytes": 133809496,
+          "lifetime_peak_resident_bytes": 784908288
+        },
+        {
+          "stage": "measurement_halfway",
+          "resident_bytes": 668614656,
+          "physical_footprint_bytes": 133809496,
+          "lifetime_peak_resident_bytes": 784908288
+        },
+        {
+          "stage": "after_measurement",
+          "resident_bytes": 668614656,
+          "physical_footprint_bytes": 133809496,
+          "lifetime_peak_resident_bytes": 784908288
+        },
+        {
+          "stage": "after_ui_teardown",
+          "resident_bytes": 654966784,
+          "physical_footprint_bytes": 114574680,
+          "lifetime_peak_resident_bytes": 784908288
+        },
+        {
+          "stage": "after_runtime_teardown",
+          "resident_bytes": 651788288,
+          "physical_footprint_bytes": 114558272,
+          "lifetime_peak_resident_bytes": 784908288
+        }
+      ],
+      "scope": "Fresh private workspace; one runtime/session; fixed fixtures; per-composition autorelease pool. Memory includes diagnostic storage, native caches and Metal. Offscreen render includes synchronous GPU readback. Excludes IMK transport, AppKit scheduling, vsync, screen presentation and human input. Not a leak proof or release gate."
+    },
+    {
+      "format_version": 1,
+      "profile": "ice",
+      "schema": "rime_ice",
+      "layout": "vertical",
+      "zig": "0.17.1",
+      "optimization": "safe",
+      "arch": "aarch64",
+      "os": "macos",
+      "librime": "1.18.0",
+      "fixture_set": "fixed-three-compositions-v1",
+      "warmup_compositions": 1000,
+      "measured_compositions": 10000,
+      "measured_keys": 63332,
+      "validated_commits": 11000,
+      "clock": "awake / CLOCK_UPTIME_RAW; nanoseconds; nearest-rank percentiles; no trimming",
+      "clock_resolution_ns": 42,
+      "clock_pair_overhead": {
+        "count": 1000,
+        "min_ns": 0,
+        "p50_ns": 41,
+        "p95_ns": 42,
+        "p99_ns": 42,
+        "max_ns": 42,
+        "mean_ns": 21
+      },
+      "startup": {
+        "initialize_ns": 7737791,
+        "deploy_ns": 7652584292,
+        "session_ns": 64371250,
+        "ui_init_ns": 41785584
+      },
+      "measurement_wall_ns": 46308234916,
+      "viewport": {
+        "width_points": 640,
+        "height_points": 360,
+        "scale": 2
+      },
+      "timings": [
+        {
+          "metric": "process_key",
+          "timing": {
+            "count": 63332,
+            "min_ns": 78458,
+            "p50_ns": 125625,
+            "p95_ns": 438334,
+            "p99_ns": 521833,
+            "max_ns": 22911459,
+            "mean_ns": 162194
+          }
+        },
+        {
+          "metric": "snapshot_refresh",
+          "timing": {
+            "count": 63332,
+            "min_ns": 61459,
+            "p50_ns": 238917,
+            "p95_ns": 321875,
+            "p99_ns": 384125,
+            "max_ns": 7218375,
+            "mean_ns": 211305
+          }
+        },
+        {
+          "metric": "layout",
+          "timing": {
+            "count": 63332,
+            "min_ns": 8042,
+            "p50_ns": 9334,
+            "p95_ns": 13292,
+            "p99_ns": 18708,
+            "max_ns": 1085667,
+            "mean_ns": 10073
+          }
+        },
+        {
+          "metric": "key_to_layout",
+          "timing": {
+            "count": 63332,
+            "min_ns": 153834,
+            "p50_ns": 381000,
+            "p95_ns": 610333,
+            "p99_ns": 756000,
+            "max_ns": 23197250,
+            "mean_ns": 383572
+          }
+        },
+        {
+          "metric": "offscreen_render_readback",
+          "timing": {
+            "count": 10000,
+            "min_ns": 1529417,
+            "p50_ns": 2052084,
+            "p95_ns": 2957916,
+            "p99_ns": 5039625,
+            "max_ns": 51856750,
+            "mean_ns": 2184095
+          }
+        },
+        {
+          "metric": "candidate_select_snapshot",
+          "timing": {
+            "count": 10000,
+            "min_ns": 7084,
+            "p50_ns": 10167,
+            "p95_ns": 22583,
+            "p99_ns": 44000,
+            "max_ns": 5599750,
+            "mean_ns": 14422
+          }
+        }
+      ],
+      "memory": [
+        {
+          "stage": "process_start",
+          "resident_bytes": 9650176,
+          "physical_footprint_bytes": 2228680,
+          "lifetime_peak_resident_bytes": 9650176
+        },
+        {
+          "stage": "runtime_ready",
+          "resident_bytes": 599146496,
+          "physical_footprint_bytes": 81069016,
+          "lifetime_peak_resident_bytes": 755466240
+        },
+        {
+          "stage": "ui_ready_and_samples_allocated",
+          "resident_bytes": 614957056,
+          "physical_footprint_bytes": 92521648,
+          "lifetime_peak_resident_bytes": 755466240
+        },
+        {
+          "stage": "after_warmup",
+          "resident_bytes": 644579328,
+          "physical_footprint_bytes": 113067400,
+          "lifetime_peak_resident_bytes": 755466240
+        },
+        {
+          "stage": "measurement_halfway",
+          "resident_bytes": 627638272,
+          "physical_footprint_bytes": 57492824,
+          "lifetime_peak_resident_bytes": 755466240
+        },
+        {
+          "stage": "after_measurement",
+          "resident_bytes": 628211712,
+          "physical_footprint_bytes": 58066264,
+          "lifetime_peak_resident_bytes": 755466240
+        },
+        {
+          "stage": "after_ui_teardown",
+          "resident_bytes": 614580224,
+          "physical_footprint_bytes": 38798680,
+          "lifetime_peak_resident_bytes": 755466240
+        },
+        {
+          "stage": "after_runtime_teardown",
+          "resident_bytes": 608878592,
+          "physical_footprint_bytes": 38765864,
+          "lifetime_peak_resident_bytes": 755466240
+        }
+      ],
+      "scope": "Fresh private workspace; one runtime/session; fixed fixtures; per-composition autorelease pool. Memory includes diagnostic storage, native caches and Metal. Offscreen render includes synchronous GPU readback. Excludes IMK transport, AppKit scheduling, vsync, screen presentation and human input. Not a leak proof or release gate."
+    }
+  ],
+  "native_leaks": [
+    {
+      "profile": "bootstrap",
+      "warmup_compositions": 10,
+      "measured_compositions": 100,
+      "leaked_bytes_reported": 0,
+      "restricted_process_inspection": true,
+      "log_sha256": "3845f0acf50c752e8bc502520105985bca0e0a3da775b2945664630f45ee5c6b",
+      "scope": "Bounded exit-time observation; restricted process memory, not a comprehensive leak proof"
+    },
+    {
+      "profile": "ice",
+      "warmup_compositions": 10,
+      "measured_compositions": 100,
+      "leaked_bytes_reported": 0,
+      "restricted_process_inspection": true,
+      "log_sha256": "7d5c1710cf820085e126bef6ec922bdd6f22d411f722ffb92950f6a75877da5d",
+      "scope": "Bounded exit-time observation; restricted process memory, not a comprehensive leak proof"
+    }
+  ],
+  "prepared_workspace_comparison": {
+    "format_version": 2,
+    "source_fingerprint_sha256": "aff1d7017c1e256d1ad98cb1aa444b27e6e7314567985da5989add2def303bae",
+    "benchmark_binary_sha256": "5d9f8790b89893fdc3da3e947945804e443986ac85bedc626b95ce93358688d8",
+    "helper_binary_sha256": "ef4dbf6fa7d215cdc90d2af9840766108e8cfab6527fc37ee9f27625dc473b79",
+    "execution": "Three serial vertical-layout runs after builds completed. A separate helper compiled each newly created private workspace, validated one fixed composition, finalized and exited before the measured process initialized its own runtime. The helper has no operator-supplied workspace. One hundred parent warmup and 1000 measured compositions per profile. Preparation and measurement have different PIDs; parent task counters exclude child memory.",
+    "reports": [
+      {
+        "format_version": 2,
+        "profile": "bootstrap",
+        "schema": "inkora_pinyin",
+        "layout": "vertical",
+        "deployment": "isolated",
+        "helper_validated_compositions": 1,
+        "zig": "0.17.1",
+        "optimization": "safe",
+        "arch": "aarch64",
+        "os": "macos",
+        "librime": "1.18.0",
+        "fixture_set": "fixed-three-compositions-v1",
+        "warmup_compositions": 100,
+        "measured_compositions": 1000,
+        "measured_keys": 6332,
+        "validated_commits": 1100,
+        "clock": "awake / CLOCK_UPTIME_RAW; nanoseconds; nearest-rank percentiles; no trimming",
+        "clock_resolution_ns": 42,
+        "clock_pair_overhead": {
+          "count": 1000,
+          "min_ns": 0,
+          "p50_ns": 41,
+          "p95_ns": 42,
+          "p99_ns": 42,
+          "max_ns": 42,
+          "mean_ns": 23
+        },
+        "startup": {
+          "helper_prepare_ns": 466910083,
+          "initialize_ns": 8619333,
+          "deploy_ns": 0,
+          "session_ns": 31872875,
+          "ui_init_ns": 44703167
+        },
+        "measurement_wall_ns": 2184257666,
+        "viewport": {
+          "width_points": 640,
+          "height_points": 360,
+          "scale": 2
+        },
+        "timings": [
+          {
+            "metric": "process_key",
+            "timing": {
+              "count": 6332,
+              "min_ns": 2583,
+              "p50_ns": 8125,
+              "p95_ns": 29167,
+              "p99_ns": 45125,
+              "max_ns": 197000,
+              "mean_ns": 10895
+            }
+          },
+          {
+            "metric": "snapshot_refresh",
+            "timing": {
+              "count": 6332,
+              "min_ns": 2916,
+              "p50_ns": 7458,
+              "p95_ns": 11500,
+              "p99_ns": 16958,
+              "max_ns": 447041,
+              "mean_ns": 7945
+            }
+          },
+          {
+            "metric": "layout",
+            "timing": {
+              "count": 6332,
+              "min_ns": 5667,
+              "p50_ns": 8708,
+              "p95_ns": 12917,
+              "p99_ns": 19000,
+              "max_ns": 180375,
+              "mean_ns": 9721
+            }
+          },
+          {
+            "metric": "key_to_layout",
+            "timing": {
+              "count": 6332,
+              "min_ns": 15959,
+              "p50_ns": 25292,
+              "p95_ns": 50000,
+              "p99_ns": 77791,
+              "max_ns": 470166,
+              "mean_ns": 28562
+            }
+          },
+          {
+            "metric": "offscreen_render_readback",
+            "timing": {
+              "count": 1000,
+              "min_ns": 1469542,
+              "p50_ns": 1727250,
+              "p95_ns": 2759209,
+              "p99_ns": 3709166,
+              "max_ns": 23080292,
+              "mean_ns": 1989600
+            }
+          },
+          {
+            "metric": "candidate_select_snapshot",
+            "timing": {
+              "count": 1000,
+              "min_ns": 5750,
+              "p50_ns": 8208,
+              "p95_ns": 20208,
+              "p99_ns": 40917,
+              "max_ns": 356167,
+              "mean_ns": 10550
+            }
+          }
+        ],
+        "memory": [
+          {
+            "stage": "process_start",
+            "resident_bytes": 9633792,
+            "physical_footprint_bytes": 2212296,
+            "lifetime_peak_resident_bytes": 9633792
+          },
+          {
+            "stage": "runtime_ready",
+            "resident_bytes": 13844480,
+            "physical_footprint_bytes": 3801568,
+            "lifetime_peak_resident_bytes": 13844480
+          },
+          {
+            "stage": "ui_ready_and_samples_allocated",
+            "resident_bytes": 28901376,
+            "physical_footprint_bytes": 14451360,
+            "lifetime_peak_resident_bytes": 28901376
+          },
+          {
+            "stage": "after_warmup",
+            "resident_bytes": 49610752,
+            "physical_footprint_bytes": 32146152,
+            "lifetime_peak_resident_bytes": 53329920
+          },
+          {
+            "stage": "measurement_halfway",
+            "resident_bytes": 49692672,
+            "physical_footprint_bytes": 32228072,
+            "lifetime_peak_resident_bytes": 57311232
+          },
+          {
+            "stage": "after_measurement",
+            "resident_bytes": 49741824,
+            "physical_footprint_bytes": 32277224,
+            "lifetime_peak_resident_bytes": 57409536
+          },
+          {
+            "stage": "after_ui_teardown",
+            "resident_bytes": 36143104,
+            "physical_footprint_bytes": 13697768,
+            "lifetime_peak_resident_bytes": 57409536
+          },
+          {
+            "stage": "after_runtime_teardown",
+            "resident_bytes": 35569664,
+            "physical_footprint_bytes": 13042408,
+            "lifetime_peak_resident_bytes": 57409536
+          }
+        ],
+        "scope": "Fresh private workspace; one runtime/session; fixed fixtures; per-composition autorelease pool. Memory includes diagnostic storage, native caches and Metal. Offscreen render includes synchronous GPU readback. Excludes IMK transport, AppKit scheduling, vsync, screen presentation and human input. Not a leak proof or release gate."
+      },
+      {
+        "format_version": 2,
+        "profile": "ice",
+        "schema": "rime_ice",
+        "layout": "vertical",
+        "deployment": "isolated",
+        "helper_validated_compositions": 1,
+        "zig": "0.17.1",
+        "optimization": "safe",
+        "arch": "aarch64",
+        "os": "macos",
+        "librime": "1.18.0",
+        "fixture_set": "fixed-three-compositions-v1",
+        "warmup_compositions": 100,
+        "measured_compositions": 1000,
+        "measured_keys": 6332,
+        "validated_commits": 1100,
+        "clock": "awake / CLOCK_UPTIME_RAW; nanoseconds; nearest-rank percentiles; no trimming",
+        "clock_resolution_ns": 42,
+        "clock_pair_overhead": {
+          "count": 1000,
+          "min_ns": 0,
+          "p50_ns": 0,
+          "p95_ns": 42,
+          "p99_ns": 42,
+          "max_ns": 42,
+          "mean_ns": 7
+        },
+        "startup": {
+          "helper_prepare_ns": 7814516208,
+          "initialize_ns": 8573500,
+          "deploy_ns": 0,
+          "session_ns": 46190666,
+          "ui_init_ns": 43007375
+        },
+        "measurement_wall_ns": 4424277667,
+        "viewport": {
+          "width_points": 640,
+          "height_points": 360,
+          "scale": 2
+        },
+        "timings": [
+          {
+            "metric": "process_key",
+            "timing": {
+              "count": 6332,
+              "min_ns": 79083,
+              "p50_ns": 119791,
+              "p95_ns": 428875,
+              "p99_ns": 480458,
+              "max_ns": 1659000,
+              "mean_ns": 152262
+            }
+          },
+          {
+            "metric": "snapshot_refresh",
+            "timing": {
+              "count": 6332,
+              "min_ns": 61625,
+              "p50_ns": 235042,
+              "p95_ns": 313750,
+              "p99_ns": 345125,
+              "max_ns": 1485959,
+              "mean_ns": 206831
+            }
+          },
+          {
+            "metric": "layout",
+            "timing": {
+              "count": 6332,
+              "min_ns": 8125,
+              "p50_ns": 9167,
+              "p95_ns": 11792,
+              "p99_ns": 14834,
+              "max_ns": 78916,
+              "mean_ns": 9520
+            }
+          },
+          {
+            "metric": "key_to_layout",
+            "timing": {
+              "count": 6332,
+              "min_ns": 155750,
+              "p50_ns": 372583,
+              "p95_ns": 581291,
+              "p99_ns": 669917,
+              "max_ns": 3196000,
+              "mean_ns": 368615
+            }
+          },
+          {
+            "metric": "offscreen_render_readback",
+            "timing": {
+              "count": 1000,
+              "min_ns": 1567542,
+              "p50_ns": 2011250,
+              "p95_ns": 2760042,
+              "p99_ns": 3197042,
+              "max_ns": 11813000,
+              "mean_ns": 2077158
+            }
+          },
+          {
+            "metric": "candidate_select_snapshot",
+            "timing": {
+              "count": 1000,
+              "min_ns": 6667,
+              "p50_ns": 8208,
+              "p95_ns": 16083,
+              "p99_ns": 24625,
+              "max_ns": 310833,
+              "mean_ns": 10509
+            }
+          }
+        ],
+        "memory": [
+          {
+            "stage": "process_start",
+            "resident_bytes": 9633792,
+            "physical_footprint_bytes": 2212296,
+            "lifetime_peak_resident_bytes": 9633792
+          },
+          {
+            "stage": "runtime_ready",
+            "resident_bytes": 19054592,
+            "physical_footprint_bytes": 8028712,
+            "lifetime_peak_resident_bytes": 27115520
+          },
+          {
+            "stage": "ui_ready_and_samples_allocated",
+            "resident_bytes": 33832960,
+            "physical_footprint_bytes": 18416360,
+            "lifetime_peak_resident_bytes": 33832960
+          },
+          {
+            "stage": "after_warmup",
+            "resident_bytes": 66158592,
+            "physical_footprint_bytes": 41632632,
+            "lifetime_peak_resident_bytes": 73809920
+          },
+          {
+            "stage": "measurement_halfway",
+            "resident_bytes": 66240512,
+            "physical_footprint_bytes": 41714552,
+            "lifetime_peak_resident_bytes": 73809920
+          },
+          {
+            "stage": "after_measurement",
+            "resident_bytes": 66502656,
+            "physical_footprint_bytes": 41976696,
+            "lifetime_peak_resident_bytes": 73809920
+          },
+          {
+            "stage": "after_ui_teardown",
+            "resident_bytes": 52903936,
+            "physical_footprint_bytes": 22741880,
+            "lifetime_peak_resident_bytes": 73809920
+          },
+          {
+            "stage": "after_runtime_teardown",
+            "resident_bytes": 47185920,
+            "physical_footprint_bytes": 22725472,
+            "lifetime_peak_resident_bytes": 73809920
+          }
+        ],
+        "scope": "Fresh private workspace; one runtime/session; fixed fixtures; per-composition autorelease pool. Memory includes diagnostic storage, native caches and Metal. Offscreen render includes synchronous GPU readback. Excludes IMK transport, AppKit scheduling, vsync, screen presentation and human input. Not a leak proof or release gate."
+      },
+      {
+        "format_version": 2,
+        "profile": "ice",
+        "schema": "double_pinyin_flypy",
+        "layout": "vertical",
+        "deployment": "isolated",
+        "helper_validated_compositions": 1,
+        "zig": "0.17.1",
+        "optimization": "safe",
+        "arch": "aarch64",
+        "os": "macos",
+        "librime": "1.18.0",
+        "fixture_set": "fixed-three-compositions-v1",
+        "warmup_compositions": 100,
+        "measured_compositions": 1000,
+        "measured_keys": 4000,
+        "validated_commits": 1100,
+        "clock": "awake / CLOCK_UPTIME_RAW; nanoseconds; nearest-rank percentiles; no trimming",
+        "clock_resolution_ns": 42,
+        "clock_pair_overhead": {
+          "count": 1000,
+          "min_ns": 0,
+          "p50_ns": 0,
+          "p95_ns": 42,
+          "p99_ns": 42,
+          "max_ns": 42,
+          "mean_ns": 20
+        },
+        "startup": {
+          "helper_prepare_ns": 7874666834,
+          "initialize_ns": 7995959,
+          "deploy_ns": 0,
+          "session_ns": 44758584,
+          "ui_init_ns": 45025166
+        },
+        "measurement_wall_ns": 2627543791,
+        "viewport": {
+          "width_points": 640,
+          "height_points": 360,
+          "scale": 2
+        },
+        "timings": [
+          {
+            "metric": "process_key",
+            "timing": {
+              "count": 4000,
+              "min_ns": 90958,
+              "p50_ns": 128333,
+              "p95_ns": 237917,
+              "p99_ns": 303709,
+              "max_ns": 563292,
+              "mean_ns": 138060
+            }
+          },
+          {
+            "metric": "snapshot_refresh",
+            "timing": {
+              "count": 4000,
+              "min_ns": 38292,
+              "p50_ns": 49833,
+              "p95_ns": 71917,
+              "p99_ns": 83167,
+              "max_ns": 155625,
+              "mean_ns": 51399
+            }
+          },
+          {
+            "metric": "layout",
+            "timing": {
+              "count": 4000,
+              "min_ns": 8041,
+              "p50_ns": 8959,
+              "p95_ns": 12125,
+              "p99_ns": 16917,
+              "max_ns": 53000,
+              "mean_ns": 9447
+            }
+          },
+          {
+            "metric": "key_to_layout",
+            "timing": {
+              "count": 4000,
+              "min_ns": 141916,
+              "p50_ns": 189041,
+              "p95_ns": 309000,
+              "p99_ns": 375166,
+              "max_ns": 656542,
+              "mean_ns": 198907
+            }
+          },
+          {
+            "metric": "offscreen_render_readback",
+            "timing": {
+              "count": 1000,
+              "min_ns": 1502042,
+              "p50_ns": 1757125,
+              "p95_ns": 2192750,
+              "p99_ns": 2790666,
+              "max_ns": 3223167,
+              "mean_ns": 1820346
+            }
+          },
+          {
+            "metric": "candidate_select_snapshot",
+            "timing": {
+              "count": 1000,
+              "min_ns": 6375,
+              "p50_ns": 7542,
+              "p95_ns": 15375,
+              "p99_ns": 21792,
+              "max_ns": 41333,
+              "mean_ns": 8717
+            }
+          }
+        ],
+        "memory": [
+          {
+            "stage": "process_start",
+            "resident_bytes": 9633792,
+            "physical_footprint_bytes": 2228704,
+            "lifetime_peak_resident_bytes": 9633792
+          },
+          {
+            "stage": "runtime_ready",
+            "resident_bytes": 18972672,
+            "physical_footprint_bytes": 7946792,
+            "lifetime_peak_resident_bytes": 27115520
+          },
+          {
+            "stage": "ui_ready_and_samples_allocated",
+            "resident_bytes": 33570816,
+            "physical_footprint_bytes": 18154216,
+            "lifetime_peak_resident_bytes": 33570816
+          },
+          {
+            "stage": "after_warmup",
+            "resident_bytes": 61243392,
+            "physical_footprint_bytes": 39814008,
+            "lifetime_peak_resident_bytes": 64962560
+          },
+          {
+            "stage": "measurement_halfway",
+            "resident_bytes": 61292544,
+            "physical_footprint_bytes": 39863160,
+            "lifetime_peak_resident_bytes": 77676544
+          },
+          {
+            "stage": "after_measurement",
+            "resident_bytes": 61390848,
+            "physical_footprint_bytes": 39961464,
+            "lifetime_peak_resident_bytes": 85065728
+          },
+          {
+            "stage": "after_ui_teardown",
+            "resident_bytes": 47792128,
+            "physical_footprint_bytes": 20726648,
+            "lifetime_peak_resident_bytes": 85065728
+          },
+          {
+            "stage": "after_runtime_teardown",
+            "resident_bytes": 44597248,
+            "physical_footprint_bytes": 20710240,
+            "lifetime_peak_resident_bytes": 85065728
+          }
+        ],
+        "scope": "Fresh private workspace; one runtime/session; fixed fixtures; per-composition autorelease pool. Memory includes diagnostic storage, native caches and Metal. Offscreen render includes synchronous GPU readback. Excludes IMK transport, AppKit scheduling, vsync, screen presentation and human input. Not a leak proof or release gate."
+      }
+    ]
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "format_version": 1,
+  "observed_on": "2026-12-06",
+  "artifact": "ReleaseSafe arm64 local bootstrap development bundle; ad-hoc signed",
+  "packager_sha256": "08d9b6f470ca85ead5526ff7728928d622aefa18375317058db70d8072d84bd3",
+  "audit_script_sha256": "45d0682c28535d163fa4fe4d84ee01bb3c9bef83893ea6b4300f46a88b755f7b",
+  "static_graph": {
+    "images": 10,
+    "executables": 2,
+    "private_libraries": 8,
+    "external_images": 0,
+    "unresolved_loads": 0,
+    "external_rpaths": 0,
+    "plugin_candidates": 0,
+    "portable": true
+  },
+  "images": [
+    {
+      "name": "InkoraSettings",
+      "bundled_path": "Contents/Applications/Inkora Settings.app/Contents/MacOS/InkoraSettings",
+      "architecture": "arm64",
+      "source_sha256": "80007668a2087c3dcb47d0b29bd5cbf7750d1d087178a515c8dd462648962168",
+      "staged_sha256": "12e48dd1af2cb3c18bcb53cd91fe59f2f9e5ca33a445fecb7cb642619db7bfe4",
+      "bytes": 2912544
+    },
+    {
+      "name": "libfmt.12.2.1.dylib",
+      "bundled_path": "Contents/Frameworks/libfmt.12.2.1.dylib",
+      "architecture": "arm64",
+      "source_sha256": "08e7dfa0b2fd39fca232d44a7f1b4c9969ef1c702cc8635fd4d1a8f0cb2ca941",
+      "staged_sha256": "29b6d512ce1d1b4cacdc98f52fae0dbf6c6dfd761d1b7ac836e1ead9ccfb07d8",
+      "bytes": 157216
+    },
+    {
+      "name": "libleveldb.1.23.0.dylib",
+      "bundled_path": "Contents/Frameworks/libleveldb.1.23.0.dylib",
+      "architecture": "arm64",
+      "source_sha256": "a7e3a6509089c88da2bec658ec16e5b5ade302c86e0ede169181672979070408",
+      "staged_sha256": "03f099e8ef64c6cf8e800468a85749a751b4f9a21a9907cd662385ddc4b7aea0",
+      "bytes": 275024
+    },
+    {
+      "name": "libmarisa.0.3.1.dylib",
+      "bundled_path": "Contents/Frameworks/libmarisa.0.3.1.dylib",
+      "architecture": "arm64",
+      "source_sha256": "14caf913aa43e298dfec73fcefc10caf547f0ef92e6d49a25799413f925d35d5",
+      "staged_sha256": "2d1135cf773ffc4cfd64cfd9a2faac69c6fcc9b280aeee52291bc80d93f6ffa5",
+      "bytes": 169888
+    },
+    {
+      "name": "libopencc.1.4.2.dylib",
+      "bundled_path": "Contents/Frameworks/libopencc.1.4.2.dylib",
+      "architecture": "arm64",
+      "source_sha256": "1dacf5092eba9aa835da88b1843da73f99959ff98872958af8357f3459969857",
+      "staged_sha256": "dcb31f4a9b72e4e44de7ab466473a3d131b06979ddcd736a50edd53106b2bf09",
+      "bytes": 796048
+    },
+    {
+      "name": "librime.1.18.0.dylib",
+      "bundled_path": "Contents/Frameworks/librime.1.18.0.dylib",
+      "architecture": "arm64",
+      "source_sha256": "1af8b00dc02aca25d6d6387f0a30230c4605488daee3fdcea0198abfacfc867a",
+      "staged_sha256": "f9f38dcbcff48a65b9ecc2ac7ddb13605cd24ae307d940cc613c45a6520255cb",
+      "bytes": 2696496
+    },
+    {
+      "name": "libsnappy.1.3.1.dylib",
+      "bundled_path": "Contents/Frameworks/libsnappy.1.3.1.dylib",
+      "architecture": "arm64",
+      "source_sha256": "17a69e7cc4be755c1cd2cbe6e5ac807a4d8bc1b53272262ceae44649191ae07e",
+      "staged_sha256": "3ae1bf51dd23af3fcaaff63530ea58af97d39e6e90731f931e2d1d620f8ece83",
+      "bytes": 63184
+    },
+    {
+      "name": "libspdlog.1.17.0.dylib",
+      "bundled_path": "Contents/Frameworks/libspdlog.1.17.0.dylib",
+      "architecture": "arm64",
+      "source_sha256": "b7cd3c16f3a06f952e5016396fa1d403c5b112141901926b614a7658e96106e8",
+      "staged_sha256": "741c964daeaaf3cfc7dee2d6625a0949960211f172e5aabd1b5e39ee2db37cce",
+      "bytes": 432608
+    },
+    {
+      "name": "libyaml-cpp.0.9.0.dylib",
+      "bundled_path": "Contents/Frameworks/libyaml-cpp.0.9.0.dylib",
+      "architecture": "arm64",
+      "source_sha256": "7521cab0d780ff7be606c0b47c8337c102be9e9cc29d8fd394d0e7035002afbb",
+      "staged_sha256": "fa9464a98b5c75f484cb986f6c4162ab68cdf001d0bbe09516abe0d92f04b732",
+      "bytes": 330208
+    },
+    {
+      "name": "Inkora",
+      "bundled_path": "Contents/MacOS/Inkora",
+      "architecture": "arm64",
+      "source_sha256": "53dc7b884b498fe4b5ee24dd27c51a7fd92c893af730015692e00a0072ef0ad1",
+      "staged_sha256": "3a4290df1e2f6242d5f9dd5ce40bf3767514dc207cb399908971b9336b882ed7",
+      "bytes": 2804624
+    }
+  ],
+  "excluded_plugins": [
+    "librime-lua.dylib",
+    "librime-octagram.dylib",
+    "librime-predict.dylib",
+    "librime-proto.dylib"
+  ],
+  "runtime_checks": {
+    "original": {
+      "main_loader": {
+        "exit_code": 0,
+        "non_system_image_count": 9,
+        "only_staged_images": true
+      },
+      "bootstrap_conversion_and_endpoint": {
+        "exit_code": 0,
+        "non_system_image_count": 9,
+        "only_staged_images": true
+      },
+      "settings_native_pages": {
+        "exit_code": 0,
+        "non_system_image_count": 9,
+        "only_staged_images": true
+      }
+    },
+    "relocated": {
+      "main_loader": {
+        "exit_code": 0,
+        "non_system_image_count": 9,
+        "only_staged_images": true
+      },
+      "bootstrap_conversion_and_endpoint": {
+        "exit_code": 0,
+        "non_system_image_count": 9,
+        "only_staged_images": true
+      },
+      "settings_native_pages": {
+        "exit_code": 0,
+        "non_system_image_count": 9,
+        "only_staged_images": true
+      }
+    }
+  },
+  "guards": {
+    "policy_tests": 10,
+    "existing_output_refused": true,
+    "packaged_image_hashes_unchanged_after_refusal": true
+  },
+  "host": {
+    "installed_executable_unchanged": true,
+    "personal_configuration_unchanged": true,
+    "production_endpoint_reachable": true
+  },
+  "pending": [
+    "Full license/source inventory and redistribution review",
+    "Developer ID signing and notarization",
+    "Clean-machine and deployment/architecture acceptance",
+    "Ice plugin/data acceptance",
+    "Physical multi-display, Spaces and VoiceOver coverage"
+  ]
+}

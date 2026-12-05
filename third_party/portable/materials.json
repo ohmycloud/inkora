@@ -1,0 +1,445 @@
+{
+  "format_version": 1,
+  "collected_on": "2026-12-06",
+  "scope": "Local arm64 bootstrap development artifact; material evidence only",
+  "redistribution_review": "Pending",
+  "components": [
+    {
+      "id": "librime",
+      "version": "1.18.0",
+      "scope": "Observed private dynamic library and retained vendored notices; build reconstruction review Pending",
+      "declared_license": "BSD-3-Clause",
+      "library": {
+        "name": "librime.1.18.0.dylib",
+        "sha256": "1af8b00dc02aca25d6d6387f0a30230c4605488daee3fdcea0198abfacfc867a"
+      },
+      "source_archive": {
+        "url": "https://github.com/rime/librime/archive/refs/tags/1.18.0.tar.gz",
+        "sha256": "5768b3ac14b9b033891771d48d78fdb399860672cb864a937c5a1050068ab72c",
+        "file": "librime-1.18.0.tar.gz"
+      },
+      "homebrew_formula_sha256": "505e656a8b654ea29388611aed78d535d36515e5a84751abe1a601fe53813468",
+      "materials": [
+        {
+          "path": "third_party/portable/librime/LICENSE",
+          "sha256": "f67d27a6d2d586fcfed4b4c886a83747095396a39b6641e18e855086be2ec400",
+          "origin": "Verified source archive: LICENSE"
+        },
+        {
+          "path": "third_party/portable/librime/include/COPYING.darts-clone",
+          "sha256": "11bf6ca180d01e60656cd3cbe65cff95b738afe4ca5a8a66b9dd1ec594a41d2f",
+          "origin": "Verified source archive: include/COPYING.darts-clone"
+        },
+        {
+          "path": "third_party/portable/librime/include/X11/keysym.h.notice",
+          "sha256": "8b20fbcdfa52a6ce5bf8c0c1746e2e47fca02e2534561dde0e085893db2a57ca",
+          "origin": "Unmodified source header prefix before #ifndef: include/X11/keysym.h"
+        },
+        {
+          "path": "third_party/portable/librime/include/X11/keysymdef.h.notice",
+          "sha256": "ff31183de7751c1079b1179fbbcb096f155a3b82c0429dcc8e329be43fb93b72",
+          "origin": "Unmodified source header prefix before #ifndef: include/X11/keysymdef.h"
+        },
+        {
+          "path": "third_party/portable/librime/include/utf8/checked.h.notice",
+          "sha256": "3e7b299ccb557b7b950b6c81aff98e0560c673fb558658df3a3ba07d290eb149",
+          "origin": "Unmodified source header prefix before #ifndef: include/utf8/checked.h"
+        },
+        {
+          "path": "third_party/portable/librime/include/utf8/core.h.notice",
+          "sha256": "025779cd615b102cac5356fd11bd00689a2842ab8dd002f03a9a3a657d9263cb",
+          "origin": "Unmodified source header prefix before #ifndef: include/utf8/core.h"
+        },
+        {
+          "path": "third_party/portable/librime/include/utf8/cpp17.h.notice",
+          "sha256": "5c805effbce4d11cb83fdebf43c010bc0bad8ae91974253f19d69b9f85e07776",
+          "origin": "Unmodified source header prefix before #ifndef: include/utf8/cpp17.h"
+        },
+        {
+          "path": "third_party/portable/librime/include/utf8/unchecked.h.notice",
+          "sha256": "025779cd615b102cac5356fd11bd00689a2842ab8dd002f03a9a3a657d9263cb",
+          "origin": "Unmodified source header prefix before #ifndef: include/utf8/unchecked.h"
+        },
+        {
+          "path": "third_party/portable/librime/include/utf8.h.notice",
+          "sha256": "025779cd615b102cac5356fd11bd00689a2842ab8dd002f03a9a3a657d9263cb",
+          "origin": "Unmodified source header prefix before #ifndef: include/utf8.h"
+        }
+      ]
+    },
+    {
+      "id": "yaml-cpp",
+      "version": "0.9.0",
+      "scope": "Observed private dynamic library and retained vendored notices; build reconstruction review Pending",
+      "declared_license": "MIT",
+      "library": {
+        "name": "libyaml-cpp.0.9.0.dylib",
+        "sha256": "7521cab0d780ff7be606c0b47c8337c102be9e9cc29d8fd394d0e7035002afbb"
+      },
+      "source_archive": {
+        "url": "https://github.com/jbeder/yaml-cpp/archive/refs/tags/yaml-cpp-0.9.0.tar.gz",
+        "sha256": "25cb043240f828a8c51beb830569634bc7ac603978e0f69d6b63558dadefd49a",
+        "file": "yaml-cpp-0.9.0.tar.gz"
+      },
+      "homebrew_formula_sha256": "1a24d38946d93135628c8ed979decd9cd198a33684e8e3da9de704d65670bda3",
+      "materials": [
+        {
+          "path": "third_party/portable/yaml-cpp/LICENSE",
+          "sha256": "aa6fcc27be034e41e21dd832f9175bfe694a48491d9e14ff0fa278e19ad14f1b",
+          "origin": "Verified source archive: LICENSE"
+        }
+      ]
+    },
+    {
+      "id": "leveldb",
+      "version": "1.23_2",
+      "scope": "Observed private dynamic library and retained vendored notices; build reconstruction review Pending",
+      "declared_license": "BSD-3-Clause",
+      "library": {
+        "name": "libleveldb.1.23.0.dylib",
+        "sha256": "a7e3a6509089c88da2bec658ec16e5b5ade302c86e0ede169181672979070408"
+      },
+      "source_archive": {
+        "url": "https://github.com/google/leveldb/archive/refs/tags/1.23.tar.gz",
+        "sha256": "9a37f8a6174f09bd622bc723b55881dc541cd50747cbd08831c2a82d620f6d76",
+        "file": "leveldb-1.23_2.tar.gz"
+      },
+      "homebrew_formula_sha256": "659824d50859a4d6f3d154562688b0f84eb785691760656894bf7a7d0c587ba3",
+      "materials": [
+        {
+          "path": "third_party/portable/leveldb/AUTHORS",
+          "sha256": "75cccce858c06397a2736b5018b304a6fe50fce7148c7ea7fd532dd255d264b9",
+          "origin": "Verified source archive: AUTHORS"
+        },
+        {
+          "path": "third_party/portable/leveldb/LICENSE",
+          "sha256": "ccc19f1da0798ed666609b65a5b44dd8b3abe6fc08b9c0592eb76e82e174db19",
+          "origin": "Verified source archive: LICENSE"
+        }
+      ]
+    },
+    {
+      "id": "snappy",
+      "version": "1.3.1",
+      "scope": "Observed private dynamic library and retained vendored notices; build reconstruction review Pending",
+      "declared_license": "BSD-3-Clause",
+      "library": {
+        "name": "libsnappy.1.3.1.dylib",
+        "sha256": "17a69e7cc4be755c1cd2cbe6e5ac807a4d8bc1b53272262ceae44649191ae07e"
+      },
+      "source_archive": {
+        "url": "https://github.com/google/snappy/archive/refs/tags/1.3.1.tar.gz",
+        "sha256": "893f708a0bf4b5529d555ffcee390e940e932fcf90261f682604475a76cd0247",
+        "file": "snappy-1.3.1.tar.gz"
+      },
+      "homebrew_formula_sha256": "1687b50d43ecec882c4a7434459f10197d1e619662daeb069ba5344f8d8c273d",
+      "materials": [
+        {
+          "path": "third_party/portable/snappy/AUTHORS",
+          "sha256": "710c0a3a4681c8c40f5a59eb794f61093fa142935c647c92f46ea595f0591833",
+          "origin": "Verified source archive: AUTHORS"
+        },
+        {
+          "path": "third_party/portable/snappy/COPYING",
+          "sha256": "55172044f7e241207117448a4d9d6ba1d0925c8ad66b5d4c08c70adfa9cc3de6",
+          "origin": "Verified source archive: COPYING"
+        },
+        {
+          "path": "third_party/portable/snappy/COPYING.notestdata",
+          "sha256": "5221a36a801b981fbdfda7b87db64cff231a3b88223a066c325411b539df796f",
+          "origin": "Verified source archive: COPYING.notestdata"
+        }
+      ]
+    },
+    {
+      "id": "marisa",
+      "version": "0.3.1",
+      "scope": "Observed private dynamic library and retained vendored notices; build reconstruction review Pending",
+      "declared_license": "BSD-2-Clause OR LGPL-2.1-or-later",
+      "library": {
+        "name": "libmarisa.0.3.1.dylib",
+        "sha256": "14caf913aa43e298dfec73fcefc10caf547f0ef92e6d49a25799413f925d35d5"
+      },
+      "source_archive": {
+        "url": "https://github.com/s-yata/marisa-trie/archive/refs/tags/v0.3.1.tar.gz",
+        "sha256": "986ed5e2967435e3a3932a8c95980993ae5a196111e377721f0849cad4e807f3",
+        "file": "marisa-0.3.1.tar.gz"
+      },
+      "homebrew_formula_sha256": "e21e7f533a347e895085cef1ec94660f85e5e7890bf6e0aebdaf8197d5b4052f",
+      "materials": [
+        {
+          "path": "third_party/portable/marisa/AUTHORS",
+          "sha256": "e6e63af57574b0c74b11e2bb8e52679e6eb68427420529fe50224b2bc3820041",
+          "origin": "Verified source archive: AUTHORS"
+        },
+        {
+          "path": "third_party/portable/marisa/COPYING.md",
+          "sha256": "edf58dab34c3dc239ba4ba2d5d3d844d8c5b442aa4dd1149fac81b2d8c6cb8d1",
+          "origin": "Verified source archive: COPYING.md"
+        }
+      ]
+    },
+    {
+      "id": "opencc",
+      "version": "1.4.2",
+      "scope": "Observed private dynamic library and retained vendored notices; build reconstruction review Pending",
+      "declared_license": "Apache-2.0",
+      "library": {
+        "name": "libopencc.1.4.2.dylib",
+        "sha256": "1dacf5092eba9aa835da88b1843da73f99959ff98872958af8357f3459969857"
+      },
+      "source_archive": {
+        "url": "https://github.com/BYVoid/OpenCC/archive/refs/tags/ver.1.4.2.tar.gz",
+        "sha256": "8e5f5cf7fe195bd9b9be851adc9738c1ef7dc5c24441dd5878a56db4087a9a70",
+        "file": "opencc-1.4.2.tar.gz"
+      },
+      "homebrew_formula_sha256": "082f772e2a8c1b0d1101db53392ff31643e1ddc03eb1cc78d752a19df5d45276",
+      "materials": [
+        {
+          "path": "third_party/portable/opencc/AUTHORS",
+          "sha256": "c9c94437ca9b62a1eb2a5c15b08f833964dc7489855fbc87d37168150dd7912a",
+          "origin": "Verified source archive: AUTHORS"
+        },
+        {
+          "path": "third_party/portable/opencc/LICENSE",
+          "sha256": "b534e465949558eec2597b04f5092b5e161236a68dfbfd04d547592ac3964308",
+          "origin": "Verified source archive: LICENSE"
+        },
+        {
+          "path": "third_party/portable/opencc/deps/darts-clone-0.32h/COPYING.md",
+          "sha256": "c6ab19db56ed127201dfb05346ea702ab53c4e387f43eafc343a7f4c2f2ae91e",
+          "origin": "Verified source archive: deps/darts-clone-0.32h/COPYING.md"
+        },
+        {
+          "path": "third_party/portable/opencc/deps/rapidjson-1.1.0/rapidjson/rapidjson.h",
+          "sha256": "c2ba9c671f6aae7737831ec17d9bc791f11ddae3cb9188c9f3bbae2f072c714c",
+          "origin": "Verified source archive: deps/rapidjson-1.1.0/rapidjson/rapidjson.h"
+        },
+        {
+          "path": "third_party/portable/opencc/rapidjson-1.1.0-license.txt",
+          "sha256": "a140e5d46fe734a1c78f1a3c3ef207871dd75648be71fdda8e309b23ab8b1f32",
+          "origin": "https://raw.githubusercontent.com/Tencent/rapidjson/v1.1.0/license.txt; full upstream catalog, including components not used by this macOS library"
+        }
+      ]
+    },
+    {
+      "id": "spdlog",
+      "version": "1.17.0",
+      "scope": "Observed private dynamic library and retained vendored notices; build reconstruction review Pending",
+      "declared_license": "MIT",
+      "library": {
+        "name": "libspdlog.1.17.0.dylib",
+        "sha256": "b7cd3c16f3a06f952e5016396fa1d403c5b112141901926b614a7658e96106e8"
+      },
+      "source_archive": {
+        "url": "https://github.com/gabime/spdlog/archive/refs/tags/v1.17.0.tar.gz",
+        "sha256": "d8862955c6d74e5846b3f580b1605d2428b11d97a410d86e2fb13e857cd3a744",
+        "file": "spdlog-1.17.0.tar.gz"
+      },
+      "homebrew_formula_sha256": "b66576c8ff1e52f887ff0a7dfc30b6fd399ef4c59833914101ac636aa1882ed4",
+      "materials": [
+        {
+          "path": "third_party/portable/spdlog/LICENSE",
+          "sha256": "d678c20826e1392578508e1c78649a1e3c31bda05ef4388d967dbd654461b140",
+          "origin": "Verified source archive: LICENSE"
+        }
+      ]
+    },
+    {
+      "id": "fmt",
+      "version": "12.2.1",
+      "scope": "Observed private dynamic library and retained vendored notices; build reconstruction review Pending",
+      "declared_license": "MIT",
+      "library": {
+        "name": "libfmt.12.2.1.dylib",
+        "sha256": "08e7dfa0b2fd39fca232d44a7f1b4c9969ef1c702cc8635fd4d1a8f0cb2ca941"
+      },
+      "source_archive": {
+        "url": "https://github.com/fmtlib/fmt/releases/download/12.2.1/fmt-12.2.1.zip",
+        "sha256": "870a49acec5bcdab236aeea834ebd7f0b8548a7d8cea33c996b6873a37f2d50c",
+        "file": "fmt-12.2.1.zip"
+      },
+      "homebrew_formula_sha256": "bc5e3a024491f9e3e61ba3e6253df55328a246201862af28bd4206abd70c568a",
+      "materials": [
+        {
+          "path": "third_party/portable/fmt/LICENSE",
+          "sha256": "a65fcc5a1095fc33cc37e4fff69366e49d7e92f613558a2b95ed1b70e33758b4",
+          "origin": "Verified source archive: LICENSE"
+        }
+      ]
+    },
+    {
+      "id": "nanoui",
+      "version": "0.14.13",
+      "scope": "Compiled native UI; upstream notice catalog retained with platform/example exclusions described in README",
+      "declared_license": "MIT plus retained upstream notices",
+      "source_url": "https://github.com/justrach/nanoui/tree/29bd2f37b347a8cc9f81b0c38b52580d73eeb92c",
+      "materials": [
+        {
+          "path": "third_party/licenses/nanoui-MIT.txt",
+          "sha256": "7d2e3edf1bd916654b7b780d93b910dd8432cae9dc414f2244d05d459528341f",
+          "origin": "nanoui LICENSE at 29bd2f37b347a8cc9f81b0c38b52580d73eeb92c"
+        },
+        {
+          "path": "third_party/portable/nanoui/THIRD_PARTY_NOTICES.md",
+          "sha256": "2426e8697c320b1acb1ffe0ffb060dd03a20cfe271fb3ac1dbb4fc66749aba7a",
+          "origin": "nanoui 29bd2f37b347a8cc9f81b0c38b52580d73eeb92c: THIRD_PARTY_NOTICES.md"
+        },
+        {
+          "path": "third_party/portable/nanoui/third_party/licenses/GPUI-Apache-2.0.txt",
+          "sha256": "752daf2fb234ca4a1fa372c073fe127f44b7b90fd2529ae44273a64f9d53da7a",
+          "origin": "nanoui 29bd2f37b347a8cc9f81b0c38b52580d73eeb92c: third_party/licenses/GPUI-Apache-2.0.txt"
+        },
+        {
+          "path": "third_party/portable/nanoui/third_party/licenses/GPUI-Kit-Apache-2.0.txt",
+          "sha256": "d1b0449e5478c574ba4f686c2656df7fe77d66821a61f8b6ed3378a58ed9a811",
+          "origin": "nanoui 29bd2f37b347a8cc9f81b0c38b52580d73eeb92c: third_party/licenses/GPUI-Kit-Apache-2.0.txt"
+        },
+        {
+          "path": "third_party/portable/nanoui/third_party/licenses/Unicode-3.0.txt",
+          "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+          "origin": "nanoui 29bd2f37b347a8cc9f81b0c38b52580d73eeb92c: third_party/licenses/Unicode-3.0.txt"
+        },
+        {
+          "path": "third_party/portable/nanoui/third_party/licenses/brotli-MIT.txt",
+          "sha256": "3d180008e36922a4e8daec11c34c7af264fed5962d07924aea928c38e8663c94",
+          "origin": "nanoui 29bd2f37b347a8cc9f81b0c38b52580d73eeb92c: third_party/licenses/brotli-MIT.txt"
+        },
+        {
+          "path": "third_party/portable/nanoui/third_party/licenses/gpui-motion-MIT.txt",
+          "sha256": "aca6f39c85c741de17d439a99cbfa9423d37e9cf44f1c1216d4f9081f0bf53f5",
+          "origin": "nanoui 29bd2f37b347a8cc9f81b0c38b52580d73eeb92c: third_party/licenses/gpui-motion-MIT.txt"
+        },
+        {
+          "path": "third_party/portable/nanoui/third_party/licenses/mygo-MIT.txt",
+          "sha256": "f0b56f4ab53beb6e18c5e155219c2e2b6000b5475c0ae3ddb3af3894fd9349b4",
+          "origin": "nanoui 29bd2f37b347a8cc9f81b0c38b52580d73eeb92c: third_party/licenses/mygo-MIT.txt"
+        }
+      ]
+    },
+    {
+      "id": "pinyin-simp",
+      "version": "0c6861ef7420ee780270ca6d993d18d4101049d0",
+      "scope": "Unchanged bootstrap dictionary",
+      "declared_license": "Apache-2.0",
+      "source_url": "https://github.com/rime/rime-pinyin-simp/tree/0c6861ef7420ee780270ca6d993d18d4101049d0",
+      "materials": [
+        {
+          "path": "third_party/licenses/rime-pinyin-simp-Apache-2.0.txt",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "origin": "Upstream LICENSE"
+        },
+        {
+          "path": "third_party/licenses/rime-pinyin-simp-AUTHORS",
+          "sha256": "f4cff0fcbca4668ac449c24a53be547e162bc60cce63fdc5d5906801a452edc4",
+          "origin": "Upstream AUTHORS"
+        }
+      ]
+    },
+    {
+      "id": "squirrel-palettes",
+      "version": "5304e300cf5c57eb25b0541440aaf3c9921168b6",
+      "scope": "Adapted GPL color data; compatibility and complete corresponding-source review Pending",
+      "declared_license": "GPL-3.0, retained for adapted data",
+      "source_url": "https://github.com/rime/squirrel/tree/5304e300cf5c57eb25b0541440aaf3c9921168b6",
+      "materials": [
+        {
+          "path": "third_party/licenses/squirrel-GPL-3.0.txt",
+          "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+          "origin": "Upstream GPL-3.0 license"
+        },
+        {
+          "path": "resources/themes/NOTICE.txt",
+          "sha256": "0ff693f534ccd6ab115db43b00a3bda795c2810abda20637722a8697267bbdf0",
+          "origin": "Inkora palette modification notice"
+        },
+        {
+          "path": "resources/themes/squirrel-presets.json",
+          "sha256": "c957c9277475c5dabbccbafafac6d302b2dcb84689830e9e869a796863ca52ab",
+          "origin": "Extracted colors and source authors"
+        },
+        {
+          "path": "src/core/rime_palette_data.zig",
+          "sha256": "baffe52fc680ab8a7821010b705bdb767eb9066fee96b08432d53f6bdcd39e00",
+          "origin": "Adapted color table source"
+        },
+        {
+          "path": "third_party/portable/squirrel/squirrel.yaml",
+          "sha256": "0c563e988cacc8bcc5383a84417a5a6dbf095e73c8e9b394d075c18a3af75fea",
+          "origin": "Squirrel data/squirrel.yaml at 5304e300cf5c57eb25b0541440aaf3c9921168b6"
+        }
+      ]
+    },
+    {
+      "id": "zig-runtime",
+      "version": "0.17.1",
+      "scope": "Compiler standard-library notice; complete emitted runtime/source inventory Pending",
+      "declared_license": "MIT for this retained notice",
+      "source_url": "https://ziglang.org/download/0.17.1/",
+      "materials": [
+        {
+          "path": "third_party/portable/zig/LICENSE",
+          "sha256": "5c537d6853e005298a285d508cff9ac7192cea23576c840d485b2b586a7ff177",
+          "origin": "Installed Zig 0.17.1 LICENSE; does not establish the complete compiler-runtime inventory"
+        }
+      ]
+    },
+    {
+      "id": "inkora-original",
+      "version": "development",
+      "scope": "Original source only; does not relicense upstream data",
+      "declared_license": "MIT",
+      "materials": [
+        {
+          "path": "LICENSE",
+          "sha256": "747be9fe288d176c88af4fbc3f74d29ba9d8265f28012e7d0737aa1495b8ccaa",
+          "origin": "Inkora original source license"
+        },
+        {
+          "path": "third_party/portable/README.md",
+          "sha256": "fc17d00f4b83a88c5af73e48ff67c4c8fd002ccc3319551828a2accc395fb7b0",
+          "origin": "Inkora development artifact scope and retained third-party source notices"
+        },
+        {
+          "path": "THIRD_PARTY_NOTICES.md",
+          "sha256": "1b1b2958c277b4c8b1ee1aba7868c7aaca59422b5381b026c1c07f682589beb4",
+          "origin": "Inkora development artifact scope and retained third-party source notices"
+        }
+      ]
+    }
+  ],
+  "build_inputs": [
+    {
+      "path": "dependencies.lock.json",
+      "sha256": "46a417b10dc97979433cadbf13abb8c199a02a00a1b6e27b6ead076c2b1ac36c"
+    },
+    {
+      "path": "build.zig.zon",
+      "sha256": "5dd4d91ab23c0e5ae673751aa49a03ddfa5fdf2f47837c81a78660ebc4d47649"
+    },
+    {
+      "path": "src/core/rime_palette_data.zig",
+      "sha256": "baffe52fc680ab8a7821010b705bdb767eb9066fee96b08432d53f6bdcd39e00"
+    }
+  ],
+  "bundle_inputs": [
+    {
+      "path": "Contents/Resources/schemas/pinyin_simp.dict.yaml",
+      "sha256": "e341598343a0f0f2035bb1aafc34a7f3bb7887deeecb3f60796262aaa2983e6b"
+    },
+    {
+      "path": "Contents/Resources/themes/NOTICE.txt",
+      "sha256": "0ff693f534ccd6ab115db43b00a3bda795c2810abda20637722a8697267bbdf0"
+    },
+    {
+      "path": "Contents/Resources/themes/squirrel-presets.json",
+      "sha256": "c957c9277475c5dabbccbafafac6d302b2dcb84689830e9e869a796863ca52ab"
+    }
+  ],
+  "remaining_reviews": [
+    "Complete header-only, static and compiler-runtime inventory, including the Homebrew build-time Boost version and its notices.",
+    "Homebrew build options, embedded sources, patches and source-to-binary reconstruction; archive hashes alone do not establish reproducibility.",
+    "Squirrel GPL palette/data compatibility, complete corresponding source and release distribution obligations.",
+    "Ice data, external Rime plugins and optional OpenCC data/plugin paths remain excluded from this artifact acceptance."
+  ]
+}

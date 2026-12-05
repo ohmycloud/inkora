@@ -1,0 +1,25 @@
+Rime / Squirrel palette adaptations for Inkora
+
+Source: https://github.com/rime/squirrel
+Revision: 5304e300cf5c57eb25b0541440aaf3c9921168b6
+File: data/squirrel.yaml
+Source SHA-256: 0c563e988cacc8bcc5383a84417a5a6dbf095e73c8e9b394d075c18a3af75fea
+License: GNU General Public License version 3; see ../licenses/squirrel-GPL-3.0.txt.
+These upstream data retain their license; Inkora's MIT notice does not relicense them.
+
+Authors (as credited upstream):
+- Aqua, Azure, Luna, Ink: 佛振 <chen.sst@gmail.com>
+- Apathy: LIANG Hai
+- Mojave Dark: xiehuc <xiehuc@gmail.com>
+- Solarized Light, Solarized Dark: 雪齋 <lyc20041@gmail.com>
+
+squirrel-presets.json retains the selected upstream color values and credits.
+Inkora's adapted palette table is in src/core/rime_palette_data.zig.
+Modifications: color roles mapped to Inkora's candidate UI; ABGR converted to
+RGBA; Solarized Light converted from Display P3 to sRGB and gamut-clipped;
+missing label colors resolved by a 2:1 foreground/background blend, as in
+Squirrel's theme loader. Transparent highlight colors remain transparent.
+
+These are color-palette adaptations. Inkora retains its own fonts, candidate
+layout, spacing, preedit presentation and window behavior. This is not the
+Squirrel renderer or an import of a personal Rime configuration.

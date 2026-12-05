@@ -1,0 +1,7 @@
+.zig-cache/
+zig-pkg/
+zig-out/
+.research/
+.DS_Store
+*.core
+__pycache__/
