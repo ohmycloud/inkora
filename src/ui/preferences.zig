@@ -8,7 +8,16 @@ const themes = inkora.candidate_theme;
 
 pub const Page = enum { general, appearance, input, schemas, dictionary, advanced, about };
 pub const Action = enum { save, reload, reset, browse_data, browse_phrases, validate_phrases, import_phrases, archive, restore };
-const titles = [_][]const u8{ "常规", "外观", "输入", "方案", "词库", "高级", "关于" };
+const titles = [_][]const u8{ "概览", "外观", "输入习惯", "输入方案", "词库", "高级", "关于" };
+const subtitles = [_][]const u8{
+    "让输入合乎习惯，让表达自在流动。",
+    "从配色到留白，找到顺眼的候选窗。",
+    "设置新会话的语言、Emoji 与简繁体默认值。",
+    "选择基础拼音、白霜全拼或小鹤双拼。",
+    "管理自己的短语与学习数据。",
+    "启动回退、配置位置与备份。",
+    "持光 · Inkora，本地运行的中文输入法。",
+};
 
 /// Borrows Document and preview model; owns all editable text buffers. Disk work
 /// is queued for the host, never executed while constructing a UI frame.
@@ -22,6 +31,8 @@ pub const Preferences = struct {
     phrase_path: ui.TextBuffer = .{},
     restore_id: ui.TextBuffer = .{},
     phrase_schema: usize = 0,
+    // View-only state: comparing appearances never changes the saved draft.
+    preview_dark: bool = false,
     pending: ?Action = null,
     on_request: ?struct { ptr: *anyopaque, call: *const fn (*anyopaque) void } = null,
     status: [256]u8 = @splat(0),
@@ -168,144 +179,221 @@ pub const Preferences = struct {
 
     pub fn build(self: *Preferences, c: *ui.Context) void {
         self.rendered_pages |= @as(u8, 1) << @intCast(@backingInt(self.page));
-        c.theme_chosen = switch (self.draft.candidate.appearance) {
-            .system => null,
-            .light => ui.Theme.light,
-            .dark => ui.Theme.dark_theme,
-        };
-        ui.column(c, .{ .width = .fill, .height = .fill, .padding = .all(20), .gap = 16 });
+        // The settings chrome follows the system, independently of candidate previews.
+        c.theme_chosen = null;
+        ui.row(c, .{ .width = .fill, .height = .fill, .background = c.theme.background });
         defer ui.end(c);
-        ui.row(c, .{ .width = .fill, .gap = 14, .align_items = .center });
-        ui.text(c, "Inkora 设置", .{ .size = 24, .weight = .semibold });
-        ui.text(c, if (self.dirty()) "有未保存的更改" else "与磁盘配置一致", .{ .size = 12, .color = c.theme.muted });
+        self.sidebar(c);
+        ui.column(c, .{ .width = .fill, .height = .fill, .padding = .xy(26, 20), .gap = 16 });
+        defer ui.end(c);
+        ui.row(c, .{ .width = .fill, .height = .{ .px = 30 }, .align_items = .center });
+        ui.text(c, "持光输入法设置", .{ .size = 14, .weight = .medium });
+        ui.spacer(c);
+        ui.row(c, .{ .padding = .xy(10, 5), .radius = 12, .background = brand(c).alpha(0.08) });
+        ui.text(c, if (self.dirty()) "有未保存的更改" else "与磁盘配置一致", .{ .size = 11, .color = brand(c) });
         ui.end(c);
-        ui.row(c, .{ .width = .fill, .height = .fill, .gap = 24 });
-        ui.column(c, .{ .width = .{ .px = 130 }, .height = .fill, .gap = 8 });
-        for (titles, 0..) |title, index| {
-            ui.keyInt(c, index);
-            if (ui.button(c, title, .{ .variant = if (@backingInt(self.page) == index) .primary else .ghost }).clicked) self.page = @fromBackingInt(@intCast(index));
-        }
         ui.end(c);
-        ui.column(c, .{ .width = .fill, .height = .fill, .gap = 14, .scroll = true, .clip = true });
-        ui.text(c, titles[@backingInt(self.page)], .{ .size = 20, .weight = .semibold });
+
+        // Each page keeps a separate scroll identity; the save bar never scrolls away.
+        ui.keyInt(c, 200 + @as(u64, @backingInt(self.page)));
+        ui.column(c, .{ .width = .fill, .height = .fill, .gap = 18, .padding = .{ .right = 10, .bottom = 16 }, .scroll = true, .clip = true });
+        ui.column(c, .{ .width = .fill, .gap = 6, .padding = .{ .bottom = 4 } });
+        ui.text(c, titles[@backingInt(self.page)], .{ .size = 25, .weight = .semibold });
+        note(c, subtitles[@backingInt(self.page)]);
+        ui.end(c);
         switch (self.page) {
-            .general => {
-                note(c, "设置仅在点击保存后写入。候选窗预览使用固定示例，不读取输入内容。");
-                ui.textf(c, .{ .size = 14 }, "当前方案：{s}", .{self.current().schemaId()});
-                note(c, "保存后的设置在 Inkora 下次启动时生效。重新读取会放弃当前草稿；恢复默认仅修改草稿。");
-                note(c, "配置文件");
-                note(c, self.document.path);
-            },
-            .appearance => {
-                ui.row(c, .{ .width = .fill, .gap = 16 });
-                ui.column(c, .{ .width = .{ .px = 265 }, .gap = 10 });
-                ui.text(c, "默认主题明暗", .{});
-                var theme: usize = @backingInt(self.draft.candidate.appearance);
-                if (ui.segmented(c, &.{ "跟随系统", "浅色", "深色" }, &theme)) self.draft.candidate.appearance = @fromBackingInt(@intCast(theme));
-                ui.text(c, "候选排列", .{});
-                var layout: usize = @backingInt(self.draft.candidate.layout);
-                if (ui.segmented(c, &.{ "横向", "纵向" }, &layout)) self.draft.candidate.layout = @fromBackingInt(@intCast(layout));
-                ui.text(c, "字体（留空使用系统字体）", .{});
-                _ = ui.textField(c, &self.font, .{ .placeholder = "系统字体", .width = .fill });
-                slider(c, "字号", &self.draft.candidate.font_size, 12, 36);
-                slider(c, "圆角", &self.draft.candidate.radius, 0, 24);
-                slider(c, "内边距", &self.draft.candidate.padding, 4, 24);
-                slider(c, "不透明度", &self.draft.candidate.opacity, 0.5, 1);
-                ui.end(c);
-                ui.column(c, .{ .width = .fill, .gap = 8 });
-                ui.text(c, "主题配色", .{ .size = 14, .weight = .semibold });
-                const schemes = std.enums.values(themes.Scheme);
-                for (0..3) |row| {
-                    ui.row(c, .{ .width = .fill, .gap = 8 });
-                    for (schemes[row * 3 .. row * 3 + 3]) |scheme| self.themeCard(c, scheme);
-                    ui.end(c);
-                }
-                const selected_theme = themes.metadata(self.draft.candidate.color_scheme);
-                ui.textf(c, .{ .size = 12, .color = c.theme.muted }, "{s} · 示例预览", .{selected_theme.name});
-                if (!self.preview.model.visible()) self.preview.model.perform(.{ .compose = "nihao" });
-                self.preview.settings = self.current().candidate;
-                self.preview.screen_limit = .{ .w = 360, .h = 280 };
-                ui.column(c, .{ .width = .fill, .height = .{ .px = 280 }, .clip = true });
-                self.preview.build(c);
-                ui.end(c);
-                ui.end(c);
-                ui.end(c);
-                note(c, "Rime 配色为固定色板；持光主题可跟随系统明暗。字体与排列可单独调整。");
-            },
-            .input => {
-                note(c, "以下默认值用于新建输入会话。");
-                _ = ui.toggle(c, "默认英文输入", &self.draft.defaults.ascii);
-                _ = ui.toggle(c, "显示 Emoji 候选", &self.draft.defaults.emoji);
-                if (self.draft.profile == .ice) _ = ui.toggle(c, "默认繁体中文", &self.draft.defaults.traditional) else note(c, "繁体转换需要白霜方案。");
-            },
-            .schemas => {
-                var profile: usize = @backingInt(self.draft.profile);
-                if (ui.segmented(c, &.{ "基础拼音", "白霜" }, &profile)) {
-                    self.draft.profile = @fromBackingInt(@intCast(profile));
-                    self.draft.schema = null;
-                    if (profile == 0) self.draft.defaults.traditional = false;
-                }
-                if (self.draft.profile == .ice) {
-                    var schema: usize = if (self.draft.schema == .double_pinyin_flypy) 1 else 0;
-                    if (ui.segmented(c, &.{ "白霜全拼", "小鹤双拼" }, &schema)) self.draft.schema = if (schema == 0) .rime_ice else .double_pinyin_flypy;
-                    note(c, "选择由 Inkora prepare-ice 准备的固定版本数据目录。保存时验证完整性。");
-                    _ = ui.textField(c, &self.shared, .{ .placeholder = "白霜数据目录的绝对路径", .width = .fill });
-                    if (ui.button(c, "选择数据目录…", .{}).clicked) self.request(.browse_data);
-                } else note(c, "使用随 Inkora 提供的基础拼音数据。");
-            },
-            .dictionary => {
-                note(c, "仅维护此配置目录下的 Inkora/rime-ice 数据。导入、归档和恢复要求该工作区已关闭；忙碌时会拒绝操作。");
-                _ = ui.segmented(c, &.{ "全拼短语", "双拼短语" }, &self.phrase_schema);
-                _ = ui.textField(c, &self.phrase_path, .{ .placeholder = "UTF-8 短语表的绝对路径", .width = .fill });
-                note(c, "格式：短语、字母编码、可选整数权重，以 Tab 分隔。导入会备份并替换自定义短语表。");
-                ui.row(c, .{ .gap = 8 });
-                if (ui.button(c, "选择短语表…", .{}).clicked) self.request(.browse_phrases);
-                if (ui.button(c, "检查格式", .{}).clicked) self.request(.validate_phrases);
-                if (ui.button(c, "备份并导入", .{}).clicked) self.request(.import_phrases);
-                ui.end(c);
-                note(c, "学习数据归档保留原数据库，下一次启动重新学习。恢复要求当前没有新数据库。");
-                if (ui.button(c, "归档学习数据…", .{}).clicked) self.request(.archive);
-                _ = ui.textField(c, &self.restore_id, .{ .placeholder = "16 位恢复编号", .width = .fill });
-                if (ui.button(c, "恢复学习数据…", .{}).clicked) self.request(.restore);
-            },
-            .advanced => {
-                _ = ui.toggle(c, "白霜不可用时回退基础拼音", &self.draft.fallback_to_bootstrap);
-                note(c, "配置备份保存在配置目录的 .inkora-preferences-backups 中。文件保存前检测外部修改，发生冲突时请重新读取。");
-                note(c, "此窗口不注册输入源，不切换系统设置，也不自动重启输入法。");
-                note(c, self.document.path);
-            },
+            .general => self.general(c),
+            .appearance => self.appearance(c),
+            .input => self.input(c),
+            .schemas => self.schemas(c),
+            .dictionary => self.dictionary(c),
+            .advanced => self.advanced(c),
             .about => {
-                ui.text(c, "Inkora · Development build", .{ .size = 18, .weight = .semibold });
+                panel(c);
+                ui.text(c, "持光 · Inkora", .{ .size = 22, .weight = .medium });
+                note(c, "Development build · 0.1.0");
+                ui.divider(c);
                 note(c, "Zig 0.17.1 · librime 1.18.0 · nanoui · InputMethodKit");
-                note(c, "本地运行，无遥测，不记录原始输入，不访问其他输入法的数据。");
-                note(c, "开发包依赖本机 librime。发布签名、依赖打包与完整许可审核属于后续发布阶段。");
+                note(c, "本地运行，无遥测，不记录原始输入。");
+                note(c, "开发版本依赖本机 librime。发布签名与依赖许可审核仍在推进中。");
+                ui.end(c);
             },
         }
         ui.end(c);
+        self.footer(c);
+    }
+
+    fn sidebar(self: *Preferences, c: *ui.Context) void {
+        ui.column(c, .{ .width = .{ .px = 184 }, .height = .fill, .padding = .xy(14, 24), .gap = 5, .background = if (c.theme.dark) ui.Color.hex(0x222825) else ui.Color.hex(0xeef2ef) });
+        defer ui.end(c);
+        ui.row(c, .{ .width = .fill, .gap = 10, .padding = .{ .left = 8, .bottom = 20 }, .align_items = .center });
+        ui.column(c, .{ .width = .{ .px = 38 }, .height = .{ .px = 38 }, .radius = 11, .background = ui.Color.hex(0xf5efdf), .align_items = .center, .justify = .center });
+        ui.text(c, "文", .{ .size = 26, .color = ui.Color.hex(0x244f43) });
         ui.end(c);
-        ui.column(c, .{ .width = .fill, .height = .{ .px = 48 } });
-        ui.text(c, if (self.status_len == 0) "保存前自动保留原配置备份 · 重启 Inkora 后生效" else self.status[0..self.status_len], .{ .size = 12, .wrap = true, .color = if (self.failed) c.theme.danger else c.theme.muted });
+        ui.column(c, .{ .gap = 2 });
+        ui.text(c, "持光", .{ .size = 17, .weight = .medium });
+        ui.text(c, "INKORA", .{ .size = 10, .color = c.theme.muted });
         ui.end(c);
-        ui.row(c, .{ .width = .fill, .gap = 10 });
-        if (ui.button(c, "保存设置", .{ .variant = .primary, .disabled = self.pending != null }).clicked) self.request(.save);
-        if (ui.button(c, "重新读取", .{ .disabled = self.pending != null }).clicked) self.request(.reload);
-        if (ui.button(c, "恢复默认", .{ .variant = .ghost, .disabled = self.pending != null }).clicked) self.request(.reset);
+        ui.end(c);
+        self.nav(c, .general, "square.grid.2x2");
+        navHeading(c, "输入");
+        self.nav(c, .schemas, "character.book.closed");
+        self.nav(c, .input, "keyboard");
+        navHeading(c, "个性化");
+        self.nav(c, .appearance, "paintpalette");
+        navHeading(c, "数据");
+        self.nav(c, .dictionary, "books.vertical");
+        navHeading(c, "系统");
+        self.nav(c, .advanced, "slider.horizontal.3");
+        self.nav(c, .about, "info.circle");
+        ui.spacer(c);
+        ui.text(c, "自在输入，持光而行。", .{ .size = 11, .color = c.theme.muted });
+    }
+
+    fn nav(self: *Preferences, c: *ui.Context, page: Page, symbol: []const u8) void {
+        ui.keyInt(c, 100 + @as(u64, @backingInt(page)));
+        const selected = self.page == page;
+        const foreground = if (selected) brand(c) else c.theme.text;
+        const hit = ui.pressable(c, .{ .direction = .row, .width = .fill, .height = .{ .px = 36 }, .padding = .xy(11, 8), .gap = 10, .align_items = .center, .radius = 8, .background = if (selected) brand(c).alpha(0.12) else .transparent, .control = true }, c.theme.surface_hover);
+        c.addA11y(c.stack.items[c.stack.items.len - 1], .button, titles[@backingInt(page)], "", selected, true);
+        ui.icon(c, symbol, .{ .size = 16, .frame = 18, .color = foreground });
+        ui.text(c, titles[@backingInt(page)], .{ .size = 13, .color = foreground });
+        ui.end(c);
+        if (hit.clicked) {
+            self.page = page;
+            c.changed = true;
+        }
+    }
+
+    fn general(self: *Preferences, c: *ui.Context) void {
+        panel(c);
+        ui.text(c, "你的持光", .{ .size = 17, .weight = .medium });
+        ui.textf(c, .{ .size = 14 }, "当前方案  {s}", .{self.current().schemaId()});
+        note(c, "设置先保留为草稿，点击保存后写入，下次启动输入法时生效。");
+        ui.end(c);
+        section(c, "常用设置");
+        ui.row(c, .{ .width = .fill, .gap = 12 });
+        self.shortcut(c, .appearance, "配色与候选窗", "主题、字体、留白");
+        self.shortcut(c, .input, "输入默认值", "语言、Emoji、简繁体");
+        self.shortcut(c, .schemas, "选择输入方案", "全拼与小鹤双拼");
+        ui.end(c);
+        section(c, "配置与数据");
+        panel(c);
+        note(c, "配置文件");
+        ui.text(c, self.document.path, .{ .size = 12, .wrap = true });
+        ui.divider(c);
+        note(c, "保存前保留原配置备份；遇到外部修改时会提示冲突。");
+        note(c, "设置页的候选示例是固定文字，不读取正在输入的内容。");
         ui.end(c);
     }
 
-    fn themeCard(self: *Preferences, c: *ui.Context, scheme: themes.Scheme) void {
-        const palette = themes.resolve(scheme, self.draft.candidate.appearance == .dark or (self.draft.candidate.appearance == .system and c.theme.dark));
-        const active = self.draft.candidate.color_scheme == scheme;
-        const meta = themes.metadata(scheme);
-        ui.keyInt(c, 1000 + @as(u64, @backingInt(scheme)));
-        const hit = ui.pressable(c, .{ .width = .fill, .height = .{ .px = 42 }, .padding = .xy(9, 6), .gap = 4, .radius = 7, .background = themeColor(palette.background), .border = if (active) c.theme.accent else c.theme.border, .control = true, .clip = true }, null);
-        c.addA11y(c.stack.items[c.stack.items.len - 1], .button, meta.label, meta.name, active, true);
-        ui.text(c, meta.label, .{ .size = 12, .weight = if (active) .semibold else .regular, .color = themeColor(palette.text) });
-        ui.row(c, .{ .width = .fill, .height = .{ .px = 8 }, .gap = 3 });
-        for ([_]themes.Color{ palette.selected_background, palette.selected_text, palette.comment }) |swatch| {
-            ui.column(c, .{ .width = .fill, .height = .fill, .radius = 2, .background = themeColor(swatch) });
+    fn shortcut(self: *Preferences, c: *ui.Context, page: Page, title: []const u8, detail: []const u8) void {
+        const hit = ui.pressable(c, .{ .width = .fill, .height = .{ .px = 92 }, .padding = .all(16), .gap = 8, .radius = 12, .background = c.theme.surface, .border = c.theme.border.alpha(0.5), .control = true }, c.theme.surface_hover);
+        c.addA11y(c.stack.items[c.stack.items.len - 1], .button, title, detail, false, true);
+        ui.text(c, title, .{ .size = 14, .color = brand(c) });
+        ui.text(c, detail, .{ .size = 11, .wrap = true, .color = c.theme.muted });
+        ui.end(c);
+        if (hit.clicked) {
+            self.page = page;
+            c.changed = true;
+        }
+    }
+
+    fn appearance(self: *Preferences, c: *ui.Context) void {
+        panel(c);
+        ui.row(c, .{ .width = .fill, .align_items = .center });
+        ui.text(c, "候选窗预览", .{ .size = 14, .weight = .medium });
+        ui.spacer(c);
+        var mode: usize = if (self.preview_dark) 1 else 0;
+        if (ui.segmented(c, &.{ "浅色预览", "深色预览" }, &mode)) self.preview_dark = mode == 1;
+        ui.end(c);
+        if (!self.preview.model.visible()) self.preview.model.perform(.{ .compose = "nihao" });
+        self.preview.settings = self.current().candidate;
+        self.preview.settings.appearance = if (self.preview_dark) .dark else .light;
+        self.preview.screen_limit = .{ .w = @max(320, @min(720, c.size.w - 286)), .h = 220 };
+        ui.column(c, .{ .width = .fill, .height = .{ .px = if (self.draft.candidate.layout == .horizontal) 138 else 230 }, .padding = .all(8), .radius = 10, .background = if (self.preview_dark) ui.Color.hex(0x303532) else ui.Color.hex(0xf0f3f0), .clip = true });
+        const choice = c.theme_chosen;
+        self.preview.build(c);
+        c.theme_chosen = choice;
+        ui.end(c);
+        note(c, "固定示例 · 预览明暗不会修改配置 · 候选文字保持普通字重");
+        ui.end(c);
+
+        section(c, "主题配色");
+        note(c, "持光配色可跟随系统；Rime 主题保留各自的浅色或深色色板。");
+        ui.row(c, .{ .width = .fill, .gap = 12 });
+        self.themeCard(c, .inkora);
+        // Empty space here would imply more adaptive presets, so explain the single choice.
+        ui.column(c, .{ .width = .fill, .height = .{ .px = 112 }, .padding = .all(16), .gap = 8, .justify = .center });
+        ui.text(c, "持光 · 自适应", .{ .size = 14, .color = brand(c) });
+        note(c, "同一套配色，适应明暗环境。\n下方也可以选择固定色板。");
+        ui.end(c);
+        ui.end(c);
+        self.themeGroup(c, false);
+        self.themeGroup(c, true);
+        note(c, "选中颜色表示首选候选；保留纤薄外框，不添加内层高亮背景。");
+
+        section(c, "布局与字体");
+        panel(c);
+        settingRow(c, "候选排列", "横排紧凑，竖排便于逐项浏览。");
+        var layout: usize = @backingInt(self.draft.candidate.layout);
+        if (ui.segmented(c, &.{ "横向", "纵向" }, &layout)) self.draft.candidate.layout = @fromBackingInt(@intCast(layout));
+        ui.end(c);
+        ui.divider(c);
+        settingRow(c, "默认主题明暗", "仅持光自适应配色使用此选项；保存后应用。");
+        var appearance_index: usize = @backingInt(self.draft.candidate.appearance);
+        if (ui.segmented(c, &.{ "跟随系统", "浅色", "深色" }, &appearance_index)) self.draft.candidate.appearance = @fromBackingInt(@intCast(appearance_index));
+        ui.end(c);
+        ui.divider(c);
+        settingRow(c, "候选字体", "留空使用系统字体，缺失的字体会自动回退。");
+        _ = ui.textField(c, &self.font, .{ .placeholder = "系统字体", .width = .{ .px = 230 } });
+        ui.end(c);
+        ui.divider(c);
+        sliderRow(c, "候选字号", "候选文字的大小，单位为点。", &self.draft.candidate.font_size, 12, 36, false);
+        ui.end(c);
+        section(c, "尺寸与留白");
+        panel(c);
+        sliderRow(c, "候选窗圆角", "设为 0 使用直角。", &self.draft.candidate.radius, 0, 24, false);
+        ui.divider(c);
+        sliderRow(c, "内边距", "调整文字与外框之间的留白。", &self.draft.candidate.padding, 4, 24, false);
+        ui.divider(c);
+        sliderRow(c, "不透明度", "调整候选窗整体透明程度。", &self.draft.candidate.opacity, 0.5, 1, true);
+        ui.divider(c);
+        sliderRow(c, "最大宽度", "长候选超过可用宽度时换行，屏幕边界优先。", &self.draft.candidate.max_width, 160, 4096, false);
+        ui.end(c);
+    }
+
+    fn themeGroup(self: *Preferences, c: *ui.Context, dark: bool) void {
+        ui.text(c, if (dark) "深色配色 · 4" else "浅色配色 · 4", .{ .size = 12, .color = c.theme.muted });
+        const schemes = if (dark) [_]themes.Scheme{ .azure, .luna, .mojave_dark, .solarized_dark } else [_]themes.Scheme{ .aqua, .ink, .apathy, .solarized_light };
+        for (0..2) |row| {
+            ui.row(c, .{ .width = .fill, .gap = 12 });
+            for (schemes[row * 2 .. row * 2 + 2]) |scheme| self.themeCard(c, scheme);
             ui.end(c);
         }
+    }
+
+    fn themeCard(self: *Preferences, c: *ui.Context, scheme: themes.Scheme) void {
+        const palette = themes.resolve(scheme, self.preview_dark);
+        const active = self.draft.candidate.color_scheme == scheme;
+        const meta = themes.metadata(scheme);
+        const accent = if (scheme == .aqua or scheme == .ink) palette.selected_background else palette.selected_text;
+        ui.keyInt(c, 1000 + @as(u64, @backingInt(scheme)));
+        const hit = ui.pressable(c, .{ .width = .fill, .height = .{ .px = 112 }, .padding = .all(1), .gap = 0, .radius = 12, .background = c.theme.surface, .border = if (active) brand(c) else c.theme.border.alpha(0.65), .border_width = if (active) 2 else 1, .control = true, .clip = true }, null);
+        c.addA11y(c.stack.items[c.stack.items.len - 1], .button, meta.label, meta.name, active, true);
+        ui.column(c, .{ .width = .fill, .height = .{ .px = 69 }, .padding = .xy(12, 10), .align_items = .center, .justify = .center, .background = if (meta.dark or (scheme == .inkora and self.preview_dark)) ui.Color.hex(0x343738) else ui.Color.hex(0xeef0ef) });
+        ui.row(c, .{ .padding = .xy(10, 6), .gap = 9, .radius = 7, .background = themeColor(palette.background), .border = themeColor(palette.border), .align_items = .center });
+        for ([_][]const u8{ "持光", "输入", "你好" }, 0..) |sample, index| {
+            ui.textf(c, .{ .size = 9, .color = themeColor(if (index == 0) accent else palette.label) }, "{d}", .{index + 1});
+            ui.text(c, sample, .{ .size = 16, .color = themeColor(if (index == 0) accent else palette.text) });
+        }
+        ui.end(c);
+        ui.end(c);
+        ui.row(c, .{ .width = .fill, .height = .fill, .padding = .xy(12, 8), .gap = 8, .align_items = .center });
+        ui.text(c, meta.label, .{ .size = 12 });
+        ui.text(c, meta.name, .{ .size = 10, .color = c.theme.muted });
+        ui.spacer(c);
+        if (active) ui.icon(c, "checkmark.circle.fill", .{ .size = 15, .color = brand(c) });
         ui.end(c);
         ui.end(c);
         if (hit.clicked) {
@@ -313,17 +401,172 @@ pub const Preferences = struct {
             c.changed = true;
         }
     }
+
+    fn input(self: *Preferences, c: *ui.Context) void {
+        section(c, "新会话默认值");
+        panel(c);
+        toggleRow(c, "默认英文输入", "关闭时从中文开始；轻按 Shift 可切换中英文。", &self.draft.defaults.ascii);
+        ui.divider(c);
+        toggleRow(c, "显示 Emoji 候选", "让方案提供的表情参与候选。", &self.draft.defaults.emoji);
+        if (self.draft.profile == .ice) {
+            ui.divider(c);
+            toggleRow(c, "默认繁体中文", "在新建白霜会话中启用繁体转换。", &self.draft.defaults.traditional);
+        }
+        ui.end(c);
+        if (self.draft.profile != .ice) note(c, "繁体转换可在输入方案中选择白霜后设置。");
+        section(c, "打字时的快捷操作");
+        panel(c);
+        keyRow(c, "中英文切换", "轻按 Shift 切换；按住时在光标旁显示当前模式。", "⇧ Shift");
+        ui.divider(c);
+        keyRow(c, "候选翻页", "有候选时，减号向前翻页，等号向后翻页。", "−  /  =");
+        ui.divider(c);
+        keyRow(c, "选词与取消", "空格确认首选，数字选择候选，Escape 取消。", "Space  /  Esc");
+        ui.end(c);
+    }
+
+    fn schemas(self: *Preferences, c: *ui.Context) void {
+        panel(c);
+        settingRow(c, "输入方案", "基础拼音随应用提供；白霜使用单独准备的数据。");
+        var profile: usize = @backingInt(self.draft.profile);
+        if (ui.segmented(c, &.{ "基础拼音", "白霜" }, &profile)) {
+            self.draft.profile = @fromBackingInt(@intCast(profile));
+            self.draft.schema = null;
+            if (profile == 0) self.draft.defaults.traditional = false;
+        }
+        ui.end(c);
+        if (self.draft.profile == .ice) {
+            ui.divider(c);
+            settingRow(c, "白霜方案", "选择全拼或小鹤双拼。");
+            var schema: usize = if (self.draft.schema == .double_pinyin_flypy) 1 else 0;
+            if (ui.segmented(c, &.{ "白霜全拼", "小鹤双拼" }, &schema)) self.draft.schema = if (schema == 0) .rime_ice else .double_pinyin_flypy;
+            ui.end(c);
+            ui.divider(c);
+            note(c, "白霜数据目录");
+            _ = ui.textField(c, &self.shared, .{ .placeholder = "白霜数据目录的绝对路径", .width = .fill });
+            if (ui.button(c, "选择数据目录…", .{}).clicked) self.request(.browse_data);
+            note(c, "选择通过 Inkora prepare-ice 准备的数据，保存时校验版本与完整性。");
+        }
+        ui.end(c);
+        note(c, "切换方案只修改草稿，保存后在输入法下次启动时生效。");
+    }
+
+    fn dictionary(self: *Preferences, c: *ui.Context) void {
+        note(c, "以下操作只处理当前配置旁的持光私有工作区，要求输入法已关闭。");
+        section(c, "自定义短语");
+        panel(c);
+        _ = ui.segmented(c, &.{ "全拼短语", "双拼短语" }, &self.phrase_schema);
+        _ = ui.textField(c, &self.phrase_path, .{ .placeholder = "UTF-8 短语表的绝对路径", .width = .fill });
+        note(c, "用 Tab 分隔短语、字母编码与可选整数权重。先检查格式，再备份并替换所选方案的短语表。");
+        ui.row(c, .{ .width = .fill, .gap = 8 });
+        if (ui.button(c, "选择短语表…", .{}).clicked) self.request(.browse_phrases);
+        if (ui.button(c, "检查格式", .{}).clicked) self.request(.validate_phrases);
+        if (ui.button(c, "备份并导入", .{}).clicked) self.request(.import_phrases);
+        ui.end(c);
+        ui.end(c);
+        section(c, "学习数据");
+        panel(c);
+        note(c, "归档会保留原数据库，下次启动后重新学习。恢复时要求当前没有新的数据库。");
+        if (ui.button(c, "归档学习数据…", .{}).clicked) self.request(.archive);
+        ui.divider(c);
+        _ = ui.textField(c, &self.restore_id, .{ .placeholder = "16 位恢复编号", .width = .fill });
+        if (ui.button(c, "恢复学习数据…", .{}).clicked) self.request(.restore);
+        ui.end(c);
+    }
+
+    fn advanced(self: *Preferences, c: *ui.Context) void {
+        panel(c);
+        toggleRow(c, "白霜不可用时回退基础拼音", "仅在启动白霜失败时使用独立的基础拼音工作区。", &self.draft.fallback_to_bootstrap);
+        ui.end(c);
+        section(c, "配置与备份");
+        panel(c);
+        ui.text(c, self.document.path, .{ .size = 12, .wrap = true });
+        note(c, "原配置备份保存在同目录的 .inkora-preferences-backups 中。");
+        note(c, "保存会检测外部修改。遇到冲突请先重新读取，避免覆盖其他程序的修改。");
+        note(c, "重新读取会放弃当前草稿；恢复默认只修改草稿，保存后才写入。");
+        ui.end(c);
+    }
+
+    fn footer(self: *Preferences, c: *ui.Context) void {
+        ui.divider(c);
+        ui.column(c, .{ .width = .fill, .height = .{ .px = 75 }, .gap = 10 });
+        defer ui.end(c);
+        ui.text(c, if (self.status_len == 0) "保存前自动保留原配置备份 · 重启持光后生效" else self.status[0..self.status_len], .{ .size = 11, .wrap = true, .color = if (self.failed) c.theme.danger else c.theme.muted, .max_lines = 2 });
+        ui.row(c, .{ .width = .fill, .gap = 10, .align_items = .center });
+        if (ui.button(c, "恢复默认", .{ .variant = .ghost, .disabled = self.pending != null }).clicked) self.request(.reset);
+        ui.spacer(c);
+        if (ui.button(c, "重新读取", .{ .disabled = self.pending != null }).clicked) self.request(.reload);
+        if (ui.button(c, "保存设置", .{ .variant = .primary, .disabled = self.pending != null }).clicked) self.request(.save);
+        ui.end(c);
+    }
 };
+
+fn brand(c: *ui.Context) ui.Color {
+    return if (c.theme.dark) .hex(0x99c6b2) else .hex(0x285e4b);
+}
+
+fn panel(c: *ui.Context) void {
+    ui.column(c, .{ .width = .fill, .padding = .all(16), .gap = 14, .radius = 13, .background = c.theme.surface, .border = c.theme.border.alpha(0.5) });
+}
+
+fn navHeading(c: *ui.Context, title: []const u8) void {
+    ui.column(c, .{ .padding = .{ .top = 15, .left = 11, .bottom = 4 } });
+    ui.text(c, title, .{ .size = 10, .color = c.theme.muted });
+    ui.end(c);
+}
+
+fn section(c: *ui.Context, title: []const u8) void {
+    ui.text(c, title, .{ .size = 13, .weight = .medium, .color = c.theme.muted });
+}
+
+fn settingRow(c: *ui.Context, title: []const u8, detail: []const u8) void {
+    ui.row(c, .{ .width = .fill, .gap = 24, .align_items = .center });
+    ui.column(c, .{ .width = .fill, .gap = 4 });
+    ui.text(c, title, .{ .size = 13 });
+    note(c, detail);
+    ui.end(c);
+}
+
+fn toggleRow(c: *ui.Context, title: []const u8, detail: []const u8, value: *bool) void {
+    const hit = ui.pressable(c, .{ .direction = .row, .width = .fill, .gap = 24, .align_items = .center, .control = true }, null);
+    c.addA11y(c.stack.items[c.stack.items.len - 1], .switch_toggle, title, detail, value.*, true);
+    ui.column(c, .{ .width = .fill, .gap = 4 });
+    ui.text(c, title, .{ .size = 13 });
+    note(c, detail);
+    ui.end(c);
+    ui.row(c, .{ .width = .{ .px = 38 }, .height = .{ .px = 22 }, .padding = .all(2), .justify = if (value.*) .end else .start, .radius = 11, .background = if (value.*) brand(c) else c.theme.track });
+    ui.column(c, .{ .width = .{ .px = 18 }, .height = .{ .px = 18 }, .radius = 9, .background = .white });
+    ui.end(c);
+    ui.end(c);
+    ui.end(c);
+    if (hit.clicked) {
+        value.* = !value.*;
+        c.changed = true;
+    }
+}
+
+fn keyRow(c: *ui.Context, title: []const u8, detail: []const u8, key: []const u8) void {
+    settingRow(c, title, detail);
+    ui.row(c, .{ .padding = .xy(9, 5), .radius = 5, .background = c.theme.background });
+    ui.text(c, key, .{ .size = 11, .color = c.theme.muted });
+    ui.end(c);
+    ui.end(c);
+}
+
+fn sliderRow(c: *ui.Context, title: []const u8, detail: []const u8, value: *f32, min: f32, max: f32, percent: bool) void {
+    settingRow(c, title, detail);
+    ui.row(c, .{ .width = .{ .px = 230 }, .gap = 12, .align_items = .center });
+    _ = ui.slider(c, value, .{ .min = min, .max = max, .width = .fill, .label = title });
+    ui.column(c, .{ .width = .{ .px = 48 }, .align_items = .end });
+    if (percent) ui.textf(c, .{ .size = 12, .color = c.theme.muted, .tabular = true }, "{d:.0}%", .{value.* * 100}) else ui.textf(c, .{ .size = 12, .color = c.theme.muted, .tabular = true }, "{d:.0} pt", .{value.*});
+    ui.end(c);
+    ui.end(c);
+    ui.end(c);
+}
 
 fn themeColor(value: themes.Color) ui.Color {
     return .{ .r = value.r, .g = value.g, .b = value.b, .a = value.a };
 }
 
 fn note(c: *ui.Context, text: []const u8) void {
-    ui.text(c, text, .{ .size = 13, .wrap = true, .color = c.theme.muted });
-}
-
-fn slider(c: *ui.Context, label: []const u8, value: *f32, min: f32, max: f32) void {
-    ui.textf(c, .{ .size = 13 }, "{s} · {d:.2}", .{ label, value.* });
-    _ = ui.slider(c, value, .{ .min = min, .max = max, .width = .fill, .label = label });
+    ui.text(c, text, .{ .size = 12, .wrap = true, .color = c.theme.muted });
 }

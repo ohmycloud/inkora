@@ -136,6 +136,7 @@ pub fn build(b: *std.Build) void {
         const preferences = executable(b, inkora, target, optimize, "inkora-preferences", "tools/preferences.zig");
         preferences.root_module.addImport("nanoui", nanoui);
         preferences.root_module.addImport("inkora_ui", ui_module);
+        preferences.root_module.addAnonymousImport("app_icon", .{ .root_source_file = b.path("resources/macos/icons/Inkora.icns") });
         b.installArtifact(preferences);
         const run_preferences = b.addRunArtifact(preferences);
         run_preferences.addPassthruArgs();

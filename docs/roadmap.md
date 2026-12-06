@@ -765,6 +765,50 @@ and bounded verification on the same host.
 
 ## Phase 6 — performance and release (Current)
 
+- Implemented (2026-12-06, preferences interface refresh): grouped navigation,
+  branded sidebar, overview shortcuts, candidate preview, light/dark theme-card
+  sections and explanatory setting panels replace the compact flat form. A
+  persistent footer keeps save/reload/defaults available while pages scroll
+  independently. The existing maximum-width setting is now editable. Preview
+  appearance is view-only; explicit save, offline maintenance and candidate
+  rendering behavior are preserved. No unavailable settings are presented.
+- Build Verified / Test Verified (preferences interface refresh): formatting,
+  Debug/ReleaseSafe builds, unit/UI/bundle gates, mock/real native candidates
+  and bare/bundled native preferences checks pass. The 11 UI tests include
+  visible hit testing of scrolled theme cards, preview-only appearance,
+  independent saved appearance, deferred save and a visible footer on all
+  seven pages. Evidence: `.zig-cache/inkora-preferences-redesign/results.json`.
+- Test Verified (installed preferences build 4): the updated companion passes
+  its native diagnostic. Interactive UI inspection confirms grouped navigation,
+  theme cards, font/size panels, input explanations, independent page scroll and
+  a fixed footer; preview mode changes retain a clean draft. Configuration bytes
+  and main executable code payload are unchanged; production PID 89155 continues
+  running. The outer signature was refreshed for the nested companion. Previous
+  app: `backups/20261206-124406-pre-preferences-redesign/`; evidence:
+  `updates/20261206-124406-preferences-redesign/` in Inkora's support directory.
+  No input-source registration or system setting change occurred. User appearance
+  acceptance and broader display/Spaces/VoiceOver coverage remain Pending.
+
+- Implemented (2026-12-06, preferences Dock icon): the companion embeds the
+  approved Wenxin ICNS and supplies it through nanoui's `Window.Options.icon`,
+  explicitly setting the application image for bundled and bare launches.
+  The bundle retains its icon metadata and advances the companion build to 3.
+- Build Verified / Test Verified (preferences Dock icon): formatting, Debug and
+  ReleaseSafe builds, unit/UI/bundle gates and bare Debug/bundled ReleaseSafe
+  preferences diagnostics pass. The diagnostic checks the active application
+  image's opacity, glyph and green accent in sRGB, allowing AppKit shading.
+  Evidence is in `.zig-cache/inkora-settings-icon/final-results.json`.
+- Test Verified (authorized installed companion update): the installed native
+  diagnostic passes; the production IME process and endpoint remain running,
+  configuration bytes and main executable code payload are unchanged. The outer
+  signature was refreshed for the updated nested companion. The previous app
+  is retained under `backups/20261206-091239-pre-settings-dock-icon/`, with update
+  evidence under `updates/20261206-091239-settings-dock-icon/` in Inkora's support
+  directory. The user authorized discarding the old draft; its process had
+  already closed. The reopened window reports a clean disk-matching draft.
+  Physical Dock appearance acceptance remains Pending; no system cache or
+  input-source setting was changed.
+
 - Implemented (2026-12-06, read-only release preflight): `zig build
   release-preflight -- STAGED.app` inspects every thin image's deployment
   command/platform/architecture, each app's dependency closure and declared OS

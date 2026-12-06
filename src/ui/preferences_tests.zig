@@ -11,6 +11,26 @@ fn perform(view: *Preferences, expected: Action) !void {
     try view.execute(expected);
 }
 
+// Exercise visible controls through actual hit testing, including scrolled cards.
+fn clickControl(tester: *ui.Tester, label: []const u8) !void {
+    for (0..32) |_| {
+        var rect: ?ui.Rect = null;
+        for (tester.ctx.a11y_items.items) |item| {
+            if (std.mem.eql(u8, item.label, label)) {
+                rect = tester.ctx.nodes.items[item.node_index].rect;
+                break;
+            }
+        }
+        const r = rect orelse return error.ControlNotFound;
+        if (r.x < 184 or (r.y >= 66 and r.y + r.h <= 620)) {
+            tester.click(r.x + r.w / 2, r.y + r.h / 2);
+            return;
+        }
+        tester.scroll(900, 360, if (r.y < 66) 180 else -180);
+    }
+    return error.ControlNotVisible;
+}
+
 test "preferences navigation, preview, queued save, conflict, reload and draft-only reset" {
     var temp = t.tmpDir(.{});
     defer temp.cleanup();
@@ -36,31 +56,38 @@ test "preferences navigation, preview, queued save, conflict, reload and draft-o
     defer tester.deinit();
     tester.frame();
     try t.expect(!view.dirty());
-    try tester.clickText("外观");
+    try clickControl(&tester, "配色与候选窗");
     try t.expect(tester.hasText("你好"));
-    try tester.clickText("碧水");
+    try clickControl(&tester, "深色预览");
+    try t.expect(view.preview_dark and !view.dirty());
+    try t.expectEqual(inkora.ime_config.Appearance.dark, view.preview.settings.appearance);
+    try t.expectEqual(inkora.ime_config.Appearance.system, view.current().candidate.appearance);
+    try clickControl(&tester, "浅色预览");
+    try t.expect(!view.preview_dark and !view.dirty());
+    try clickControl(&tester, "碧水");
     try t.expect(tester.hasText("有未保存的更改"));
     try t.expectEqual(inkora.candidate_theme.Scheme.aqua, view.preview.settings.color_scheme);
-    try tester.clickText("横向");
-    try tester.clickText("深色");
+    try clickControl(&tester, "横向");
+    try clickControl(&tester, "深色");
     view.font.set("PingFang SC");
     tester.frame();
     try t.expect(view.dirty());
     try t.expectEqual(inkora.ime_config.Layout.horizontal, view.preview.settings.layout);
-    try t.expectEqual(inkora.ime_config.Appearance.dark, view.preview.settings.appearance);
+    try t.expectEqual(inkora.ime_config.Appearance.light, view.preview.settings.appearance);
+    try t.expectEqual(inkora.ime_config.Appearance.dark, view.current().candidate.appearance);
     const first = tester.findText("你好").?;
     const second = tester.findText("拟好").?;
     try t.expectApproxEqAbs(first.y, second.y, 0.5);
     try t.expect(first.x >= 0 and second.x + second.w <= 1040);
     for (std.enums.values(inkora.candidate_theme.Scheme)) |scheme| {
-        try tester.clickText(inkora.candidate_theme.metadata(scheme).label);
+        try clickControl(&tester, inkora.candidate_theme.metadata(scheme).label);
         try t.expectEqual(scheme, view.draft.candidate.color_scheme);
         try t.expectEqual(scheme, view.preview.settings.color_scheme);
         try t.expectEqual(inkora.ime_config.Layout.horizontal, view.preview.settings.layout);
         try t.expectEqualStrings("PingFang SC", view.preview.settings.font_family.?);
     }
-    try tester.clickText("输入");
-    try tester.clickText("默认英文输入");
+    try clickControl(&tester, "输入习惯");
+    try clickControl(&tester, "默认英文输入");
     try tester.clickText("保存设置");
     const before = try inkora.ime_config.Config.readBytes(t.allocator, t.io, path);
     defer t.allocator.free(before.?);
@@ -86,7 +113,8 @@ test "preferences navigation, preview, queued save, conflict, reload and draft-o
     for (std.enums.values(@import("preferences.zig").Page)) |page| {
         view.page = page;
         tester.frame();
-        try t.expect(tester.hasText("保存设置"));
+        const save = tester.findText("保存设置").?;
+        try t.expect(save.y >= 650 and save.y + save.h <= 750);
     }
 }
 

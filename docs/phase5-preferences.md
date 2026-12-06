@@ -23,11 +23,16 @@ provides **Inkora 设置…** through the public `menu`/`showPreferences:` contr
 The service passes its explicit startup configuration path when opening the
 companion. An already-running companion keeps its existing draft/window.
 
+The companion embeds the approved Wenxin `Inkora.icns` and supplies it through
+nanoui's `Window.Options.icon`. This explicitly sets the application image for
+both bundled and bare developer launches; bundle icon metadata remains present.
+
 ## Pages and application
 
-- General: effective draft schema, configuration path and save/reload behavior.
+- Overview: effective draft schema, configuration path, save/reload behavior and
+  shortcuts into appearance, input defaults and schemas.
 - Appearance: system/light/dark themes, horizontal/vertical candidates, optional
-  font family, font size, corner radius, padding and opacity. The live preview
+  font family, font size, corner radius, padding, opacity and maximum width. The live preview
   uses fixed Chinese, English and Emoji samples, independently of client text.
   A nine-card gallery includes Inkora plus eight fixed Rime palettes: Aqua, Azure,
   Luna, Ink, Apathy, Mojave Dark and Solarized Light/Dark. Selecting a palette
@@ -35,6 +40,7 @@ companion. An already-running companion keeps its existing draft/window.
   immediately. Inkora continues to follow the selected light/dark/system mode;
   Rime palettes keep their original fixed colors. See [theme sources](rime-themes.md).
 - Input: new-session ASCII and Emoji defaults, plus traditional Chinese for Ice.
+  Read-only shortcut explanations cover Shift, candidate paging and selection.
 - Schemas: bootstrap, Ice full pinyin and Flypy. An explicit Ice data directory is
   selected with a native picker and verified against the pinned manifest on save.
 - Dictionary: select/validate a UTF-8 phrase table, back up and replace the chosen
@@ -42,6 +48,20 @@ companion. An already-running companion keeps its existing draft/window.
   These reuse the existing offline maintenance implementations.
 - Advanced: bootstrap fallback, configuration location and backup behavior.
 - About: development build, toolchain and local data policy.
+
+The 2026-12-06 interface refresh groups these seven implemented pages under
+Input, Personalization, Data and System, with an overview above the groups.
+The Wenxin mark, green navigation accent, explanatory setting rows and grouped
+panels provide a consistent layout. The footer stays visible while each page
+keeps its own scroll position. Theme cards show miniature candidates, with one
+adaptive Inkora choice and four light/four dark Rime choices. The sample and
+thumbnails retain regular candidate text and omit inner selection fills.
+
+Light/dark preview is view-only state: it does not change the draft, system
+appearance or configuration. It is separate from the saved candidate appearance
+setting, and the settings chrome continues to follow the system. This design
+draws on observed AIME settings navigation and previews without copying its
+assets, adding unavailable options or adopting automatic writes.
 
 Restore Defaults changes only the draft, including the selected profile. Reload
 replaces the draft with validated disk data. Save is explicit. Closing or quitting
@@ -111,9 +131,15 @@ Two preferences UI tests cover navigation, actual segmented/toggle/button clicks
 theme/layout preview, deferred publication, saved values, draft-only defaults,
 reload, invalid external edits, phrase validation/import, runtime exclusion and
 learning archive/restore, using disposable directories.
+The refreshed navigation test also clicks scrolled theme cards through visible
+hit testing, checks preview-only appearance against independent saved appearance,
+and requires the save footer to remain in the viewport on all seven pages.
 
 The native diagnostic builds all seven pages, verifies their frame dimensions,
-clean draft and teardown, without saving. Configured IMK probes additionally
+clean draft, active application icon and teardown, without saving. Its icon check
+compares opacity, the glyph mask and green accent in sRGB while allowing AppKit's
+display-profile conversion and shading. This does not establish physical Dock
+appearance. Configured IMK probes additionally
 check candidate font/layout/theme/geometry settings reaching the production view
 and the menu selector, using real Rime full/Flypy/ASCII fixtures. These do not
 assert physical interaction with the system text-input menu, native file pickers,
@@ -135,3 +161,23 @@ safe installed update preserves the previous application/configuration under
 evidence is under `updates/20261204-192948-phase5-preferences/`; the installed
 companion's native diagnostic passed with personal configuration byte-identical.
 No system input-source registration, enable or selection was performed.
+
+On 2026-12-06 the explicit application-icon fix passed formatting, Debug and
+ReleaseSafe builds, unit/UI/bundle gates, bare Debug and bundled ReleaseSafe
+native diagnostics, and the installed companion diagnostic. The authorized
+update preserved configuration bytes and the running production IME; reopening
+the companion showed a clean disk-matching draft. The previous application is
+retained under `backups/20261206-091239-pre-settings-dock-icon/`, with evidence in
+`updates/20261206-091239-settings-dock-icon/` in Inkora's support directory.
+Physical Dock appearance acceptance remains Pending.
+
+The interface refresh passed the Debug/ReleaseSafe unit/UI/bundle gates, both
+mock/real native candidate checks, bare/bundled native preferences checks and
+the installed build-4 diagnostic. Interactive inspection of the installed
+window confirmed theme cards, font/dimension forms, input explanations, retained
+page scroll and the fixed save footer. Preview mode changes kept a clean draft;
+personal configuration bytes and the production process remained unchanged.
+The prior app and evidence are retained under
+`backups/20261206-124406-pre-preferences-redesign/` and
+`updates/20261206-124406-preferences-redesign/` in Inkora's support directory.
+This bounded inspection does not accept the broader manual matrix.

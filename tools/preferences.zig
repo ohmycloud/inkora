@@ -3,6 +3,7 @@ const nanoui = @import("nanoui");
 const ui = nanoui.ui;
 const inkora = @import("inkora");
 const Preferences = @import("inkora_ui").Preferences;
+const app_icon = @embedFile("app_icon");
 
 const Host = struct {
     view: *Preferences,
@@ -126,7 +127,7 @@ pub fn main(init: std.process.Init) !void {
     defer app.destroy();
     view.on_request = .{ .ptr = &host, .call = Host.requested };
     defer view.on_request = null;
-    host.window = try app.newWindow(.{ .title = "Inkora 设置", .width = 1040, .height = 750, .min_width = 1040, .min_height = 750, .content = .{ .view = view.asView() }, .should_close = .{ .ctx = &host, .func = Host.canClose }, .on_close = .{ .ctx = &host, .func = Host.closed } });
+    host.window = try app.newWindow(.{ .title = "持光输入法设置", .icon = app_icon, .width = 1040, .height = 750, .min_width = 1040, .min_height = 750, .content = .{ .view = view.asView() }, .should_close = .{ .ctx = &host, .func = Host.canClose }, .on_close = .{ .ctx = &host, .func = Host.closed } });
     if (native_check) {
         for (std.enums.values(@TypeOf(page))) |selected| {
             view.page = selected;
@@ -136,11 +137,62 @@ pub fn main(init: std.process.Init) !void {
             if (surface.ctx.size.w < 1040 or surface.ctx.size.h < 750 or view.pending != null) return error.NativePreferencesCheckFailed;
         }
         if (view.dirty() or view.rendered_pages != 0x7f) return error.NativePreferencesCheckFailed;
+        try checkAppIcon(app);
         host.window.?.close();
         nanoui.runFor(0.04);
-        return output(init.io, "PASS: seven native preferences pages, Metal frames, clean draft and window teardown; no configuration written.\n");
+        return output(init.io, "PASS: seven native preferences pages, Metal frames, approved application icon, clean draft and window teardown; no configuration written.\n");
     }
     try app.run();
+}
+
+fn checkAppIcon(app: *nanoui.App) !void {
+    const objc = nanoui.objc;
+    const data = objc.msg(objc.Object, objc.class("NSData"), "dataWithBytes:length:", .{ app_icon.ptr, @as(objc.NSUInteger, app_icon.len) });
+    const expected = objc.msg(?objc.Object, objc.alloc("NSImage"), "initWithData:", .{data}) orelse return error.NativePreferencesIconCheckFailed;
+    // NSApplication retains its icon; only this separately decoded image is owned here.
+    defer objc.release(expected);
+    const actual = objc.msg(?objc.Object, app.nsapp, "applicationIconImage", .{}) orelse return error.NativePreferencesIconCheckFailed;
+    if (!objc.msg(bool, actual, "isValid", .{}) or objc.msg(bool, actual, "isTemplate", .{})) return error.NativePreferencesIconCheckFailed;
+    const expected_tiff = objc.msg(?objc.Object, expected, "TIFFRepresentation", .{}) orelse return error.NativePreferencesIconCheckFailed;
+    const actual_tiff = objc.msg(?objc.Object, actual, "TIFFRepresentation", .{}) orelse return error.NativePreferencesIconCheckFailed;
+    const expected_bitmap = objc.msg(?objc.Object, objc.alloc("NSBitmapImageRep"), "initWithData:", .{expected_tiff}) orelse return error.NativePreferencesIconCheckFailed;
+    defer objc.release(expected_bitmap);
+    const actual_bitmap = objc.msg(?objc.Object, objc.alloc("NSBitmapImageRep"), "initWithData:", .{actual_tiff}) orelse return error.NativePreferencesIconCheckFailed;
+    defer objc.release(actual_bitmap);
+    const width = objc.msg(objc.NSInteger, expected_bitmap, "pixelsWide", .{});
+    const height = objc.msg(objc.NSInteger, expected_bitmap, "pixelsHigh", .{});
+    if (width <= 0 or height <= 0 or width != objc.msg(objc.NSInteger, actual_bitmap, "pixelsWide", .{}) or height != objc.msg(objc.NSInteger, actual_bitmap, "pixelsHigh", .{})) return error.NativePreferencesIconCheckFailed;
+    // AppKit adds shading and snapshots in the display's float color format.
+    // Check the opaque tile, glyph mask and green accent in normalized sRGB.
+    var mismatches: usize = 0;
+    var ink_samples: usize = 0;
+    var green_samples: usize = 0;
+    for (0..16) |row| for (0..16) |column| {
+        const x = @divTrunc((2 * @as(isize, @intCast(column)) + 1) * width, 32);
+        const y = @divTrunc((2 * @as(isize, @intCast(row)) + 1) * height, 32);
+        const a = try iconColor(actual_bitmap, x, y);
+        const b = try iconColor(expected_bitmap, x, y);
+        if (b[3] < 0.98) continue;
+        if (a[3] < 0.95) return error.NativePreferencesIconCheckFailed;
+        const expected_ink = b[0] + b[1] + b[2] < 1.6;
+        const actual_ink = a[0] + a[1] + a[2] < 1.6;
+        if (expected_ink != actual_ink) mismatches += 1;
+        if (expected_ink) {
+            ink_samples += 1;
+            if (a[1] > a[0] + 0.04 and a[1] > a[2] + 0.005) green_samples += 1;
+        }
+    };
+    if (mismatches > 4 or ink_samples < 8 or green_samples + 4 < ink_samples) return error.NativePreferencesIconCheckFailed;
+}
+
+fn iconColor(bitmap: nanoui.objc.Object, x: isize, y: isize) ![4]f64 {
+    const objc = nanoui.objc;
+    const color = objc.msg(?objc.Object, bitmap, "colorAtX:y:", .{ x, y }) orelse return error.NativePreferencesIconCheckFailed;
+    const space = objc.msg(objc.Object, objc.class("NSColorSpace"), "sRGBColorSpace", .{});
+    const srgb = objc.msg(?objc.Object, color, "colorUsingColorSpace:", .{space}) orelse return error.NativePreferencesIconCheckFailed;
+    var rgba: [4]f64 = undefined;
+    objc.msg(void, srgb, "getRed:green:blue:alpha:", .{ &rgba[0], &rgba[1], &rgba[2], &rgba[3] });
+    return rgba;
 }
 
 fn output(io: std.Io, text: []const u8) !void {
