@@ -1,0 +1,4597 @@
+{
+  "format_version": 1,
+  "observed_on": "2026-12-06",
+  "scope": "Own-process fixed-fixture VM attribution; not installed IME memory, unique physical ownership or leak/release acceptance",
+  "host": {
+    "architecture": "arm64",
+    "cpu": "Apple M2",
+    "macos": "27.2.1",
+    "zig": "0.17.1",
+    "optimization": "safe",
+    "sdk": "27.2"
+  },
+  "implementation_sha256": {
+    "build.zig": "a6837d0468c33feaaf9c6a23b15261f2165d427812dcd95a97ed412ffa70e8e8",
+    "src/diagnostics/benchmark_options.zig": "ecbe4d6373b525a96406de829d4584d08dbf3fc11fc81c0b192e78bc30672b18",
+    "tools/benchmark.zig": "2c848b591c34163e43f62662ea92753732e89d6d48be05b2e2e81748f5834f42",
+    "tools/benchmark_memory.c": "af87468bac849d86d1dfa7a7e9a272c02025f67576f4f9dc705f9b15a38b712b",
+    "tools/benchmark_memory.h": "f6209fa7c89d53dc3bfeea63ff9a3ea413bdfab74dc4813a743dedc2f3f29abf",
+    "tools/benchmark_memory.zig": "7899132cb565488cf03d7de705dc1bd9015a0f358a53d661c83b6c6a7a6a8526",
+    "tests/benchmark_memory.c": "34c5445e862905b4c94c6c28121d05f72d00b30de554fcadfc272266597aa4a5"
+  },
+  "sdk_header_sha256": {
+    "mach/mach_vm.h": "e30059fbf2083226bc7cb63c8a8f3e4f596baedb838df6dadc6c886c9ed7b390",
+    "mach/vm_region.h": "7d2b0fa4aad4d46f88243ccbbbad0dba77037b602b8838160da5a6882f14aea2",
+    "mach/vm_statistics.h": "f11b2561349a0ff975cca6d09f08a2b692d6b36fc184f0771a856aebc96574cc",
+    "mach/task_info.h": "97604815a62fbc508daefe7c3f9d81fcb51fbf314cb7f0134782c91775751242"
+  },
+  "xnu_source_review": {
+    "commit": "f6217f891ac0bb64f3d375211650a4c1ff8ca1ea",
+    "files": [
+      {
+        "path": "osfmk/mach/vm_region.h",
+        "sha256": "b2a30e0373f5cc080d08fd5e9bd1beba3e964e598d8dfad44184917bce4d9428",
+        "url": "https://raw.githubusercontent.com/apple-oss-distributions/xnu/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/osfmk/mach/vm_region.h"
+      },
+      {
+        "path": "osfmk/mach/vm_statistics.h",
+        "sha256": "834b85450d28b76b657f451c9e3eadb35b39a561e269023dadf9e29ca51fd329",
+        "url": "https://raw.githubusercontent.com/apple-oss-distributions/xnu/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/osfmk/mach/vm_statistics.h"
+      },
+      {
+        "path": "osfmk/vm/vm_map.c",
+        "sha256": "25e61323f40fa0d5dc3da5b01f8eb2e1dc78f5338b41a7a43e7d86ad04cae039",
+        "url": "https://raw.githubusercontent.com/apple-oss-distributions/xnu/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/osfmk/vm/vm_map.c"
+      }
+    ]
+  },
+  "benchmark_executable_sha256": "532f8d33a286e70e59c474dd89c646e88181066635d5318dfa7e67441ede2ecd",
+  "helper_executable_sha256": "dba7659cbfc382ac57d02c250082ebe47b7e0bf8e81cf69b535d154041d48c53",
+  "grouping": {
+    "malloc_related_tag_ids": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      11,
+      12,
+      13,
+      53,
+      61
+    ],
+    "graphics_observation_tag": 100,
+    "note": "Tag groups overlap external_pager; task and mapping counters differ. Full raw reports retain every tag at every checkpoint."
+  },
+  "validated_main_commits": 17600,
+  "validated_helper_commits": 4,
+  "counters_only_smoke_commits": 10,
+  "region_snapshots_validated": 56,
+  "region_query_duration_ns": {
+    "min": 26218125,
+    "max": 37211792
+  },
+  "checks": [
+    {
+      "check": "format",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "build-debug",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "test-debug",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "build-safe",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "test-safe",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "counters-smoke",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "bootstrap-in_process",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "ice-full-in_process",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "ice-flypy-in_process",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "bootstrap-isolated",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "ice-full-isolated",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "ice-flypy-isolated",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "ice-full-isolated-stress",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "existing-report-refusal",
+      "exit_code": 1,
+      "expected_exit_code": 1
+    },
+    {
+      "check": "invalid-memory-detail-refusal",
+      "exit_code": 1,
+      "expected_exit_code": 1
+    },
+    {
+      "check": "final-format",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "final-build-debug",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    },
+    {
+      "check": "final-test-debug",
+      "exit_code": 0,
+      "expected_exit_code": 0
+    }
+  ],
+  "debug_tests": {
+    "core": 31,
+    "native_memory": 2
+  },
+  "safe_tests": {
+    "core": 31,
+    "native_memory": 2
+  },
+  "raw_report_permissions": "0600",
+  "existing_report_preserved": true,
+  "invalid_detail_creates_no_report": true,
+  "installed_executable_and_personal_config_unchanged": true,
+  "samples": [
+    {
+      "profile": "bootstrap",
+      "schema": "inkora_pinyin",
+      "layout": "vertical",
+      "deployment": "in_process",
+      "warmup_compositions": 100,
+      "measured_compositions": 1000,
+      "measured_keys": 6332,
+      "validated_commits": 1100,
+      "helper_validated_compositions": 0,
+      "memory_snapshot_storage_bytes": 100544,
+      "measurement_wall_ns": 1861038333,
+      "measurement_memory_query_ns": 28258500,
+      "name": "bootstrap-in_process",
+      "report": ".zig-cache/inkora-native-memory-20261206/final/bootstrap-in_process.json",
+      "report_sha256": "ff16fedd704632eece48d9ec586a863ac20b287866109b75b40d49f466623743",
+      "memory": [
+        {
+          "stage": "process_start",
+          "resident_bytes": 9781248,
+          "physical_footprint_bytes": 2392520,
+          "lifetime_peak_resident_bytes": 9781248,
+          "virtual_bytes": 500469514240,
+          "internal_bytes": 2064384,
+          "external_bytes": 7716864,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 26994375,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 233,
+            "submaps_entered": 8,
+            "totals": {
+              "regions": 224,
+              "virtual_bytes": 500469514240,
+              "resident_page_bytes": 1239990272,
+              "dirty_page_bytes": 2097152,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 140,
+              "virtual_bytes": 7206731776,
+              "resident_page_bytes": 1238646784,
+              "dirty_page_bytes": 753664,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 15,
+              "virtual_bytes": 26443776,
+              "resident_page_bytes": 770048,
+              "dirty_page_bytes": 770048,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 0,
+              "virtual_bytes": 0,
+              "resident_page_bytes": 0,
+              "dirty_page_bytes": 0,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "runtime_ready",
+          "resident_bytes": 37093376,
+          "physical_footprint_bytes": 27066872,
+          "lifetime_peak_resident_bytes": 37666816,
+          "virtual_bytes": 500478787584,
+          "internal_bytes": 26705920,
+          "external_bytes": 10387456,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 28700917,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 271,
+            "submaps_entered": 8,
+            "totals": {
+              "regions": 262,
+              "virtual_bytes": 500478787584,
+              "resident_page_bytes": 1267269632,
+              "dirty_page_bytes": 26738688,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 155,
+              "virtual_bytes": 7211499520,
+              "resident_page_bytes": 1241317376,
+              "dirty_page_bytes": 786432,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 21,
+              "virtual_bytes": 51609600,
+              "resident_page_bytes": 25067520,
+              "dirty_page_bytes": 25067520,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 0,
+              "virtual_bytes": 0,
+              "resident_page_bytes": 0,
+              "dirty_page_bytes": 0,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "ui_ready_and_samples_allocated",
+          "resident_bytes": 51265536,
+          "physical_footprint_bytes": 36815496,
+          "lifetime_peak_resident_bytes": 51265536,
+          "virtual_bytes": 500620263424,
+          "internal_bytes": 36225024,
+          "external_bytes": 15040512,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 27449833,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 325,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 315,
+              "virtual_bytes": 500620263424,
+              "resident_page_bytes": 1289945088,
+              "dirty_page_bytes": 36700160,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 162,
+              "virtual_bytes": 7338065920,
+              "resident_page_bytes": 1254359040,
+              "dirty_page_bytes": 1114112,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 22,
+              "virtual_bytes": 51740672,
+              "resident_page_bytes": 26460160,
+              "dirty_page_bytes": 26460160,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 7,
+              "virtual_bytes": 4784128,
+              "resident_page_bytes": 294912,
+              "dirty_page_bytes": 294912,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "after_warmup",
+          "resident_bytes": 71041024,
+          "physical_footprint_bytes": 53789392,
+          "lifetime_peak_resident_bytes": 74760192,
+          "virtual_bytes": 500699037696,
+          "internal_bytes": 45023232,
+          "external_bytes": 26017792,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 28071041,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 360,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 350,
+              "virtual_bytes": 500699037696,
+              "resident_page_bytes": 1332461568,
+              "dirty_page_bytes": 51920896,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 165,
+              "virtual_bytes": 7407616000,
+              "resident_page_bytes": 1281753088,
+              "dirty_page_bytes": 1212416,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 22,
+              "virtual_bytes": 51740672,
+              "resident_page_bytes": 28360704,
+              "dirty_page_bytes": 28360704,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 29,
+              "virtual_bytes": 11583488,
+              "resident_page_bytes": 11583488,
+              "dirty_page_bytes": 11583488,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "measurement_halfway",
+          "resident_bytes": 71090176,
+          "physical_footprint_bytes": 53838544,
+          "lifetime_peak_resident_bytes": 74809344,
+          "virtual_bytes": 500699037696,
+          "internal_bytes": 45072384,
+          "external_bytes": 26017792,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 28258500,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 360,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 350,
+              "virtual_bytes": 500699037696,
+              "resident_page_bytes": 1332510720,
+              "dirty_page_bytes": 51970048,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 165,
+              "virtual_bytes": 7407616000,
+              "resident_page_bytes": 1281753088,
+              "dirty_page_bytes": 1212416,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 22,
+              "virtual_bytes": 51740672,
+              "resident_page_bytes": 28409856,
+              "dirty_page_bytes": 28409856,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 29,
+              "virtual_bytes": 11583488,
+              "resident_page_bytes": 11583488,
+              "dirty_page_bytes": 11583488,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "after_measurement",
+          "resident_bytes": 71155712,
+          "physical_footprint_bytes": 53904080,
+          "lifetime_peak_resident_bytes": 74874880,
+          "virtual_bytes": 500699037696,
+          "internal_bytes": 45137920,
+          "external_bytes": 26017792,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 28221958,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 360,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 350,
+              "virtual_bytes": 500699037696,
+              "resident_page_bytes": 1333837824,
+              "dirty_page_bytes": 52035584,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 165,
+              "virtual_bytes": 7407616000,
+              "resident_page_bytes": 1283014656,
+              "dirty_page_bytes": 1212416,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 22,
+              "virtual_bytes": 51740672,
+              "resident_page_bytes": 28475392,
+              "dirty_page_bytes": 28475392,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 29,
+              "virtual_bytes": 11583488,
+              "resident_page_bytes": 11583488,
+              "dirty_page_bytes": 11583488,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "all_tags": [
+              {
+                "tag": 0,
+                "name": "UNTAGGED",
+                "usage": {
+                  "regions": 277,
+                  "virtual_bytes": 87088398336,
+                  "resident_page_bytes": 1277165568,
+                  "dirty_page_bytes": 11157504,
+                  "swapped_page_bytes": 262144,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 1,
+                "name": "MALLOC",
+                "usage": {
+                  "regions": 10,
+                  "virtual_bytes": 5570560,
+                  "resident_page_bytes": 638976,
+                  "dirty_page_bytes": 638976,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 2,
+                "name": "MALLOC_SMALL",
+                "usage": {
+                  "regions": 10,
+                  "virtual_bytes": 41943040,
+                  "resident_page_bytes": 27557888,
+                  "dirty_page_bytes": 27557888,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 7,
+                "name": "MALLOC_TINY",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 4194304,
+                  "resident_page_bytes": 262144,
+                  "dirty_page_bytes": 262144,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 11,
+                "name": "MALLOC_NANO",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 32768,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 21,
+                "name": "IOKIT",
+                "usage": {
+                  "regions": 4,
+                  "virtual_bytes": 65536,
+                  "resident_page_bytes": 65536,
+                  "dirty_page_bytes": 65536,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 22,
+                "name": "UNCLASSIFIED",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 67125248,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 30,
+                "name": "STACK",
+                "usage": {
+                  "regions": 8,
+                  "virtual_bytes": 18513920,
+                  "resident_page_bytes": 360448,
+                  "dirty_page_bytes": 360448,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 31,
+                "name": "GUARD",
+                "usage": {
+                  "regions": 2,
+                  "virtual_bytes": 413390602240,
+                  "resident_page_bytes": 0,
+                  "dirty_page_bytes": 0,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 35,
+                "name": "UNSHARED_PMAP",
+                "usage": {
+                  "regions": 3,
+                  "virtual_bytes": 70680576,
+                  "resident_page_bytes": 16089088,
+                  "dirty_page_bytes": 294912,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 51,
+                "name": "LAYERKIT",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 16384,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 73,
+                "name": "OS_ALLOC_ONCE",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 32768,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 78,
+                "name": "UNCLASSIFIED",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 262144,
+                  "resident_page_bytes": 32768,
+                  "dirty_page_bytes": 32768,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 100,
+                "name": "IOACCELERATOR",
+                "usage": {
+                  "regions": 29,
+                  "virtual_bytes": 11583488,
+                  "resident_page_bytes": 11583488,
+                  "dirty_page_bytes": 11583488,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 104,
+                "name": "COLORSYNC",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 16384,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "stage": "after_ui_teardown",
+          "resident_bytes": 57589760,
+          "physical_footprint_bytes": 35914448,
+          "lifetime_peak_resident_bytes": 74874880,
+          "virtual_bytes": 500681506816,
+          "internal_bytes": 31571968,
+          "external_bytes": 26017792,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 26436167,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 335,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 325,
+              "virtual_bytes": 500681506816,
+              "resident_page_bytes": 1316339712,
+              "dirty_page_bytes": 34537472,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 165,
+              "virtual_bytes": 7407616000,
+              "resident_page_bytes": 1283014656,
+              "dirty_page_bytes": 1212416,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 22,
+              "virtual_bytes": 51740672,
+              "resident_page_bytes": 28475392,
+              "dirty_page_bytes": 28475392,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 24,
+              "virtual_bytes": 2883584,
+              "resident_page_bytes": 2883584,
+              "dirty_page_bytes": 2883584,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "after_runtime_teardown",
+          "resident_bytes": 56934400,
+          "physical_footprint_bytes": 34702032,
+          "lifetime_peak_resident_bytes": 74874880,
+          "virtual_bytes": 500679966720,
+          "internal_bytes": 31571968,
+          "external_bytes": 25362432,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 26981417,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 332,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 322,
+              "virtual_bytes": 500679966720,
+              "resident_page_bytes": 1314799616,
+              "dirty_page_bytes": 34537472,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 162,
+              "virtual_bytes": 7406075904,
+              "resident_page_bytes": 1281474560,
+              "dirty_page_bytes": 1212416,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 22,
+              "virtual_bytes": 51740672,
+              "resident_page_bytes": 28475392,
+              "dirty_page_bytes": 28475392,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 24,
+              "virtual_bytes": 2883584,
+              "resident_page_bytes": 2883584,
+              "dirty_page_bytes": 2883584,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "profile": "ice",
+      "schema": "rime_ice",
+      "layout": "vertical",
+      "deployment": "in_process",
+      "warmup_compositions": 100,
+      "measured_compositions": 1000,
+      "measured_keys": 6332,
+      "validated_commits": 1100,
+      "helper_validated_compositions": 0,
+      "memory_snapshot_storage_bytes": 100544,
+      "measurement_wall_ns": 4017035708,
+      "measurement_memory_query_ns": 33157292,
+      "name": "ice-full-in_process",
+      "report": ".zig-cache/inkora-native-memory-20261206/final/ice-full-in_process.json",
+      "report_sha256": "3cab691822f71ac3da483e7212626134bdd6ada74532304e703dea3bb619d8f9",
+      "memory": [
+        {
+          "stage": "process_start",
+          "resident_bytes": 9764864,
+          "physical_footprint_bytes": 2392544,
+          "lifetime_peak_resident_bytes": 9764864,
+          "virtual_bytes": 500469252096,
+          "internal_bytes": 2048000,
+          "external_bytes": 7716864,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 27276292,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 233,
+            "submaps_entered": 8,
+            "totals": {
+              "regions": 224,
+              "virtual_bytes": 500469252096,
+              "resident_page_bytes": 1241251840,
+              "dirty_page_bytes": 2080768,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 140,
+              "virtual_bytes": 7206731776,
+              "resident_page_bytes": 1239924736,
+              "dirty_page_bytes": 753664,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 15,
+              "virtual_bytes": 26181632,
+              "resident_page_bytes": 753664,
+              "dirty_page_bytes": 753664,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 0,
+              "virtual_bytes": 0,
+              "resident_page_bytes": 0,
+              "dirty_page_bytes": 0,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "runtime_ready",
+          "resident_bytes": 695615488,
+          "physical_footprint_bytes": 154977384,
+          "lifetime_peak_resident_bytes": 816283648,
+          "virtual_bytes": 500653309952,
+          "internal_bytes": 154189824,
+          "external_bytes": 11370496,
+          "reusable_bytes": 530055168,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 32105083,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 440,
+            "submaps_entered": 8,
+            "totals": {
+              "regions": 431,
+              "virtual_bytes": 500653309952,
+              "resident_page_bytes": 1999634432,
+              "dirty_page_bytes": 192921600,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 508133376
+            },
+            "external_pager": {
+              "regions": 160,
+              "virtual_bytes": 7285473280,
+              "resident_page_bytes": 1316143104,
+              "dirty_page_bytes": 17563648,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 184,
+              "virtual_bytes": 772898816,
+              "resident_page_bytes": 682311680,
+              "dirty_page_bytes": 174178304,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 508133376
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 0,
+              "virtual_bytes": 0,
+              "resident_page_bytes": 0,
+              "dirty_page_bytes": 0,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "ui_ready_and_samples_allocated",
+          "resident_bytes": 709394432,
+          "physical_footprint_bytes": 164332768,
+          "lifetime_peak_resident_bytes": 816283648,
+          "virtual_bytes": 500794769408,
+          "internal_bytes": 163332096,
+          "external_bytes": 16007168,
+          "reusable_bytes": 530055168,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 31881583,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 494,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 484,
+              "virtual_bytes": 500794769408,
+              "resident_page_bytes": 2021949440,
+              "dirty_page_bytes": 202506240,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 508133376
+            },
+            "external_pager": {
+              "regions": 167,
+              "virtual_bytes": 7412039680,
+              "resident_page_bytes": 1329184768,
+              "dirty_page_bytes": 17874944,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 185,
+              "virtual_bytes": 773029888,
+              "resident_page_bytes": 683360256,
+              "dirty_page_bytes": 175226880,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 508133376
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 7,
+              "virtual_bytes": 4784128,
+              "resident_page_bytes": 294912,
+              "dirty_page_bytes": 294912,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "after_warmup",
+          "resident_bytes": 738459648,
+          "physical_footprint_bytes": 184599920,
+          "lifetime_peak_resident_bytes": 816283648,
+          "virtual_bytes": 501066874880,
+          "internal_bytes": 175456256,
+          "external_bytes": 32948224,
+          "reusable_bytes": 530055168,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 37211792,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 545,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 535,
+              "virtual_bytes": 501066874880,
+              "resident_page_bytes": 2082373632,
+              "dirty_page_bytes": 221069312,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 508116992
+            },
+            "external_pager": {
+              "regions": 172,
+              "virtual_bytes": 7674494976,
+              "resident_page_bytes": 1371176960,
+              "dirty_page_bytes": 17989632,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 187,
+              "virtual_bytes": 777355264,
+              "resident_page_bytes": 688373760,
+              "dirty_page_bytes": 180256768,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 508116992
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 29,
+              "virtual_bytes": 11583488,
+              "resident_page_bytes": 11583488,
+              "dirty_page_bytes": 11583488,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "measurement_halfway",
+          "resident_bytes": 738459648,
+          "physical_footprint_bytes": 184599920,
+          "lifetime_peak_resident_bytes": 816283648,
+          "virtual_bytes": 501066874880,
+          "internal_bytes": 175456256,
+          "external_bytes": 32948224,
+          "reusable_bytes": 530055168,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 33157292,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 545,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 535,
+              "virtual_bytes": 501066874880,
+              "resident_page_bytes": 2082357248,
+              "dirty_page_bytes": 221134848,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 508051456
+            },
+            "external_pager": {
+              "regions": 172,
+              "virtual_bytes": 7674494976,
+              "resident_page_bytes": 1371160576,
+              "dirty_page_bytes": 17989632,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 187,
+              "virtual_bytes": 777355264,
+              "resident_page_bytes": 688373760,
+              "dirty_page_bytes": 180322304,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 508051456
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 29,
+              "virtual_bytes": 11583488,
+              "resident_page_bytes": 11583488,
+              "dirty_page_bytes": 11583488,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "after_measurement",
+          "resident_bytes": 738459648,
+          "physical_footprint_bytes": 184599920,
+          "lifetime_peak_resident_bytes": 816283648,
+          "virtual_bytes": 501066874880,
+          "internal_bytes": 175456256,
+          "external_bytes": 32948224,
+          "reusable_bytes": 530055168,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 32397208,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 545,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 535,
+              "virtual_bytes": 501066874880,
+              "resident_page_bytes": 2082357248,
+              "dirty_page_bytes": 221184000,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 508002304
+            },
+            "external_pager": {
+              "regions": 172,
+              "virtual_bytes": 7674494976,
+              "resident_page_bytes": 1371160576,
+              "dirty_page_bytes": 17989632,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 187,
+              "virtual_bytes": 777355264,
+              "resident_page_bytes": 688373760,
+              "dirty_page_bytes": 180371456,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 508002304
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 29,
+              "virtual_bytes": 11583488,
+              "resident_page_bytes": 11583488,
+              "dirty_page_bytes": 11583488,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "all_tags": [
+              {
+                "tag": 0,
+                "name": "UNTAGGED",
+                "usage": {
+                  "regions": 286,
+                  "virtual_bytes": 86730326016,
+                  "resident_page_bytes": 1365311488,
+                  "dirty_page_bytes": 27934720,
+                  "swapped_page_bytes": 262144,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 1,
+                "name": "MALLOC",
+                "usage": {
+                  "regions": 16,
+                  "virtual_bytes": 8306688,
+                  "resident_page_bytes": 3506176,
+                  "dirty_page_bytes": 3506176,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 2,
+                "name": "MALLOC_SMALL",
+                "usage": {
+                  "regions": 161,
+                  "virtual_bytes": 675282944,
+                  "resident_page_bytes": 663863296,
+                  "dirty_page_bytes": 155860992,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 508002304
+                }
+              },
+              {
+                "tag": 3,
+                "name": "MALLOC_LARGE",
+                "usage": {
+                  "regions": 8,
+                  "virtual_bytes": 89538560,
+                  "resident_page_bytes": 20758528,
+                  "dirty_page_bytes": 20758528,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 7,
+                "name": "MALLOC_TINY",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 4194304,
+                  "resident_page_bytes": 229376,
+                  "dirty_page_bytes": 229376,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 11,
+                "name": "MALLOC_NANO",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 32768,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 21,
+                "name": "IOKIT",
+                "usage": {
+                  "regions": 4,
+                  "virtual_bytes": 65536,
+                  "resident_page_bytes": 65536,
+                  "dirty_page_bytes": 65536,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 22,
+                "name": "UNCLASSIFIED",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 67125248,
+                  "resident_page_bytes": 294912,
+                  "dirty_page_bytes": 294912,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 30,
+                "name": "STACK",
+                "usage": {
+                  "regions": 8,
+                  "virtual_bytes": 18513920,
+                  "resident_page_bytes": 344064,
+                  "dirty_page_bytes": 344064,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 31,
+                "name": "GUARD",
+                "usage": {
+                  "regions": 2,
+                  "virtual_bytes": 413390602240,
+                  "resident_page_bytes": 0,
+                  "dirty_page_bytes": 0,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 35,
+                "name": "UNSHARED_PMAP",
+                "usage": {
+                  "regions": 3,
+                  "virtual_bytes": 70680576,
+                  "resident_page_bytes": 16089088,
+                  "dirty_page_bytes": 294912,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 51,
+                "name": "LAYERKIT",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 16384,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 70,
+                "name": "IMAGEIO",
+                "usage": {
+                  "regions": 10,
+                  "virtual_bytes": 163840,
+                  "resident_page_bytes": 81920,
+                  "dirty_page_bytes": 81920,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 73,
+                "name": "OS_ALLOC_ONCE",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 32768,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 75,
+                "name": "ACCELERATE",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 131072,
+                  "resident_page_bytes": 131072,
+                  "dirty_page_bytes": 131072,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 78,
+                "name": "UNCLASSIFIED",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 262144,
+                  "resident_page_bytes": 32768,
+                  "dirty_page_bytes": 32768,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 100,
+                "name": "IOACCELERATOR",
+                "usage": {
+                  "regions": 29,
+                  "virtual_bytes": 11583488,
+                  "resident_page_bytes": 11583488,
+                  "dirty_page_bytes": 11583488,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 104,
+                "name": "COLORSYNC",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 16384,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "stage": "after_ui_teardown",
+          "resident_bytes": 724910080,
+          "physical_footprint_bytes": 166593904,
+          "lifetime_peak_resident_bytes": 816283648,
+          "virtual_bytes": 501049360384,
+          "internal_bytes": 161906688,
+          "external_bytes": 32948224,
+          "reusable_bytes": 530055168,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 31689625,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 519,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 509,
+              "virtual_bytes": 501049360384,
+              "resident_page_bytes": 2064875520,
+              "dirty_page_bytes": 203702272,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 508002304
+            },
+            "external_pager": {
+              "regions": 172,
+              "virtual_bytes": 7674494976,
+              "resident_page_bytes": 1371160576,
+              "dirty_page_bytes": 17989632,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 187,
+              "virtual_bytes": 777355264,
+              "resident_page_bytes": 688373760,
+              "dirty_page_bytes": 180371456,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 508002304
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 24,
+              "virtual_bytes": 2883584,
+              "resident_page_bytes": 2883584,
+              "dirty_page_bytes": 2883584,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "after_runtime_teardown",
+          "resident_bytes": 719208448,
+          "physical_footprint_bytes": 165397848,
+          "lifetime_peak_resident_bytes": 816283648,
+          "virtual_bytes": 500973846528,
+          "internal_bytes": 161906688,
+          "external_bytes": 27246592,
+          "reusable_bytes": 530055168,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 31923334,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 511,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 501,
+              "virtual_bytes": 500973846528,
+              "resident_page_bytes": 1989361664,
+              "dirty_page_bytes": 186925056,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 508002304
+            },
+            "external_pager": {
+              "regions": 164,
+              "virtual_bytes": 7598981120,
+              "resident_page_bytes": 1295646720,
+              "dirty_page_bytes": 1212416,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 187,
+              "virtual_bytes": 777355264,
+              "resident_page_bytes": 688373760,
+              "dirty_page_bytes": 180371456,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 508002304
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 24,
+              "virtual_bytes": 2883584,
+              "resident_page_bytes": 2883584,
+              "dirty_page_bytes": 2883584,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "profile": "ice",
+      "schema": "double_pinyin_flypy",
+      "layout": "vertical",
+      "deployment": "in_process",
+      "warmup_compositions": 100,
+      "measured_compositions": 1000,
+      "measured_keys": 4000,
+      "validated_commits": 1100,
+      "helper_validated_compositions": 0,
+      "memory_snapshot_storage_bytes": 100544,
+      "measurement_wall_ns": 2324235250,
+      "measurement_memory_query_ns": 32881375,
+      "name": "ice-flypy-in_process",
+      "report": ".zig-cache/inkora-native-memory-20261206/final/ice-flypy-in_process.json",
+      "report_sha256": "8285503025aa24157c5f77c131bc3ad555fc6d4890df69f4b67f26b6b08bd52e",
+      "memory": [
+        {
+          "stage": "process_start",
+          "resident_bytes": 9748480,
+          "physical_footprint_bytes": 2359752,
+          "lifetime_peak_resident_bytes": 9748480,
+          "virtual_bytes": 500469547008,
+          "internal_bytes": 2031616,
+          "external_bytes": 7716864,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 26895375,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 233,
+            "submaps_entered": 8,
+            "totals": {
+              "regions": 224,
+              "virtual_bytes": 500469547008,
+              "resident_page_bytes": 1240858624,
+              "dirty_page_bytes": 2048000,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 140,
+              "virtual_bytes": 7206731776,
+              "resident_page_bytes": 1239547904,
+              "dirty_page_bytes": 753664,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 15,
+              "virtual_bytes": 26476544,
+              "resident_page_bytes": 737280,
+              "dirty_page_bytes": 720896,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 0,
+              "virtual_bytes": 0,
+              "resident_page_bytes": 0,
+              "dirty_page_bytes": 0,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "runtime_ready",
+          "resident_bytes": 696369152,
+          "physical_footprint_bytes": 156009576,
+          "lifetime_peak_resident_bytes": 816218112,
+          "virtual_bytes": 500653572096,
+          "internal_bytes": 155222016,
+          "external_bytes": 11370496,
+          "reusable_bytes": 529776640,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 32304625,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 440,
+            "submaps_entered": 8,
+            "totals": {
+              "regions": 431,
+              "virtual_bytes": 500653572096,
+              "resident_page_bytes": 2000338944,
+              "dirty_page_bytes": 193576960,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 508215296
+            },
+            "external_pager": {
+              "regions": 160,
+              "virtual_bytes": 7285440512,
+              "resident_page_bytes": 1316093952,
+              "dirty_page_bytes": 17563648,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 184,
+              "virtual_bytes": 773193728,
+              "resident_page_bytes": 683065344,
+              "dirty_page_bytes": 174833664,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 508215296
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 0,
+              "virtual_bytes": 0,
+              "resident_page_bytes": 0,
+              "dirty_page_bytes": 0,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "ui_ready_and_samples_allocated",
+          "resident_bytes": 709935104,
+          "physical_footprint_bytes": 165151968,
+          "lifetime_peak_resident_bytes": 816218112,
+          "virtual_bytes": 500794900480,
+          "internal_bytes": 164151296,
+          "external_bytes": 16007168,
+          "reusable_bytes": 529776640,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 32115583,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 492,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 482,
+              "virtual_bytes": 500794900480,
+              "resident_page_bytes": 2022440960,
+              "dirty_page_bytes": 202948608,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 508215296
+            },
+            "external_pager": {
+              "regions": 167,
+              "virtual_bytes": 7412006912,
+              "resident_page_bytes": 1329135616,
+              "dirty_page_bytes": 17874944,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 185,
+              "virtual_bytes": 773324800,
+              "resident_page_bytes": 684032000,
+              "dirty_page_bytes": 175800320,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 508215296
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 7,
+              "virtual_bytes": 4784128,
+              "resident_page_bytes": 294912,
+              "dirty_page_bytes": 294912,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "after_warmup",
+          "resident_bytes": 734887936,
+          "physical_footprint_bytes": 184419720,
+          "lifetime_peak_resident_bytes": 816218112,
+          "virtual_bytes": 501067005952,
+          "internal_bytes": 175259648,
+          "external_bytes": 29851648,
+          "reusable_bytes": 529776640,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 32888625,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 544,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 534,
+              "virtual_bytes": 501067005952,
+              "resident_page_bytes": 2082209792,
+              "dirty_page_bytes": 220479488,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 508215296
+            },
+            "external_pager": {
+              "regions": 172,
+              "virtual_bytes": 7674462208,
+              "resident_page_bytes": 1371488256,
+              "dirty_page_bytes": 17989632,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 188,
+              "virtual_bytes": 781844480,
+              "resident_page_bytes": 688029696,
+              "dirty_page_bytes": 179798016,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 508215296
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 29,
+              "virtual_bytes": 11583488,
+              "resident_page_bytes": 11583488,
+              "dirty_page_bytes": 11583488,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "measurement_halfway",
+          "resident_bytes": 734953472,
+          "physical_footprint_bytes": 184485256,
+          "lifetime_peak_resident_bytes": 816218112,
+          "virtual_bytes": 501067005952,
+          "internal_bytes": 175325184,
+          "external_bytes": 29851648,
+          "reusable_bytes": 529776640,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 32881375,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 544,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 534,
+              "virtual_bytes": 501067005952,
+              "resident_page_bytes": 2082275328,
+              "dirty_page_bytes": 220577792,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 508182528
+            },
+            "external_pager": {
+              "regions": 172,
+              "virtual_bytes": 7674462208,
+              "resident_page_bytes": 1371488256,
+              "dirty_page_bytes": 17989632,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 188,
+              "virtual_bytes": 781844480,
+              "resident_page_bytes": 688095232,
+              "dirty_page_bytes": 179896320,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 508182528
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 29,
+              "virtual_bytes": 11583488,
+              "resident_page_bytes": 11583488,
+              "dirty_page_bytes": 11583488,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "after_measurement",
+          "resident_bytes": 734969856,
+          "physical_footprint_bytes": 184501640,
+          "lifetime_peak_resident_bytes": 816218112,
+          "virtual_bytes": 501067005952,
+          "internal_bytes": 175341568,
+          "external_bytes": 29851648,
+          "reusable_bytes": 529776640,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 33029500,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 544,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 534,
+              "virtual_bytes": 501067005952,
+              "resident_page_bytes": 2082291712,
+              "dirty_page_bytes": 220659712,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 508116992
+            },
+            "external_pager": {
+              "regions": 172,
+              "virtual_bytes": 7674462208,
+              "resident_page_bytes": 1371488256,
+              "dirty_page_bytes": 17989632,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 188,
+              "virtual_bytes": 781844480,
+              "resident_page_bytes": 688111616,
+              "dirty_page_bytes": 179978240,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 508116992
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 29,
+              "virtual_bytes": 11583488,
+              "resident_page_bytes": 11583488,
+              "dirty_page_bytes": 11583488,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "all_tags": [
+              {
+                "tag": 0,
+                "name": "UNTAGGED",
+                "usage": {
+                  "regions": 284,
+                  "virtual_bytes": 86725967872,
+                  "resident_page_bytes": 1365508096,
+                  "dirty_page_bytes": 27803648,
+                  "swapped_page_bytes": 262144,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 1,
+                "name": "MALLOC",
+                "usage": {
+                  "regions": 16,
+                  "virtual_bytes": 8601600,
+                  "resident_page_bytes": 3522560,
+                  "dirty_page_bytes": 3506176,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 2,
+                "name": "MALLOC_SMALL",
+                "usage": {
+                  "regions": 162,
+                  "virtual_bytes": 679477248,
+                  "resident_page_bytes": 663601152,
+                  "dirty_page_bytes": 155484160,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 508116992
+                }
+              },
+              {
+                "tag": 3,
+                "name": "MALLOC_LARGE",
+                "usage": {
+                  "regions": 8,
+                  "virtual_bytes": 89538560,
+                  "resident_page_bytes": 20758528,
+                  "dirty_page_bytes": 20758528,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 7,
+                "name": "MALLOC_TINY",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 4194304,
+                  "resident_page_bytes": 212992,
+                  "dirty_page_bytes": 212992,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 11,
+                "name": "MALLOC_NANO",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 32768,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 21,
+                "name": "IOKIT",
+                "usage": {
+                  "regions": 4,
+                  "virtual_bytes": 65536,
+                  "resident_page_bytes": 65536,
+                  "dirty_page_bytes": 65536,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 22,
+                "name": "UNCLASSIFIED",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 67125248,
+                  "resident_page_bytes": 294912,
+                  "dirty_page_bytes": 294912,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 30,
+                "name": "STACK",
+                "usage": {
+                  "regions": 8,
+                  "virtual_bytes": 18513920,
+                  "resident_page_bytes": 344064,
+                  "dirty_page_bytes": 344064,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 31,
+                "name": "GUARD",
+                "usage": {
+                  "regions": 2,
+                  "virtual_bytes": 413390602240,
+                  "resident_page_bytes": 0,
+                  "dirty_page_bytes": 0,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 35,
+                "name": "UNSHARED_PMAP",
+                "usage": {
+                  "regions": 3,
+                  "virtual_bytes": 70680576,
+                  "resident_page_bytes": 16089088,
+                  "dirty_page_bytes": 294912,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 51,
+                "name": "LAYERKIT",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 16384,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 70,
+                "name": "IMAGEIO",
+                "usage": {
+                  "regions": 10,
+                  "virtual_bytes": 163840,
+                  "resident_page_bytes": 81920,
+                  "dirty_page_bytes": 81920,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 73,
+                "name": "OS_ALLOC_ONCE",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 32768,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 75,
+                "name": "ACCELERATE",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 131072,
+                  "resident_page_bytes": 131072,
+                  "dirty_page_bytes": 131072,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 78,
+                "name": "UNCLASSIFIED",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 262144,
+                  "resident_page_bytes": 32768,
+                  "dirty_page_bytes": 32768,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 100,
+                "name": "IOACCELERATOR",
+                "usage": {
+                  "regions": 29,
+                  "virtual_bytes": 11583488,
+                  "resident_page_bytes": 11583488,
+                  "dirty_page_bytes": 11583488,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 104,
+                "name": "COLORSYNC",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 16384,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "stage": "after_ui_teardown",
+          "resident_bytes": 721436672,
+          "physical_footprint_bytes": 166643080,
+          "lifetime_peak_resident_bytes": 816218112,
+          "virtual_bytes": 501049491456,
+          "internal_bytes": 161808384,
+          "external_bytes": 29851648,
+          "reusable_bytes": 529776640,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 31798792,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 518,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 508,
+              "virtual_bytes": 501049491456,
+              "resident_page_bytes": 2064826368,
+              "dirty_page_bytes": 203194368,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 508116992
+            },
+            "external_pager": {
+              "regions": 172,
+              "virtual_bytes": 7674462208,
+              "resident_page_bytes": 1371488256,
+              "dirty_page_bytes": 17989632,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 188,
+              "virtual_bytes": 781844480,
+              "resident_page_bytes": 688111616,
+              "dirty_page_bytes": 179978240,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 508116992
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 24,
+              "virtual_bytes": 2883584,
+              "resident_page_bytes": 2883584,
+              "dirty_page_bytes": 2883584,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "after_runtime_teardown",
+          "resident_bytes": 718258176,
+          "physical_footprint_bytes": 165315952,
+          "lifetime_peak_resident_bytes": 816218112,
+          "virtual_bytes": 500974010368,
+          "internal_bytes": 161808384,
+          "external_bytes": 26673152,
+          "reusable_bytes": 529776640,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 32003000,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 510,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 500,
+              "virtual_bytes": 500974010368,
+              "resident_page_bytes": 1989345280,
+              "dirty_page_bytes": 186417152,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 508116992
+            },
+            "external_pager": {
+              "regions": 164,
+              "virtual_bytes": 7598981120,
+              "resident_page_bytes": 1296007168,
+              "dirty_page_bytes": 1212416,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 188,
+              "virtual_bytes": 781844480,
+              "resident_page_bytes": 688111616,
+              "dirty_page_bytes": 179978240,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 508116992
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 24,
+              "virtual_bytes": 2883584,
+              "resident_page_bytes": 2883584,
+              "dirty_page_bytes": 2883584,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "profile": "bootstrap",
+      "schema": "inkora_pinyin",
+      "layout": "vertical",
+      "deployment": "isolated",
+      "warmup_compositions": 100,
+      "measured_compositions": 1000,
+      "measured_keys": 6332,
+      "validated_commits": 1100,
+      "helper_validated_compositions": 1,
+      "memory_snapshot_storage_bytes": 100544,
+      "measurement_wall_ns": 1823417041,
+      "measurement_memory_query_ns": 27344042,
+      "name": "bootstrap-isolated",
+      "report": ".zig-cache/inkora-native-memory-20261206/final/bootstrap-isolated.json",
+      "report_sha256": "289f19d3b557b1a063b1a2e4f295f598452faae1bdf34f298920a540668dc81f",
+      "memory": [
+        {
+          "stage": "process_start",
+          "resident_bytes": 9781248,
+          "physical_footprint_bytes": 2392520,
+          "lifetime_peak_resident_bytes": 9781248,
+          "virtual_bytes": 500468924416,
+          "internal_bytes": 2064384,
+          "external_bytes": 7716864,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 27025292,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 233,
+            "submaps_entered": 8,
+            "totals": {
+              "regions": 224,
+              "virtual_bytes": 500468924416,
+              "resident_page_bytes": 1241251840,
+              "dirty_page_bytes": 2097152,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 140,
+              "virtual_bytes": 7206731776,
+              "resident_page_bytes": 1239908352,
+              "dirty_page_bytes": 753664,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 15,
+              "virtual_bytes": 25853952,
+              "resident_page_bytes": 770048,
+              "dirty_page_bytes": 770048,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 0,
+              "virtual_bytes": 0,
+              "resident_page_bytes": 0,
+              "dirty_page_bytes": 0,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "runtime_ready",
+          "resident_bytes": 14221312,
+          "physical_footprint_bytes": 4194784,
+          "lifetime_peak_resident_bytes": 14221312,
+          "virtual_bytes": 500478230528,
+          "internal_bytes": 3850240,
+          "external_bytes": 10371072,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 30121084,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 267,
+            "submaps_entered": 8,
+            "totals": {
+              "regions": 258,
+              "virtual_bytes": 500478230528,
+              "resident_page_bytes": 1245724672,
+              "dirty_page_bytes": 3883008,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 156,
+              "virtual_bytes": 7211515904,
+              "resident_page_bytes": 1242595328,
+              "dirty_page_bytes": 753664,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 16,
+              "virtual_bytes": 30048256,
+              "resident_page_bytes": 2228224,
+              "dirty_page_bytes": 2228224,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 0,
+              "virtual_bytes": 0,
+              "resident_page_bytes": 0,
+              "dirty_page_bytes": 0,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "ui_ready_and_samples_allocated",
+          "resident_bytes": 28852224,
+          "physical_footprint_bytes": 14434976,
+          "lifetime_peak_resident_bytes": 28852224,
+          "virtual_bytes": 500619706368,
+          "internal_bytes": 13828096,
+          "external_bytes": 15024128,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 27541625,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 321,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 311,
+              "virtual_bytes": 500619706368,
+              "resident_page_bytes": 1268858880,
+              "dirty_page_bytes": 14303232,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 163,
+              "virtual_bytes": 7338082304,
+              "resident_page_bytes": 1255620608,
+              "dirty_page_bytes": 1064960,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 17,
+              "virtual_bytes": 30179328,
+              "resident_page_bytes": 4096000,
+              "dirty_page_bytes": 4096000,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 7,
+              "virtual_bytes": 4784128,
+              "resident_page_bytes": 294912,
+              "dirty_page_bytes": 294912,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "after_warmup",
+          "resident_bytes": 49479680,
+          "physical_footprint_bytes": 32211664,
+          "lifetime_peak_resident_bytes": 53198848,
+          "virtual_bytes": 500698480640,
+          "internal_bytes": 23445504,
+          "external_bytes": 26034176,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 27426000,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 358,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 348,
+              "virtual_bytes": 500698480640,
+              "resident_page_bytes": 1312194560,
+              "dirty_page_bytes": 30326784,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 166,
+              "virtual_bytes": 7407632384,
+              "resident_page_bytes": 1283014656,
+              "dirty_page_bytes": 1163264,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 18,
+              "virtual_bytes": 34373632,
+              "resident_page_bytes": 6832128,
+              "dirty_page_bytes": 6815744,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 29,
+              "virtual_bytes": 11583488,
+              "resident_page_bytes": 11583488,
+              "dirty_page_bytes": 11583488,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "measurement_halfway",
+          "resident_bytes": 49610752,
+          "physical_footprint_bytes": 32342736,
+          "lifetime_peak_resident_bytes": 53329920,
+          "virtual_bytes": 500698480640,
+          "internal_bytes": 23576576,
+          "external_bytes": 26034176,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 27344042,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 358,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 348,
+              "virtual_bytes": 500698480640,
+              "resident_page_bytes": 1312325632,
+              "dirty_page_bytes": 30457856,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 166,
+              "virtual_bytes": 7407632384,
+              "resident_page_bytes": 1283014656,
+              "dirty_page_bytes": 1163264,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 18,
+              "virtual_bytes": 34373632,
+              "resident_page_bytes": 6963200,
+              "dirty_page_bytes": 6946816,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 29,
+              "virtual_bytes": 11583488,
+              "resident_page_bytes": 11583488,
+              "dirty_page_bytes": 11583488,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "after_measurement",
+          "resident_bytes": 49725440,
+          "physical_footprint_bytes": 32457424,
+          "lifetime_peak_resident_bytes": 73416704,
+          "virtual_bytes": 500698480640,
+          "internal_bytes": 23691264,
+          "external_bytes": 26034176,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 27689708,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 358,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 348,
+              "virtual_bytes": 500698480640,
+              "resident_page_bytes": 1312440320,
+              "dirty_page_bytes": 30572544,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 166,
+              "virtual_bytes": 7407632384,
+              "resident_page_bytes": 1283014656,
+              "dirty_page_bytes": 1163264,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 18,
+              "virtual_bytes": 34373632,
+              "resident_page_bytes": 7077888,
+              "dirty_page_bytes": 7061504,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 29,
+              "virtual_bytes": 11583488,
+              "resident_page_bytes": 11583488,
+              "dirty_page_bytes": 11583488,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "all_tags": [
+              {
+                "tag": 0,
+                "name": "UNTAGGED",
+                "usage": {
+                  "regions": 279,
+                  "virtual_bytes": 87105208320,
+                  "resident_page_bytes": 1277181952,
+                  "dirty_page_bytes": 11157504,
+                  "swapped_page_bytes": 262144,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 1,
+                "name": "MALLOC",
+                "usage": {
+                  "regions": 10,
+                  "virtual_bytes": 4980736,
+                  "resident_page_bytes": 573440,
+                  "dirty_page_bytes": 573440,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 2,
+                "name": "MALLOC_SMALL",
+                "usage": {
+                  "regions": 6,
+                  "virtual_bytes": 25165824,
+                  "resident_page_bytes": 6144000,
+                  "dirty_page_bytes": 6127616,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 7,
+                "name": "MALLOC_TINY",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 4194304,
+                  "resident_page_bytes": 344064,
+                  "dirty_page_bytes": 344064,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 11,
+                "name": "MALLOC_NANO",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 32768,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 21,
+                "name": "IOKIT",
+                "usage": {
+                  "regions": 4,
+                  "virtual_bytes": 65536,
+                  "resident_page_bytes": 65536,
+                  "dirty_page_bytes": 65536,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 22,
+                "name": "UNCLASSIFIED",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 67125248,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 30,
+                "name": "STACK",
+                "usage": {
+                  "regions": 8,
+                  "virtual_bytes": 18513920,
+                  "resident_page_bytes": 344064,
+                  "dirty_page_bytes": 344064,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 31,
+                "name": "GUARD",
+                "usage": {
+                  "regions": 2,
+                  "virtual_bytes": 413390602240,
+                  "resident_page_bytes": 0,
+                  "dirty_page_bytes": 0,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 35,
+                "name": "UNSHARED_PMAP",
+                "usage": {
+                  "regions": 3,
+                  "virtual_bytes": 70680576,
+                  "resident_page_bytes": 16089088,
+                  "dirty_page_bytes": 262144,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 51,
+                "name": "LAYERKIT",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 16384,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 73,
+                "name": "OS_ALLOC_ONCE",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 32768,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 78,
+                "name": "UNCLASSIFIED",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 262144,
+                  "resident_page_bytes": 32768,
+                  "dirty_page_bytes": 32768,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 100,
+                "name": "IOACCELERATOR",
+                "usage": {
+                  "regions": 29,
+                  "virtual_bytes": 11583488,
+                  "resident_page_bytes": 11583488,
+                  "dirty_page_bytes": 11583488,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 104,
+                "name": "COLORSYNC",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 16384,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "stage": "after_ui_teardown",
+          "resident_bytes": 36143104,
+          "physical_footprint_bytes": 13861584,
+          "lifetime_peak_resident_bytes": 73416704,
+          "virtual_bytes": 500680949760,
+          "internal_bytes": 10108928,
+          "external_bytes": 26034176,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 26404834,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 332,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 322,
+              "virtual_bytes": 500680949760,
+              "resident_page_bytes": 1294925824,
+              "dirty_page_bytes": 13058048,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 166,
+              "virtual_bytes": 7407632384,
+              "resident_page_bytes": 1283014656,
+              "dirty_page_bytes": 1163264,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 18,
+              "virtual_bytes": 34373632,
+              "resident_page_bytes": 7077888,
+              "dirty_page_bytes": 7061504,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 24,
+              "virtual_bytes": 2883584,
+              "resident_page_bytes": 2883584,
+              "dirty_page_bytes": 2883584,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "after_runtime_teardown",
+          "resident_bytes": 35471360,
+          "physical_footprint_bytes": 13238992,
+          "lifetime_peak_resident_bytes": 73416704,
+          "virtual_bytes": 500679393280,
+          "internal_bytes": 10108928,
+          "external_bytes": 25362432,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 26218125,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 328,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 318,
+              "virtual_bytes": 500679393280,
+              "resident_page_bytes": 1293369344,
+              "dirty_page_bytes": 13058048,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 162,
+              "virtual_bytes": 7406075904,
+              "resident_page_bytes": 1281458176,
+              "dirty_page_bytes": 1163264,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 18,
+              "virtual_bytes": 34373632,
+              "resident_page_bytes": 7077888,
+              "dirty_page_bytes": 7061504,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 24,
+              "virtual_bytes": 2883584,
+              "resident_page_bytes": 2883584,
+              "dirty_page_bytes": 2883584,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "profile": "ice",
+      "schema": "rime_ice",
+      "layout": "vertical",
+      "deployment": "isolated",
+      "warmup_compositions": 100,
+      "measured_compositions": 1000,
+      "measured_keys": 6332,
+      "validated_commits": 1100,
+      "helper_validated_compositions": 1,
+      "memory_snapshot_storage_bytes": 100544,
+      "measurement_wall_ns": 3986314750,
+      "measurement_memory_query_ns": 28599084,
+      "name": "ice-full-isolated",
+      "report": ".zig-cache/inkora-native-memory-20261206/final/ice-full-isolated.json",
+      "report_sha256": "1d95ba4e6ee13d68d68460954e22e6964c79d14faba6ae1fa797a61fca22363b",
+      "memory": [
+        {
+          "stage": "process_start",
+          "resident_bytes": 9764864,
+          "physical_footprint_bytes": 2376136,
+          "lifetime_peak_resident_bytes": 9764864,
+          "virtual_bytes": 500469252096,
+          "internal_bytes": 2048000,
+          "external_bytes": 7716864,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 26553500,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 233,
+            "submaps_entered": 8,
+            "totals": {
+              "regions": 224,
+              "virtual_bytes": 500469252096,
+              "resident_page_bytes": 1241235456,
+              "dirty_page_bytes": 2080768,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 140,
+              "virtual_bytes": 7206731776,
+              "resident_page_bytes": 1239908352,
+              "dirty_page_bytes": 753664,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 15,
+              "virtual_bytes": 26181632,
+              "resident_page_bytes": 753664,
+              "dirty_page_bytes": 753664,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 0,
+              "virtual_bytes": 0,
+              "resident_page_bytes": 0,
+              "dirty_page_bytes": 0,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "runtime_ready",
+          "resident_bytes": 19185664,
+          "physical_footprint_bytes": 8192528,
+          "lifetime_peak_resident_bytes": 27246592,
+          "virtual_bytes": 500552531968,
+          "internal_bytes": 7815168,
+          "external_bytes": 11370496,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 27482375,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 273,
+            "submaps_entered": 8,
+            "totals": {
+              "regions": 264,
+              "virtual_bytes": 500552531968,
+              "resident_page_bytes": 1323466752,
+              "dirty_page_bytes": 24625152,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 161,
+              "virtual_bytes": 7285489664,
+              "resident_page_bytes": 1316372480,
+              "dirty_page_bytes": 17530880,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 16,
+              "virtual_bytes": 30375936,
+              "resident_page_bytes": 6193152,
+              "dirty_page_bytes": 6193152,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 0,
+              "virtual_bytes": 0,
+              "resident_page_bytes": 0,
+              "dirty_page_bytes": 0,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "ui_ready_and_samples_allocated",
+          "resident_bytes": 33767424,
+          "physical_footprint_bytes": 18383544,
+          "lifetime_peak_resident_bytes": 33767424,
+          "virtual_bytes": 500694007808,
+          "internal_bytes": 17760256,
+          "external_bytes": 16007168,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 27450041,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 328,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 318,
+              "virtual_bytes": 500694007808,
+              "resident_page_bytes": 1346584576,
+              "dirty_page_bytes": 35012608,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 168,
+              "virtual_bytes": 7412056064,
+              "resident_page_bytes": 1329414144,
+              "dirty_page_bytes": 17842176,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 18,
+              "virtual_bytes": 34701312,
+              "resident_page_bytes": 8028160,
+              "dirty_page_bytes": 8028160,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 7,
+              "virtual_bytes": 4784128,
+              "resident_page_bytes": 294912,
+              "dirty_page_bytes": 294912,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "after_warmup",
+          "resident_bytes": 66076672,
+          "physical_footprint_bytes": 41894752,
+          "lifetime_peak_resident_bytes": 69779456,
+          "virtual_bytes": 500966096896,
+          "internal_bytes": 33112064,
+          "external_bytes": 32964608,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 28544833,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 378,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 368,
+              "virtual_bytes": 500966096896,
+              "resident_page_bytes": 1410203648,
+              "dirty_page_bytes": 56786944,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 173,
+              "virtual_bytes": 7674511360,
+              "resident_page_bytes": 1371389952,
+              "dirty_page_bytes": 17973248,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 21,
+              "virtual_bytes": 43220992,
+              "resident_page_bytes": 16269312,
+              "dirty_page_bytes": 16269312,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 29,
+              "virtual_bytes": 11583488,
+              "resident_page_bytes": 11583488,
+              "dirty_page_bytes": 11583488,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "measurement_halfway",
+          "resident_bytes": 66256896,
+          "physical_footprint_bytes": 42074976,
+          "lifetime_peak_resident_bytes": 69976064,
+          "virtual_bytes": 500966096896,
+          "internal_bytes": 33292288,
+          "external_bytes": 32964608,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 28599084,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 378,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 368,
+              "virtual_bytes": 500966096896,
+              "resident_page_bytes": 1410383872,
+              "dirty_page_bytes": 56967168,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 173,
+              "virtual_bytes": 7674511360,
+              "resident_page_bytes": 1371389952,
+              "dirty_page_bytes": 17973248,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 21,
+              "virtual_bytes": 43220992,
+              "resident_page_bytes": 16449536,
+              "dirty_page_bytes": 16449536,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 29,
+              "virtual_bytes": 11583488,
+              "resident_page_bytes": 11583488,
+              "dirty_page_bytes": 11583488,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "after_measurement",
+          "resident_bytes": 66322432,
+          "physical_footprint_bytes": 42140512,
+          "lifetime_peak_resident_bytes": 70025216,
+          "virtual_bytes": 500966096896,
+          "internal_bytes": 33357824,
+          "external_bytes": 32964608,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 29183333,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 378,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 368,
+              "virtual_bytes": 500966096896,
+              "resident_page_bytes": 1410449408,
+              "dirty_page_bytes": 57032704,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 173,
+              "virtual_bytes": 7674511360,
+              "resident_page_bytes": 1371389952,
+              "dirty_page_bytes": 17973248,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 21,
+              "virtual_bytes": 43220992,
+              "resident_page_bytes": 16515072,
+              "dirty_page_bytes": 16515072,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 29,
+              "virtual_bytes": 11583488,
+              "resident_page_bytes": 11583488,
+              "dirty_page_bytes": 11583488,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "all_tags": [
+              {
+                "tag": 0,
+                "name": "UNTAGGED",
+                "usage": {
+                  "regions": 285,
+                  "virtual_bytes": 87363682304,
+                  "resident_page_bytes": 1365540864,
+                  "dirty_page_bytes": 27951104,
+                  "swapped_page_bytes": 262144,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 1,
+                "name": "MALLOC",
+                "usage": {
+                  "regions": 11,
+                  "virtual_bytes": 5439488,
+                  "resident_page_bytes": 737280,
+                  "dirty_page_bytes": 737280,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 2,
+                "name": "MALLOC_SMALL",
+                "usage": {
+                  "regions": 8,
+                  "virtual_bytes": 33554432,
+                  "resident_page_bytes": 15433728,
+                  "dirty_page_bytes": 15433728,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 7,
+                "name": "MALLOC_TINY",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 4194304,
+                  "resident_page_bytes": 327680,
+                  "dirty_page_bytes": 327680,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 11,
+                "name": "MALLOC_NANO",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 32768,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 21,
+                "name": "IOKIT",
+                "usage": {
+                  "regions": 4,
+                  "virtual_bytes": 65536,
+                  "resident_page_bytes": 65536,
+                  "dirty_page_bytes": 65536,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 22,
+                "name": "UNCLASSIFIED",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 67125248,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 30,
+                "name": "STACK",
+                "usage": {
+                  "regions": 8,
+                  "virtual_bytes": 18513920,
+                  "resident_page_bytes": 344064,
+                  "dirty_page_bytes": 344064,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 31,
+                "name": "GUARD",
+                "usage": {
+                  "regions": 2,
+                  "virtual_bytes": 413390602240,
+                  "resident_page_bytes": 0,
+                  "dirty_page_bytes": 0,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 35,
+                "name": "UNSHARED_PMAP",
+                "usage": {
+                  "regions": 3,
+                  "virtual_bytes": 70680576,
+                  "resident_page_bytes": 16089088,
+                  "dirty_page_bytes": 262144,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 51,
+                "name": "LAYERKIT",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 16384,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 70,
+                "name": "IMAGEIO",
+                "usage": {
+                  "regions": 10,
+                  "virtual_bytes": 163840,
+                  "resident_page_bytes": 81920,
+                  "dirty_page_bytes": 81920,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 73,
+                "name": "OS_ALLOC_ONCE",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 32768,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 75,
+                "name": "ACCELERATE",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 131072,
+                  "resident_page_bytes": 131072,
+                  "dirty_page_bytes": 131072,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 78,
+                "name": "UNCLASSIFIED",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 262144,
+                  "resident_page_bytes": 32768,
+                  "dirty_page_bytes": 32768,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 100,
+                "name": "IOACCELERATOR",
+                "usage": {
+                  "regions": 29,
+                  "virtual_bytes": 11583488,
+                  "resident_page_bytes": 11583488,
+                  "dirty_page_bytes": 11583488,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 104,
+                "name": "COLORSYNC",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 16384,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "stage": "after_ui_teardown",
+          "resident_bytes": 52772864,
+          "physical_footprint_bytes": 22954848,
+          "lifetime_peak_resident_bytes": 70025216,
+          "virtual_bytes": 500948582400,
+          "internal_bytes": 19808256,
+          "external_bytes": 32964608,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 27561667,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 354,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 344,
+              "virtual_bytes": 500948582400,
+              "resident_page_bytes": 1392967680,
+              "dirty_page_bytes": 39550976,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 173,
+              "virtual_bytes": 7674511360,
+              "resident_page_bytes": 1371389952,
+              "dirty_page_bytes": 17973248,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 21,
+              "virtual_bytes": 43220992,
+              "resident_page_bytes": 16515072,
+              "dirty_page_bytes": 16515072,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 24,
+              "virtual_bytes": 2883584,
+              "resident_page_bytes": 2883584,
+              "dirty_page_bytes": 2883584,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "after_runtime_teardown",
+          "resident_bytes": 47054848,
+          "physical_footprint_bytes": 22922032,
+          "lifetime_peak_resident_bytes": 70025216,
+          "virtual_bytes": 500873052160,
+          "internal_bytes": 19808256,
+          "external_bytes": 27246592,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 27150125,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 345,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 335,
+              "virtual_bytes": 500873052160,
+              "resident_page_bytes": 1317437440,
+              "dirty_page_bytes": 22773760,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 164,
+              "virtual_bytes": 7598981120,
+              "resident_page_bytes": 1295859712,
+              "dirty_page_bytes": 1196032,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 21,
+              "virtual_bytes": 43220992,
+              "resident_page_bytes": 16515072,
+              "dirty_page_bytes": 16515072,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 24,
+              "virtual_bytes": 2883584,
+              "resident_page_bytes": 2883584,
+              "dirty_page_bytes": 2883584,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "profile": "ice",
+      "schema": "double_pinyin_flypy",
+      "layout": "vertical",
+      "deployment": "isolated",
+      "warmup_compositions": 100,
+      "measured_compositions": 1000,
+      "measured_keys": 4000,
+      "validated_commits": 1100,
+      "helper_validated_compositions": 1,
+      "memory_snapshot_storage_bytes": 100544,
+      "measurement_wall_ns": 2335432625,
+      "measurement_memory_query_ns": 28573042,
+      "name": "ice-flypy-isolated",
+      "report": ".zig-cache/inkora-native-memory-20261206/final/ice-flypy-isolated.json",
+      "report_sha256": "1452a5246020a306f9719371d5dcf7a768caed16d447c7b7f25507ae9a0b7576",
+      "memory": [
+        {
+          "stage": "process_start",
+          "resident_bytes": 9781248,
+          "physical_footprint_bytes": 2392520,
+          "lifetime_peak_resident_bytes": 9781248,
+          "virtual_bytes": 500469366784,
+          "internal_bytes": 2064384,
+          "external_bytes": 7716864,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 26806333,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 233,
+            "submaps_entered": 8,
+            "totals": {
+              "regions": 224,
+              "virtual_bytes": 500469366784,
+              "resident_page_bytes": 1241104384,
+              "dirty_page_bytes": 2097152,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 140,
+              "virtual_bytes": 7206731776,
+              "resident_page_bytes": 1239760896,
+              "dirty_page_bytes": 753664,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 15,
+              "virtual_bytes": 26296320,
+              "resident_page_bytes": 770048,
+              "dirty_page_bytes": 770048,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 0,
+              "virtual_bytes": 0,
+              "resident_page_bytes": 0,
+              "dirty_page_bytes": 0,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "runtime_ready",
+          "resident_bytes": 19136512,
+          "physical_footprint_bytes": 8159784,
+          "lifetime_peak_resident_bytes": 27262976,
+          "virtual_bytes": 500552613888,
+          "internal_bytes": 7766016,
+          "external_bytes": 11370496,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 27336209,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 273,
+            "submaps_entered": 8,
+            "totals": {
+              "regions": 264,
+              "virtual_bytes": 500552613888,
+              "resident_page_bytes": 1323892736,
+              "dirty_page_bytes": 24576000,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 161,
+              "virtual_bytes": 7285456896,
+              "resident_page_bytes": 1316847616,
+              "dirty_page_bytes": 17530880,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 16,
+              "virtual_bytes": 30490624,
+              "resident_page_bytes": 6144000,
+              "dirty_page_bytes": 6144000,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 0,
+              "virtual_bytes": 0,
+              "resident_page_bytes": 0,
+              "dirty_page_bytes": 0,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "ui_ready_and_samples_allocated",
+          "resident_bytes": 33636352,
+          "physical_footprint_bytes": 18252472,
+          "lifetime_peak_resident_bytes": 33636352,
+          "virtual_bytes": 500693958656,
+          "internal_bytes": 17629184,
+          "external_bytes": 16007168,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 27371125,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 327,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 317,
+              "virtual_bytes": 500693958656,
+              "resident_page_bytes": 1346912256,
+              "dirty_page_bytes": 34881536,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 168,
+              "virtual_bytes": 7412023296,
+              "resident_page_bytes": 1329872896,
+              "dirty_page_bytes": 17842176,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 19,
+              "virtual_bytes": 39010304,
+              "resident_page_bytes": 8028160,
+              "dirty_page_bytes": 8028160,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 7,
+              "virtual_bytes": 4784128,
+              "resident_page_bytes": 294912,
+              "dirty_page_bytes": 294912,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "after_warmup",
+          "resident_bytes": 61276160,
+          "physical_footprint_bytes": 40141664,
+          "lifetime_peak_resident_bytes": 64995328,
+          "virtual_bytes": 500967194624,
+          "internal_bytes": 31358976,
+          "external_bytes": 29868032,
+          "reusable_bytes": 49152,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 28402000,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 382,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 372,
+              "virtual_bytes": 500967194624,
+              "resident_page_bytes": 1408942080,
+              "dirty_page_bytes": 55017472,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 49152
+            },
+            "external_pager": {
+              "regions": 173,
+              "virtual_bytes": 7674478592,
+              "resident_page_bytes": 1371815936,
+              "dirty_page_bytes": 17956864,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 22,
+              "virtual_bytes": 47529984,
+              "resident_page_bytes": 14712832,
+              "dirty_page_bytes": 14696448,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 29,
+              "virtual_bytes": 11583488,
+              "resident_page_bytes": 11583488,
+              "dirty_page_bytes": 11583488,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "measurement_halfway",
+          "resident_bytes": 61456384,
+          "physical_footprint_bytes": 40321888,
+          "lifetime_peak_resident_bytes": 66142208,
+          "virtual_bytes": 500967194624,
+          "internal_bytes": 31539200,
+          "external_bytes": 29868032,
+          "reusable_bytes": 49152,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 28573042,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 382,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 372,
+              "virtual_bytes": 500967194624,
+              "resident_page_bytes": 1409122304,
+              "dirty_page_bytes": 55197696,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 49152
+            },
+            "external_pager": {
+              "regions": 173,
+              "virtual_bytes": 7674478592,
+              "resident_page_bytes": 1371815936,
+              "dirty_page_bytes": 17956864,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 22,
+              "virtual_bytes": 47529984,
+              "resident_page_bytes": 14893056,
+              "dirty_page_bytes": 14876672,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 29,
+              "virtual_bytes": 11583488,
+              "resident_page_bytes": 11583488,
+              "dirty_page_bytes": 11583488,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "after_measurement",
+          "resident_bytes": 61554688,
+          "physical_footprint_bytes": 40420192,
+          "lifetime_peak_resident_bytes": 66142208,
+          "virtual_bytes": 500967194624,
+          "internal_bytes": 31637504,
+          "external_bytes": 29868032,
+          "reusable_bytes": 49152,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 29316542,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 382,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 372,
+              "virtual_bytes": 500967194624,
+              "resident_page_bytes": 1409220608,
+              "dirty_page_bytes": 55296000,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 49152
+            },
+            "external_pager": {
+              "regions": 173,
+              "virtual_bytes": 7674478592,
+              "resident_page_bytes": 1371815936,
+              "dirty_page_bytes": 17956864,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 22,
+              "virtual_bytes": 47529984,
+              "resident_page_bytes": 14991360,
+              "dirty_page_bytes": 14974976,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 29,
+              "virtual_bytes": 11583488,
+              "resident_page_bytes": 11583488,
+              "dirty_page_bytes": 11583488,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "all_tags": [
+              {
+                "tag": 0,
+                "name": "UNTAGGED",
+                "usage": {
+                  "regions": 284,
+                  "virtual_bytes": 87359324160,
+                  "resident_page_bytes": 1365819392,
+                  "dirty_page_bytes": 27803648,
+                  "swapped_page_bytes": 262144,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 1,
+                "name": "MALLOC",
+                "usage": {
+                  "regions": 11,
+                  "virtual_bytes": 5554176,
+                  "resident_page_bytes": 753664,
+                  "dirty_page_bytes": 753664,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 2,
+                "name": "MALLOC_SMALL",
+                "usage": {
+                  "regions": 9,
+                  "virtual_bytes": 37748736,
+                  "resident_page_bytes": 13893632,
+                  "dirty_page_bytes": 13877248,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 7,
+                "name": "MALLOC_TINY",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 4194304,
+                  "resident_page_bytes": 327680,
+                  "dirty_page_bytes": 327680,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 11,
+                "name": "MALLOC_NANO",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 32768,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 21,
+                "name": "IOKIT",
+                "usage": {
+                  "regions": 4,
+                  "virtual_bytes": 65536,
+                  "resident_page_bytes": 65536,
+                  "dirty_page_bytes": 65536,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 22,
+                "name": "UNCLASSIFIED",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 67125248,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 30,
+                "name": "STACK",
+                "usage": {
+                  "regions": 12,
+                  "virtual_bytes": 19660800,
+                  "resident_page_bytes": 344064,
+                  "dirty_page_bytes": 294912,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 49152
+                }
+              },
+              {
+                "tag": 31,
+                "name": "GUARD",
+                "usage": {
+                  "regions": 2,
+                  "virtual_bytes": 413390602240,
+                  "resident_page_bytes": 0,
+                  "dirty_page_bytes": 0,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 35,
+                "name": "UNSHARED_PMAP",
+                "usage": {
+                  "regions": 3,
+                  "virtual_bytes": 70680576,
+                  "resident_page_bytes": 16105472,
+                  "dirty_page_bytes": 262144,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 51,
+                "name": "LAYERKIT",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 16384,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 70,
+                "name": "IMAGEIO",
+                "usage": {
+                  "regions": 10,
+                  "virtual_bytes": 163840,
+                  "resident_page_bytes": 81920,
+                  "dirty_page_bytes": 81920,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 73,
+                "name": "OS_ALLOC_ONCE",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 32768,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 75,
+                "name": "ACCELERATE",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 131072,
+                  "resident_page_bytes": 131072,
+                  "dirty_page_bytes": 131072,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 78,
+                "name": "UNCLASSIFIED",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 262144,
+                  "resident_page_bytes": 32768,
+                  "dirty_page_bytes": 32768,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 100,
+                "name": "IOACCELERATOR",
+                "usage": {
+                  "regions": 29,
+                  "virtual_bytes": 11583488,
+                  "resident_page_bytes": 11583488,
+                  "dirty_page_bytes": 11583488,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 104,
+                "name": "COLORSYNC",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 16384,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "stage": "after_ui_teardown",
+          "resident_bytes": 48021504,
+          "physical_footprint_bytes": 21250912,
+          "lifetime_peak_resident_bytes": 66142208,
+          "virtual_bytes": 500949680128,
+          "internal_bytes": 18104320,
+          "external_bytes": 29868032,
+          "reusable_bytes": 49152,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 27679500,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 357,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 347,
+              "virtual_bytes": 500949680128,
+              "resident_page_bytes": 1391755264,
+              "dirty_page_bytes": 37830656,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 49152
+            },
+            "external_pager": {
+              "regions": 173,
+              "virtual_bytes": 7674478592,
+              "resident_page_bytes": 1371815936,
+              "dirty_page_bytes": 17956864,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 22,
+              "virtual_bytes": 47529984,
+              "resident_page_bytes": 14991360,
+              "dirty_page_bytes": 14974976,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 24,
+              "virtual_bytes": 2883584,
+              "resident_page_bytes": 2883584,
+              "dirty_page_bytes": 2883584,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "after_runtime_teardown",
+          "resident_bytes": 44646400,
+          "physical_footprint_bytes": 18776880,
+          "lifetime_peak_resident_bytes": 66142208,
+          "virtual_bytes": 500871757824,
+          "internal_bytes": 17924096,
+          "external_bytes": 26673152,
+          "reusable_bytes": 49152,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 27316834,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 330,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 320,
+              "virtual_bytes": 500871757824,
+              "resident_page_bytes": 1313832960,
+              "dirty_page_bytes": 18628608,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 49152
+            },
+            "external_pager": {
+              "regions": 164,
+              "virtual_bytes": 7598981120,
+              "resident_page_bytes": 1296318464,
+              "dirty_page_bytes": 1179648,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 22,
+              "virtual_bytes": 47529984,
+              "resident_page_bytes": 14991360,
+              "dirty_page_bytes": 14974976,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 6,
+              "virtual_bytes": 458752,
+              "resident_page_bytes": 458752,
+              "dirty_page_bytes": 458752,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "profile": "ice",
+      "schema": "rime_ice",
+      "layout": "vertical",
+      "deployment": "isolated",
+      "warmup_compositions": 1000,
+      "measured_compositions": 10000,
+      "measured_keys": 63332,
+      "validated_commits": 11000,
+      "helper_validated_compositions": 1,
+      "memory_snapshot_storage_bytes": 100544,
+      "measurement_wall_ns": 39993291541,
+      "measurement_memory_query_ns": 28153541,
+      "name": "ice-full-isolated-stress",
+      "report": ".zig-cache/inkora-native-memory-20261206/final/ice-full-isolated-stress.json",
+      "report_sha256": "8912a67a1d0c97f334bfcc92acc2f824fc1896eb57e7e04980e2a4c270c9a7b3",
+      "memory": [
+        {
+          "stage": "process_start",
+          "resident_bytes": 9781248,
+          "physical_footprint_bytes": 2392520,
+          "lifetime_peak_resident_bytes": 9781248,
+          "virtual_bytes": 500469170176,
+          "internal_bytes": 2064384,
+          "external_bytes": 7716864,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 26599834,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 233,
+            "submaps_entered": 8,
+            "totals": {
+              "regions": 224,
+              "virtual_bytes": 500469170176,
+              "resident_page_bytes": 1241563136,
+              "dirty_page_bytes": 2097152,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 140,
+              "virtual_bytes": 7206731776,
+              "resident_page_bytes": 1240219648,
+              "dirty_page_bytes": 753664,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 15,
+              "virtual_bytes": 26099712,
+              "resident_page_bytes": 770048,
+              "dirty_page_bytes": 770048,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 0,
+              "virtual_bytes": 0,
+              "resident_page_bytes": 0,
+              "dirty_page_bytes": 0,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "runtime_ready",
+          "resident_bytes": 19218432,
+          "physical_footprint_bytes": 8225296,
+          "lifetime_peak_resident_bytes": 27262976,
+          "virtual_bytes": 500552450048,
+          "internal_bytes": 7847936,
+          "external_bytes": 11370496,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 27395125,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 273,
+            "submaps_entered": 8,
+            "totals": {
+              "regions": 264,
+              "virtual_bytes": 500552450048,
+              "resident_page_bytes": 1323909120,
+              "dirty_page_bytes": 24657920,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 161,
+              "virtual_bytes": 7285489664,
+              "resident_page_bytes": 1316782080,
+              "dirty_page_bytes": 17530880,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 16,
+              "virtual_bytes": 30294016,
+              "resident_page_bytes": 6225920,
+              "dirty_page_bytes": 6225920,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 0,
+              "virtual_bytes": 0,
+              "resident_page_bytes": 0,
+              "dirty_page_bytes": 0,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "ui_ready_and_samples_allocated",
+          "resident_bytes": 35700736,
+          "physical_footprint_bytes": 20300448,
+          "lifetime_peak_resident_bytes": 35700736,
+          "virtual_bytes": 500695842816,
+          "internal_bytes": 19693568,
+          "external_bytes": 16007168,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 27736500,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 331,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 321,
+              "virtual_bytes": 500695842816,
+              "resident_page_bytes": 1348927488,
+              "dirty_page_bytes": 36945920,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 168,
+              "virtual_bytes": 7412056064,
+              "resident_page_bytes": 1329823744,
+              "dirty_page_bytes": 17842176,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 18,
+              "virtual_bytes": 34619392,
+              "resident_page_bytes": 8044544,
+              "dirty_page_bytes": 8044544,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 7,
+              "virtual_bytes": 4784128,
+              "resident_page_bytes": 294912,
+              "dirty_page_bytes": 294912,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "after_warmup",
+          "resident_bytes": 68124672,
+          "physical_footprint_bytes": 43926344,
+          "lifetime_peak_resident_bytes": 83804160,
+          "virtual_bytes": 500967931904,
+          "internal_bytes": 35160064,
+          "external_bytes": 32964608,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 28679625,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 382,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 372,
+              "virtual_bytes": 500967931904,
+              "resident_page_bytes": 1412726784,
+              "dirty_page_bytes": 58818560,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 173,
+              "virtual_bytes": 7674511360,
+              "resident_page_bytes": 1371848704,
+              "dirty_page_bytes": 17956864,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 21,
+              "virtual_bytes": 43139072,
+              "resident_page_bytes": 16416768,
+              "dirty_page_bytes": 16400384,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 29,
+              "virtual_bytes": 11583488,
+              "resident_page_bytes": 11583488,
+              "dirty_page_bytes": 11583488,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "measurement_halfway",
+          "resident_bytes": 68845568,
+          "physical_footprint_bytes": 44663648,
+          "lifetime_peak_resident_bytes": 84525056,
+          "virtual_bytes": 500967931904,
+          "internal_bytes": 35880960,
+          "external_bytes": 32964608,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 28153541,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 383,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 373,
+              "virtual_bytes": 500967931904,
+              "resident_page_bytes": 1414316032,
+              "dirty_page_bytes": 59539456,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 173,
+              "virtual_bytes": 7674511360,
+              "resident_page_bytes": 1372717056,
+              "dirty_page_bytes": 17956864,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 22,
+              "virtual_bytes": 47333376,
+              "resident_page_bytes": 17137664,
+              "dirty_page_bytes": 17121280,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 29,
+              "virtual_bytes": 11583488,
+              "resident_page_bytes": 11583488,
+              "dirty_page_bytes": 11583488,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "after_measurement",
+          "resident_bytes": 69369856,
+          "physical_footprint_bytes": 45187936,
+          "lifetime_peak_resident_bytes": 87408640,
+          "virtual_bytes": 500967931904,
+          "internal_bytes": 36405248,
+          "external_bytes": 32964608,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 30824625,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 383,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 373,
+              "virtual_bytes": 500967931904,
+              "resident_page_bytes": 1416953856,
+              "dirty_page_bytes": 60063744,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 173,
+              "virtual_bytes": 7674511360,
+              "resident_page_bytes": 1374830592,
+              "dirty_page_bytes": 17956864,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 22,
+              "virtual_bytes": 47333376,
+              "resident_page_bytes": 17694720,
+              "dirty_page_bytes": 17678336,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 29,
+              "virtual_bytes": 11583488,
+              "resident_page_bytes": 11583488,
+              "dirty_page_bytes": 11583488,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "all_tags": [
+              {
+                "tag": 0,
+                "name": "UNTAGGED",
+                "usage": {
+                  "regions": 289,
+                  "virtual_bytes": 87361404928,
+                  "resident_page_bytes": 1370865664,
+                  "dirty_page_bytes": 29851648,
+                  "swapped_page_bytes": 262144,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 1,
+                "name": "MALLOC",
+                "usage": {
+                  "regions": 11,
+                  "virtual_bytes": 5357568,
+                  "resident_page_bytes": 753664,
+                  "dirty_page_bytes": 753664,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 2,
+                "name": "MALLOC_SMALL",
+                "usage": {
+                  "regions": 9,
+                  "virtual_bytes": 37748736,
+                  "resident_page_bytes": 16629760,
+                  "dirty_page_bytes": 16613376,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 7,
+                "name": "MALLOC_TINY",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 4194304,
+                  "resident_page_bytes": 294912,
+                  "dirty_page_bytes": 294912,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 11,
+                "name": "MALLOC_NANO",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 32768,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 21,
+                "name": "IOKIT",
+                "usage": {
+                  "regions": 4,
+                  "virtual_bytes": 65536,
+                  "resident_page_bytes": 65536,
+                  "dirty_page_bytes": 65536,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 22,
+                "name": "UNCLASSIFIED",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 67125248,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 30,
+                "name": "STACK",
+                "usage": {
+                  "regions": 8,
+                  "virtual_bytes": 18513920,
+                  "resident_page_bytes": 311296,
+                  "dirty_page_bytes": 311296,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 31,
+                "name": "GUARD",
+                "usage": {
+                  "regions": 2,
+                  "virtual_bytes": 413390602240,
+                  "resident_page_bytes": 0,
+                  "dirty_page_bytes": 0,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 35,
+                "name": "UNSHARED_PMAP",
+                "usage": {
+                  "regions": 3,
+                  "virtual_bytes": 70680576,
+                  "resident_page_bytes": 16121856,
+                  "dirty_page_bytes": 262144,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 51,
+                "name": "LAYERKIT",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 16384,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 70,
+                "name": "IMAGEIO",
+                "usage": {
+                  "regions": 10,
+                  "virtual_bytes": 163840,
+                  "resident_page_bytes": 81920,
+                  "dirty_page_bytes": 81920,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 73,
+                "name": "OS_ALLOC_ONCE",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 32768,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 75,
+                "name": "ACCELERATE",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 131072,
+                  "resident_page_bytes": 131072,
+                  "dirty_page_bytes": 131072,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 78,
+                "name": "UNCLASSIFIED",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 262144,
+                  "resident_page_bytes": 32768,
+                  "dirty_page_bytes": 32768,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 100,
+                "name": "IOACCELERATOR",
+                "usage": {
+                  "regions": 29,
+                  "virtual_bytes": 11583488,
+                  "resident_page_bytes": 11583488,
+                  "dirty_page_bytes": 11583488,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              },
+              {
+                "tag": 104,
+                "name": "COLORSYNC",
+                "usage": {
+                  "regions": 1,
+                  "virtual_bytes": 16384,
+                  "resident_page_bytes": 16384,
+                  "dirty_page_bytes": 16384,
+                  "swapped_page_bytes": 0,
+                  "reusable_page_bytes": 0
+                }
+              }
+            ]
+          }
+        },
+        {
+          "stage": "after_ui_teardown",
+          "resident_bytes": 55836672,
+          "physical_footprint_bytes": 27460448,
+          "lifetime_peak_resident_bytes": 87408640,
+          "virtual_bytes": 500950417408,
+          "internal_bytes": 22872064,
+          "external_bytes": 32964608,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 29150000,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 357,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 347,
+              "virtual_bytes": 500950417408,
+              "resident_page_bytes": 1399603200,
+              "dirty_page_bytes": 42598400,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 173,
+              "virtual_bytes": 7674511360,
+              "resident_page_bytes": 1374945280,
+              "dirty_page_bytes": 17956864,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 22,
+              "virtual_bytes": 47333376,
+              "resident_page_bytes": 17694720,
+              "dirty_page_bytes": 17678336,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 24,
+              "virtual_bytes": 2883584,
+              "resident_page_bytes": 2883584,
+              "dirty_page_bytes": 2883584,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        },
+        {
+          "stage": "after_runtime_teardown",
+          "resident_bytes": 49938432,
+          "physical_footprint_bytes": 23544624,
+          "lifetime_peak_resident_bytes": 87408640,
+          "virtual_bytes": 500872462336,
+          "internal_bytes": 22691840,
+          "external_bytes": 27246592,
+          "reusable_bytes": 0,
+          "compressed_bytes": 0,
+          "device_bytes": 0,
+          "purgeable_volatile_resident_bytes": 0,
+          "query_duration_ns": 28859833,
+          "mappings": {
+            "page_size": 16384,
+            "traversal_calls": 330,
+            "submaps_entered": 9,
+            "totals": {
+              "regions": 320,
+              "virtual_bytes": 500872462336,
+              "resident_page_bytes": 1321648128,
+              "dirty_page_bytes": 23396352,
+              "swapped_page_bytes": 262144,
+              "reusable_page_bytes": 0
+            },
+            "external_pager": {
+              "regions": 164,
+              "virtual_bytes": 7598981120,
+              "resident_page_bytes": 1299415040,
+              "dirty_page_bytes": 1179648,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "malloc_related_tags": {
+              "regions": 22,
+              "virtual_bytes": 47333376,
+              "resident_page_bytes": 17694720,
+              "dirty_page_bytes": 17678336,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            },
+            "ioaccelerator_tag_100": {
+              "regions": 6,
+              "virtual_bytes": 458752,
+              "resident_page_bytes": 458752,
+              "dirty_page_bytes": 458752,
+              "swapped_page_bytes": 0,
+              "reusable_page_bytes": 0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "remaining": [
+    "Per-allocation native stacks/ownership and Instruments analysis",
+    "Long-duration and broader-workload memory stability",
+    "Installed IME memory and physical app/display/Spaces/VoiceOver coverage",
+    "Release source/license, Developer ID, notarization and clean-machine acceptance"
+  ],
+  "evidence_directory": ".zig-cache/inkora-native-memory-20261206"
+}

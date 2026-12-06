@@ -5,12 +5,14 @@ const Layout = @import("../core/ime_config.zig").Layout;
 /// Diagnostics never accept user input or an existing user-data directory.
 pub const Options = struct {
     pub const Deployment = enum { in_process, isolated };
+    pub const MemoryDetail = enum { counters, regions };
     profile: cli.Profile = .bootstrap,
     schema: [:0]const u8 = "inkora_pinyin",
     cycles: usize = 1000,
     warmup: usize = 100,
     layout: Layout = .vertical,
     deployment: Deployment = .in_process,
+    memory_detail: MemoryDetail = .counters,
     output: ?[]const u8 = null,
     help: bool = false,
 
@@ -50,6 +52,7 @@ pub const Options = struct {
                 },
                 .layout => result.layout = std.meta.stringToEnum(Layout, value) orelse return error.InvalidArguments,
                 .deployment => result.deployment = std.meta.stringToEnum(Deployment, value) orelse return error.InvalidArguments,
+                .@"memory-detail" => result.memory_detail = std.meta.stringToEnum(MemoryDetail, value) orelse return error.InvalidArguments,
                 .output => result.output = value,
             }
         }
@@ -60,7 +63,7 @@ pub const Options = struct {
         return result;
     }
 
-    const Flag = enum { profile, schema, cycles, warmup, layout, deployment, output };
+    const Flag = enum { profile, schema, cycles, warmup, layout, deployment, @"memory-detail", output };
 };
 
 test "benchmark confines workloads to fixed profiles, schemas and bounded counts" {
@@ -75,6 +78,8 @@ test "benchmark confines workloads to fixed profiles, schemas and bounded counts
         &.{ "--cycles", "1", "--cycles", "2" },
         &.{"--output"},
         &.{ "--deployment", "unknown" },
+        &.{ "--memory-detail", "unknown" },
+        &.{ "--memory-detail", "regions", "--memory-detail", "counters" },
     }) |args| try std.testing.expectError(error.InvalidArguments, Options.parse(args));
     const valid = try Options.parse(&.{ "--schema", "double_pinyin_flypy", "--profile", "ice", "--warmup", "0", "--layout", "horizontal" });
     try std.testing.expectEqualStrings("double_pinyin_flypy", valid.schema);
@@ -82,4 +87,6 @@ test "benchmark confines workloads to fixed profiles, schemas and bounded counts
     try std.testing.expectEqual(Layout.horizontal, valid.layout);
     try std.testing.expectEqualStrings("rime_ice", (try Options.parse(&.{ "--profile", "ice" })).schema);
     try std.testing.expectEqual(Options.Deployment.isolated, (try Options.parse(&.{ "--deployment", "isolated" })).deployment);
+    try std.testing.expectEqual(Options.MemoryDetail.counters, (try Options.parse(&.{})).memory_detail);
+    try std.testing.expectEqual(Options.MemoryDetail.regions, (try Options.parse(&.{ "--memory-detail", "regions" })).memory_detail);
 }

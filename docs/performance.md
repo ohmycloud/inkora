@@ -10,6 +10,8 @@ zig build benchmark -Doptimize=safe -- --cycles 1000 --warmup 100 --output .zig-
 zig build benchmark -Doptimize=safe -- --profile ice --cycles 1000 --warmup 100 --output .zig-cache/ice-new.json
 zig build benchmark -Doptimize=safe -- --profile ice --deployment isolated --output .zig-cache/ice-prepared-new.json
 zig build benchmark -Doptimize=safe -- --profile ice --schema double_pinyin_flypy --layout horizontal --output .zig-cache/flypy-new.json
+zig build benchmark -Doptimize=safe -- --profile ice --deployment isolated --memory-detail regions --output .zig-cache/ice-regions-new.json
+zig build test-benchmark
 ```
 
 Ice requires the existing pinned `prepare-ice` cache. Each invocation creates a
@@ -168,6 +170,113 @@ warmup plus 100 measured conversions, including UI render/teardown. Both reporte
 zero leaks. Both warned that the process was restricted and only readonly memory
 could be shown/saved. Treat this as a bounded native diagnostic, not exhaustive
 C++/Metal leak analysis or a substitute for Instruments and long-running tests.
+
+## Own-process mapping attribution
+
+Benchmark report version 3 retains the previous RSS, physical-footprint and peak
+RSS fields, and adds `TASK_VM_INFO` virtual/internal/external/reusable/compressed,
+device and purgeable-volatile-resident byte counters. These counters describe
+different accounting views and must not be summed as disjoint ownership classes.
+The default `--memory-detail counters` does not enumerate mappings.
+
+`--memory-detail regions` also calls `mach_vm_region_recurse(mach_task_self(), ...)`
+at all eight existing checkpoints. It descends submaps and aggregates only leaf
+regions by the SDK's numeric VM tags, with labels for recognized tags and a
+separate bucket for extended/out-of-range tags. Each aggregate records virtual
+bytes and resident/dirty/swapped/reusable page counts multiplied by this
+process's page size. A separate external-pager aggregate overlaps those tag totals; it can
+include file-backed mappings and their copy-on-write shadow chains. It does not
+identify dictionary files or assign allocations to librime versus another library.
+No share-mode heuristic is used to claim private ownership.
+
+Only current-process Mach APIs are exposed by this diagnostic bridge. There is
+no PID/task-port argument, memory-content read, filename/address output, process
+attachment, task-flag change or installed-service inspection. Snapshot storage
+is caller-owned, bounded and pre-touched before the first observation; reports
+record its size. The C bridge allocates no report storage. Native errors, short
+structures, nonprogressing/overflowing addresses, excessive nesting or a 65536-call
+traversal limit fail the run instead of publishing partial successful totals.
+
+Counters precede the mapping walk. Each walk and the sequence of counters are
+non-atomic: background runtime/graphics work can change mappings during sampling.
+Shared and aliased object pages can appear more than once, including system
+shared-cache pages. Region page sums therefore do not equal task RSS, physical
+footprint, unique physical pages, live malloc allocations or leaked bytes. Huge
+virtual reservations are not resident-memory use. The `pages_swapped_out` field
+can include compressor-backed pages; it is not a measurement of disk swap I/O.
+
+Every checkpoint reports `query_duration_ns`. Queries occur outside individual
+key/layout/render timing samples; the midpoint query remains inside
+`measurement_wall_ns` and is explicitly recorded as `measurement_memory_query_ns`.
+Walking mappings also perturbs caches and scheduling. Use region-enabled runs
+for bounded attribution, and counters-only runs for timing comparisons. The
+diagnostic storage remains present after UI/runtime teardown, so the final stage
+does not represent an empty process.
+
+API review used the installed Xcode SDK's public `mach_vm.h`, `vm_region.h`,
+`vm_statistics.h` and `task_info.h`, plus Apple's XNU source pinned to
+[`f6217f891ac0bb64f3d375211650a4c1ff8ca1ea`](https://github.com/apple-oss-distributions/xnu/blob/f6217f891ac0bb64f3d375211650a4c1ff8ca1ea/osfmk/vm/vm_map.c).
+This source review does not claim that the public snapshot exactly matches the
+running kernel's unpublished build. `zig build test-benchmark` checks touched
+process-owned tagged anonymous and file-backed mappings, traversal accounting,
+unknown-tag retention and omission of regions in counters-only JSON.
+
+### Observed attribution — 2026-12-06
+
+Debug and ReleaseSafe builds each pass all 30 steps. Core and native-memory
+checks each pass all 8 combined steps and 33 tests (31 core, two diagnostic).
+Six serial ReleaseSafe runs compare both deployment modes for bootstrap, Ice
+full and Flypy, each with 100 warmup plus 1000 measured compositions. A separate
+prepared Ice full run has 1000 warmup plus 10000 measured compositions. All
+**17600 main-process commits and four isolated-helper commits** match their
+selected candidates. A counters-only smoke run separately validates ten commits.
+
+| Profile / deployment | End RSS, MiB | End footprint, MiB | Task reusable, MiB | Malloc-tag reusable pages, MiB |
+|---|---:|---:|---:|---:|
+| Bootstrap / in process | 67.86 | 51.41 | 0.00 | 0.00 |
+| Ice full / in process | 704.25 | 176.05 | 505.50 | 484.47 |
+| Ice Flypy / in process | 700.92 | 175.95 | 505.23 | 484.58 |
+| Bootstrap / isolated | 47.42 | 30.95 | 0.00 | 0.00 |
+| Ice full / isolated | 63.25 | 40.19 | 0.00 | 0.00 |
+| Ice Flypy / isolated | 58.70 | 38.55 | 0.05 | 0.00 |
+
+The in-process Ice runs retain a large task-level reusable count. Their observed
+reusable mapping pages are concentrated in `MALLOC_SMALL` (tag 2). This identifies
+a substantial reusable allocator component alongside the other RSS, rather than
+counting the whole RSS as live private heap. Task reusable and per-mapping reusable
+are different measurements; the two columns are not interchangeable. The smaller
+isolated processes support separating dictionary-deployment retention from input
+work, without attributing every allocation to a source stack or changing the
+installed service's startup policy. Desktop activity and native allocator state
+remain uncontrolled; the footprint differs from the earlier 2026-12-04 runs.
+
+The prepared 10000-composition stress run records footprint of 41.89 MiB after
+warmup, 42.59 halfway and 43.09 at the end, an increase of 1.20 MiB over measured
+work. It falls to 26.19 MiB after UI teardown and 22.45 after runtime teardown.
+`IOACCELERATOR` (tag 100) resident pages are 11.05 MiB after warmup/end, 2.75 after
+UI teardown and 0.44 after runtime teardown. These observations locate a bounded
+graphics-related component and residual native resources; they do not establish
+complete GPU release, explain the remaining growth or prove a leak-free process.
+Per-allocation stacks, native Instruments analysis and longer runs remain Pending.
+
+All **56 mapping snapshots** pass tag/total conservation, traversal accounting,
+page alignment and external-pager-subset checks. Census duration ranges from
+26.22 to 37.21 ms, outside individual key samples but retained in the midpoint
+wall time. Fixed snapshot storage occupies 100544 bytes in each process. These
+region-enabled runs are attribution data, not a replacement timing baseline.
+The default smoke report omits regions; all eight benchmark reports have mode
+0600. Existing-report refusal preserves its bytes, and an invalid detail option
+creates no report. Installed executable and personal configuration hashes match
+their pre-run values. No installation, production-service restart, input-source
+selection or system preference change occurred.
+
+Raw reports, logs, pinned-source metadata and verification evidence are under
+`.zig-cache/inkora-native-memory-20261206/final/` and its parent. The durable
+[native-memory baseline](native-memory-baseline.json) retains exact source/binary
+and raw-report hashes, all task checkpoints, selected mapping groups and complete
+end-of-measurement tag aggregates. Group definitions and measurement limits are
+explicit; this closes bounded VM attribution, not comprehensive native heap or
+release acceptance.
 
 ## Release dependency inventory
 

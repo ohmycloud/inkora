@@ -789,6 +789,40 @@ and bounded verification on the same host.
   No input-source registration or system setting change occurred. User appearance
   acceptance and broader display/Spaces/VoiceOver coverage remain Pending.
 
+- Implemented (2026-12-06, own-process memory attribution): benchmark report v3
+  retains its existing counters and adds task internal/external/reusable,
+  compression, device and purgeable observations. Optional `--memory-detail
+  regions` descends only its own Mach VM submaps and records numeric tag totals,
+  resident/dirty/swapped/reusable pages, overlapping external-pager aggregates
+  and query duration. Caller-owned fixed storage, traversal/depth/progress guards
+  and exclusive mode-0600 reports are retained. No PID/task-port input, mapped
+  filename/address/content output or production-service inspection is added.
+- Build Verified / Test Verified (memory attribution): formatting and Debug /
+  ReleaseSafe builds pass all 30 steps; combined core/native diagnostic gates
+  pass 8 steps and 33 tests in both modes. Native fixtures check process-owned
+  touched tagged/file-backed mappings; serialization checks preserve unknown
+  tags and counters-only omission. Six serial 1000-composition runs plus a
+  prepared Ice full 10000-composition run validate 17600 main and four helper
+  commits. All 56 snapshots pass traversal/tag accounting and page checks.
+- Test Verified (bounded attribution): in-process Ice full/Flypy retain about
+  505 MiB of task reusable memory, with about 484 MiB of reusable mapping pages
+  in MALLOC_SMALL. Prepared full/Flypy end footprints are 40.19 / 38.55 MiB.
+  The prepared stress run rises 1.20 MiB from warmup to its 43.09 MiB end, then
+  reaches 22.45 MiB after runtime teardown. IOACCELERATOR pages decline from
+  11.05 MiB at measurement end to 0.44 after runtime teardown. Counter and
+  mapping views differ; these results do not establish unique private heap,
+  source-stack ownership, complete GPU release or absence of leaks. Census
+  queries cost 26.22–37.21 ms outside individual timing samples; the midpoint
+  cost remains explicit in wall time. Default counters-only operation, existing
+  report refusal and invalid-detail refusal pass; installed executable/config
+  hashes are unchanged. Evidence: `.zig-cache/inkora-native-memory-20261206/`;
+  see [performance.md](performance.md#own-process-mapping-attribution) and
+  [native-memory-baseline.json](native-memory-baseline.json).
+- Pending (native heap acceptance): per-allocation stacks/ownership and native
+  Instruments analysis, residual-resource/growth attribution, long-duration and
+  broader workloads, installed-service memory and the existing physical/release
+  compatibility matrix. Production startup policy is unchanged.
+
 - Implemented (2026-12-06, preferences Dock icon): the companion embeds the
   approved Wenxin ICNS and supplies it through nanoui's `Window.Options.icon`,
   explicitly setting the application image for bundled and bare launches.
@@ -1164,7 +1198,7 @@ and bounded verification on the same host.
   [release-inventory.json](release-inventory.json) records exact observed binaries,
   not runtime pins or redistribution approval. Thin images are supported;
   universal-image graph validation is explicitly refused.
-- Pending: detailed native allocation/mapping attribution, broader workloads
+- Pending: per-allocation native stacks/ownership and residual-resource attribution, broader workloads
   and native Instruments analysis; remaining physical
   displays/Spaces/VoiceOver/manual compatibility checks; release dependency
   review, Ice plugin selection and complete license/source inventory; redistribution review,

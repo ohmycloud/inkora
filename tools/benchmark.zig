@@ -7,7 +7,7 @@ const Options = inkora.benchmark_options.Options;
 const Clock = std.Io.Clock;
 const Stamp = Clock.Timestamp;
 const App = inkora.App(inkora.RimeEngine);
-extern fn inkora_benchmark_memory(*u64, *u64, *u64) c_int;
+const Memory = @import("benchmark_memory.zig").Snapshot;
 
 const usage =
     \\Inkora fixed-workload benchmark (macOS)
@@ -16,6 +16,7 @@ const usage =
     \\  --warmup 0..10000        Unmeasured compositions (default: 100)
     \\  --layout vertical|horizontal
     \\  --deployment in_process|isolated  Compile here (default) or in an exited helper
+    \\  --memory-detail counters|regions  Optional own-task VM tag census (default: counters)
     \\  --output NEW.json       Exclusive, private report; existing files are refused
     \\Fresh private workspace, fixed fixtures only; no installed IME or settings changes.
     \\Offscreen timing excludes IMK transport, AppKit scheduling and screen presentation.
@@ -63,18 +64,6 @@ const Measurements = struct {
     }
     fn add(self: *Measurements, metric: Metric, start: Stamp, end: Stamp) void {
         self.series[@backingInt(metric)].add(elapsed(start, end));
-    }
-};
-
-const Memory = struct {
-    stage: []const u8,
-    resident_bytes: u64,
-    physical_footprint_bytes: u64,
-    lifetime_peak_resident_bytes: u64,
-    fn read(stage: []const u8) !Memory {
-        var result: Memory = .{ .stage = stage, .resident_bytes = 0, .physical_footprint_bytes = 0, .lifetime_peak_resident_bytes = 0 };
-        if (inkora_benchmark_memory(&result.resident_bytes, &result.physical_footprint_bytes, &result.lifetime_peak_resident_bytes) != 1) return error.MemoryQueryFailed;
-        return result;
     }
 };
 
@@ -184,8 +173,11 @@ pub fn main(init: std.process.Init) !void {
     var report_file: ?std.Io.File = null;
     if (options.output) |path| report_file = try std.Io.Dir.cwd().createFile(init.io, path, .{ .exclusive = true, .permissions = .fromMode(0o600) });
     defer if (report_file) |file| file.close(init.io);
-    var memory: [8]Memory = undefined;
-    memory[0] = try Memory.read("process_start");
+    // Pre-touch all bounded census storage before the first sample; it remains
+    // part of this diagnostic process through the final teardown observation.
+    var memory: [8]Memory = @splat(.{});
+    const include_regions = options.memory_detail == .regions;
+    try memory[0].read(init.io, "process_start", include_regions);
     const engine_options: inkora.cli.Options = .{ .profile = options.profile, .schema = options.schema };
     var paths = try inkora.cli.Paths.init(init, engine_options, true);
     defer paths.deinit();
@@ -206,7 +198,7 @@ pub fn main(init: std.process.Init) !void {
     var app = try App.init(&engine, options.schema);
     defer app.deinit();
     const e3 = now(init.io);
-    memory[1] = try Memory.read("runtime_ready");
+    try memory[1].read(init.io, "runtime_ready", include_regions);
     const fixtures: [3][]const u8 = if (std.mem.eql(u8, options.schema, "double_pinyin_flypy")) .{ "nihc", "vsgo", "uijp" } else .{ "nihao", "zhongguo", "shijie" };
     var keys: usize = 0;
     for (0..options.cycles) |index| keys += fixtures[index % fixtures.len].len;
@@ -233,30 +225,32 @@ pub fn main(init: std.process.Init) !void {
         try tester.init(init.gpa, view.asView(), .{ .width = 640, .height = 360, .scale = 2 });
         defer tester.deinit();
         ui_init_ns = elapsed(ui_start, now(init.io));
-        memory[2] = try Memory.read("ui_ready_and_samples_allocated");
+        try memory[2].read(init.io, "ui_ready_and_samples_allocated", include_regions);
         for (0..options.warmup) |index| try cycle(init, &app, &model, &tester, &sink, fixtures[index % fixtures.len], null);
-        memory[3] = try Memory.read("after_warmup");
+        try memory[3].read(init.io, "after_warmup", include_regions);
         const start = now(init.io);
         for (0..options.cycles) |index| {
             try cycle(init, &app, &model, &tester, &sink, fixtures[index % fixtures.len], &metrics);
-            if (index + 1 == (options.cycles + 1) / 2) memory[4] = try Memory.read("measurement_halfway");
+            if (index + 1 == (options.cycles + 1) / 2) try memory[4].read(init.io, "measurement_halfway", include_regions);
         }
         measured_ns = elapsed(start, now(init.io));
-        memory[5] = try Memory.read("after_measurement");
+        try memory[5].read(init.io, "after_measurement", include_regions);
     }
-    memory[6] = try Memory.read("after_ui_teardown");
+    try memory[6].read(init.io, "after_ui_teardown", include_regions);
     app.deinit();
     engine.deinitialize();
-    memory[7] = try Memory.read("after_runtime_teardown");
+    try memory[7].read(init.io, "after_runtime_teardown", include_regions);
     const MetricReport = struct { metric: Metric, timing: inkora.timing.Summary };
     var timings: [metric_count]MetricReport = undefined;
     for (std.enums.values(Metric)) |metric| timings[@backingInt(metric)] = .{ .metric = metric, .timing = try metrics.series[@backingInt(metric)].summary() };
     const json = try std.json.Stringify.valueAlloc(init.gpa, .{
-        .format_version = 2,
+        .format_version = 3,
         .profile = options.profile,
         .schema = options.schema,
         .layout = options.layout,
         .deployment = options.deployment,
+        .memory_detail = options.memory_detail,
+        .memory_snapshot_storage_bytes = @sizeOf(@TypeOf(memory)),
         .helper_validated_compositions = @as(usize, if (options.deployment == .isolated) 1 else 0),
         .zig = builtin.zig_version_string,
         .optimization = @tagName(builtin.mode),
@@ -273,10 +267,11 @@ pub fn main(init: std.process.Init) !void {
         .clock_pair_overhead = try inkora.timing.Summary.calculate(&overhead),
         .startup = .{ .helper_prepare_ns = helper_prepare_ns, .initialize_ns = elapsed(e0, e1), .deploy_ns = if (options.deployment == .in_process) elapsed(e1, e2) else 0, .session_ns = elapsed(e2, e3), .ui_init_ns = ui_init_ns },
         .measurement_wall_ns = measured_ns,
+        .measurement_memory_query_ns = memory[4].query_duration_ns,
         .viewport = .{ .width_points = 640, .height_points = 360, .scale = 2 },
         .timings = timings,
-        .memory = memory,
-        .scope = "Fresh private workspace; one runtime/session; fixed fixtures; per-composition autorelease pool. Memory includes diagnostic storage, native caches and Metal. Offscreen render includes synchronous GPU readback. Excludes IMK transport, AppKit scheduling, vsync, screen presentation and human input. Not a leak proof or release gate.",
+        .memory = &memory,
+        .scope = "Fresh private workspace; one runtime/session; fixed fixtures; per-composition autorelease pool. Memory includes diagnostic storage, native caches and Metal. Optional VM walks are non-atomic and outside individual timing samples; midpoint query remains in measurement_wall_ns. Region page sums may count shared/aliased objects and do not equal RSS, physical footprint or private heap. External-pager totals overlap tag totals. No addresses, mapped filenames or memory contents are retained. Offscreen render includes synchronous GPU readback. Excludes IMK transport, AppKit scheduling, vsync, screen presentation and human input. Not a leak proof or release gate.",
     }, .{ .whitespace = .indent_2 });
     defer init.gpa.free(json);
     if (report_file) |file| {

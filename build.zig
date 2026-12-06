@@ -123,12 +123,27 @@ pub fn build(b: *std.Build) void {
         const benchmark_build = b.addOptions();
         benchmark_build.addOptionPath("probe", probe.getEmittedBin());
         benchmark.root_module.addOptions("benchmark_build", benchmark_build);
+        const memory_abi = b.addTranslateC(.{ .root_source_file = b.path("tools/benchmark_memory.h"), .target = target, .optimize = optimize });
+        const memory_abi_module = memory_abi.createModule();
+        benchmark.root_module.addImport("memory_abi", memory_abi_module);
+        benchmark.root_module.addIncludePath(b.path("tools"));
         benchmark.root_module.addCSourceFile(.{ .file = b.path("tools/benchmark_memory.c") });
         b.installArtifact(benchmark);
         const run_benchmark = b.addRunArtifact(benchmark);
         run_benchmark.addPassthruArgs();
         run_benchmark.has_side_effects = true;
         b.step("benchmark", "Measure fixed real-engine workloads, layout, offscreen rendering and own-process memory").dependOn(&run_benchmark.step);
+        const memory_tests = b.addTest(.{ .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/benchmark_memory.zig"),
+            .target = target,
+            .optimize = optimize,
+            .link_libc = true,
+        }) });
+        memory_tests.root_module.addImport("memory_abi", memory_abi_module);
+        memory_tests.root_module.addIncludePath(b.path("tools"));
+        memory_tests.root_module.addCSourceFile(.{ .file = b.path("tools/benchmark_memory.c"), .flags = &.{ "-Wall", "-Wextra", "-Werror" } });
+        memory_tests.root_module.addCSourceFile(.{ .file = b.path("tests/benchmark_memory.c"), .flags = &.{ "-Wall", "-Wextra", "-Werror" } });
+        b.step("test-benchmark", "Verify own-task VM mapping attribution and diagnostic report boundaries").dependOn(&b.addRunArtifact(memory_tests).step);
         playground.root_module.addImport("nanoui", nanoui);
         playground.root_module.addImport("inkora_ui", ui_module);
         playground.root_module.addImport("inkora_panel", panel);

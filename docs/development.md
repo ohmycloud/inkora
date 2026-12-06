@@ -80,6 +80,8 @@ Local success does not promote Pending signing/notarization or manual reviews.
 zig build benchmark -Doptimize=safe -- --cycles 1000 --output .zig-cache/benchmark-new.json
 zig build benchmark -Doptimize=safe -- --profile ice --schema double_pinyin_flypy --layout horizontal
 zig build benchmark -Doptimize=safe -- --profile ice --deployment isolated
+zig build benchmark -Doptimize=safe -- --deployment isolated --memory-detail regions --output .zig-cache/memory-new.json
+zig build test-benchmark
 zig build release-audit -Doptimize=safe -- --output .zig-cache/release-new.json
 ```
 
@@ -87,6 +89,11 @@ The benchmark always uses a fresh private workspace and fixed fixtures; it never
 accepts human input or an existing user-data path. Reports are exclusive mode-0600
 files. `--deployment isolated` prepares the new workspace in a separate exited
 helper before measuring; its own-process memory excludes dictionary compilation.
+`--memory-detail regions` additionally walks only the benchmark's own VM mappings
+at eight checkpoints, retaining tag aggregates and query duration without memory
+contents, addresses or filenames. These non-atomic mapping page totals are not
+private heap or physical footprint. The default is counters only. See the
+[measurement boundaries](performance.md#own-process-mapping-attribution).
 Metrics separate real key processing, snapshots, layout, final-frame
 offscreen rendering and selection. The Python 3.11+ release audit inventories static Mach-O
 loads, adjacent Rime plugin candidates, binary hashes and app signatures. Its
