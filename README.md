@@ -30,6 +30,25 @@ The six-app input baseline is accepted, and local bootstrap packaging and
 release metadata checks pass. Public release review, production signing,
 notarization and broader manual compatibility checks remain pending.
 
+Android development started on 2026-12-06. The
+keyboard service, QWERTY/nine-key pinyin UI and shared-core JNI boundary are
+implemented; host checks pass. The arm64 Android debug APK builds and passes
+signature/alignment checks; device acceptance remains pending.
+See the [Android development gate](docs/android.md).
+Use `./scripts/deploy_android_device.sh --check` to check an authorized phone,
+then `./scripts/deploy_android_device.sh` to build/sign/install and open setup.
+`--build-only` never invokes adb; keyboard preparation/enabling/selection remain
+manual. See the [deployment workflow](docs/android.md#one-command-phone-deployment).
+
+iOS development started on 2026-12-07. The UIKit App and keyboard extension
+include full/nine-key pinyin through the shared core. Unsigned device/Simulator
+builds and standalone iOS runtime fixtures pass; installed keyboard and physical
+device acceptance remain pending. See [iOS development](docs/ios.md).
+Use `./scripts/package_ios.sh` to build a device IPA and
+`./scripts/deploy_ios_device.sh --check` to inspect signing/device prerequisites.
+The deployment script automates signing/install/launch when invoked for deployment;
+keyboard enabling remains manual. See the [workflow](docs/ios.md#automated-packaging-and-device-deployment).
+
 Ice data requires explicit local preparation and is excluded from the default
 bundle while redistribution review continues.
 
@@ -37,6 +56,8 @@ bundle while redistribution review continues.
 
 - [Development and installation](docs/development.md)
 - [Architecture](docs/architecture.md)
+- [Android keyboard development](docs/android.md)
+- [iOS keyboard development](docs/ios.md)
 - [Rime Ice setup](docs/phase4-data.md)
 - [Roadmap and verification status](docs/roadmap.md)
 - [Portable test bundles](docs/portable-bundle.md) · [Release preflight](docs/release-preflight.md)

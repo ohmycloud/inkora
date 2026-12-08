@@ -5,3 +5,5 @@ zig-out/
 .DS_Store
 *.core
 __pycache__/
+ios/**/xcuserdata/
+ios/**/*.xcuserstate

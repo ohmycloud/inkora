@@ -1205,6 +1205,155 @@ and bounded verification on the same host.
   Developer ID signing, notarization and clean-machine release validation.
   No Phase 6 release acceptance is claimed.
 
+## Mobile expansion — Android first, then iOS (2026-12-06)
+
+The user explicitly prioritized Android, then iOS. Mobile work does not complete
+desktop Phase 6 or supersede its pending manual/release acceptance.
+
+- Implemented: shared-core mobile C ABI with thread confinement, generation
+  handles, independent client sessions, owned bounded UTF-8 frames and retained
+  workspace ownership through runtime finalization. Startup never enters fixtures.
+- Implemented: native Android IME service, QWERTY/symbol/Shift keyboard,
+  preedit/candidates/paging/commit, Chinese/ASCII switching, editor actions,
+  interruption discard and direct-input privacy policy.
+- Implemented: explicit setup worker, hash-pinned/versioned private bootstrap
+  assets, preparation exclusion, existing-byte preservation and readiness only
+  after deployment/finalization. No Ice, network permission or automatic enabling.
+- Implemented: pinned, source-verified native dependency builder and offline APK
+  packager, including prepared SDK jar-tool support, staged symbol stripping,
+  ELF/JNI/dependency checks, retained notices and 16 KiB ELF/ZIP alignment.
+- Build Verified: all Android Java sources compile against the pinned AOSP 16
+  reference jar and the user-provided real API 33 SDK. The user's cached SDK
+  resolves the earlier missing-toolchain blocker. Its NDK reports r28b /
+  28.1.13356709 despite the 28.2 directory name; actual metadata is retained.
+- Build Verified: librime 1.18.0 and its pinned static dependency closure cross-built
+  for arm64/API 29 with NDK Clang. The Zig/JNI safe mobile core passed 5/5 steps.
+- Build Verified / Test Verified: a roughly 6.1 MiB local debug APK was produced.
+  Signature v3, manifest/package/arm64 metadata, minSdk 29 / targetSdk 36,
+  dependency/source hashes, stored 16 KiB native ZIP offsets, ELF alignment,
+  required notices and bootstrap-only assets passed inspection. No APK was installed.
+- Test Verified: real-engine C ABI lifetime/thread/stale-handle checks and **62
+  host JNI/editor/setup/wire checkpoints** passed in debug and safe modes. These
+  include editor reentry, private/no-learning bypass, selection acknowledgements,
+  Unicode fixture deletion, preparation hash/lock failures and prior-file retention.
+- Build Verified / Test Verified: normal desktop build (30/30 steps), core tests,
+  real integration tests (3/3) and Rime probe passed after the mobile changes.
+- Pending: Bionic execution, installed IME/editor transport, startup performance
+  and the Android device matrix. Binary metadata and host fixtures do not
+  establish runtime acceptance. Redistribution review remains Pending.
+- Pending: authorized Android install/enablement and the manual device matrix
+  in [Android development](android.md). The user separately started iOS work on
+  2026-12-07 after the Android build gate passed; Android manual acceptance
+  remains open.
+
+- Implemented (2026-12-07, Android nine-key pinyin): an independent digit-spelling
+  prism shares the bootstrap dictionary; the touch grid provides 2–9 letter
+  groups, explicit syllable separation, deletion and Chinese punctuation. A
+  validated per-client schema action switches `九宫` / `26键` without inserting
+  preedit. Candidate pinyin comments, literal digits/symbols and QWERTY English
+  are available; private/direct fields suspend nine-key and bypass Rime.
+  Mobile profile assets leave desktop schemas unchanged. Setup explicitly
+  validates both schemas; earlier profile directories remain intact.
+- Build Verified / Test Verified (nine-key): the normal desktop build passes
+  30/30 steps; the combined core/UI/integration/Rime/mobile/SDK-Java gate passes
+  28/28 steps. Debug and Safe host checks pass **92 checkpoints**, including
+  real `64426`/`你好`, `94664486`/`中国`, ambiguous `64`/`你`/`米`, separation,
+  paging, selection/space/punctuation, discard, schema refusal, full-pinyin
+  recovery, independent clients and private-field interruption. The Safe
+  arm64/API 29 core passes 5/5 cross-build steps; the updated debug APK passes
+  signature and 16 KiB native alignment checks. Both desktop mock/real
+  `--native-check` candidate regressions pass in their own diagnostic windows.
+- Pending (nine-key): physical touch/visual/editor acceptance, layout sizing,
+  device startup performance and the existing Android manual matrix. No
+  separate spelling-disambiguation sidebar or next-word prediction is claimed.
+
+- Implemented (2026-12-08, Android one-command deployment): the new
+  `scripts/deploy_android_device.sh` / `zig build android-deploy` entry checks
+  an authorized physical phone, builds the Safe core and debug APK, verifies
+  source/package/signature/alignment metadata, installs with data-preserving
+  `adb install -r` and opens setup. Check-only, build-only, cached installation,
+  exact device selection and no-launch modes retain private per-run reports.
+  No automatic download, uninstall, data clearing, keyboard enabling/selection
+  or dictionary preparation is performed.
+- Test Verified (Android deployment): 22 policy tests pass for SDK discovery,
+  physical device authorization/API/ABI, ambiguity/refusal, complete source and
+  APK integrity, staging, build/check boundaries, install arguments, partial
+  failure and timeout evidence. These use fixture installs, not phone writes.
+- Build Verified (Android deployment): `--build-only` discovers the existing
+  SDK and builds a roughly 6.1 MiB APK; the Safe core passes 5/5 steps, real
+  v3 signature, 16 KiB alignment and package/version/API/ABI/launcher checks
+  pass. Evidence: `zig-out/android-dist/20261208-151804-1loy5zpo/`.
+  A read-only preflight passes on an authorized API 37 / arm64 phone. Real
+  installation/editor transport and the manual Android matrix remain Pending.
+- Test Verified (deployment regressions): required formatting, normal desktop
+  build (30/30 steps) and combined core/Android/iOS distribution checks (8/8
+  steps, including the 22 Android and 18 existing iOS policy tests) pass.
+
+- Implemented (2026-12-07, iOS): a UIKit containing App and custom-keyboard
+  extension provide full/nine-key pinyin, candidates/paging/commit, literal
+  symbols, ASCII/Shift, cancellation, system keyboard switching and dismissal.
+  A platform-independent Foundation controller uses the existing mobile C ABI;
+  document/trait checks and generation guards protect independent bindings.
+  Preedit remains keyboard-local and no surrounding/selected text is read.
+- Implemented (iOS storage/build): the host prepares only fixed bootstrap data
+  at build time. Exact hash/version validation precedes runtime startup with no
+  on-device deployment. Stable compiler timestamps preserve identical data's
+  learning-workspace identity; old private workspaces are retained. No App Group,
+  Full Access request, network feature or telemetry is added. A pinned static
+  native builder, checked-in Xcode project and unsigned App builder retain source
+  notices and verify SDK/platform/deployment/dependency/resource metadata. A
+  workspace-local two-declaration overlay fixes Zig 0.17.1's iOS process
+  capabilities without editing the installed compiler.
+- Build Verified (iOS): Xcode 27.2 / SDK 27.2 builds both arm64 iOS 17.0+
+  device and Simulator App/extension products, approximately 7 MiB each. Both
+  Safe Zig cores pass 5/5 steps; runtime loads are Apple system libraries only.
+  These are unsigned development bundles; no signed device IPA is claimed.
+- Test Verified (iOS): **81 Foundation/core checkpoints** pass on macOS and in
+  a standalone iOS 18.6 Simulator process linked to the real iOS static Rime/core
+  closure. Tests cover nine-key ambiguity, full-pinyin recovery, candidate/space/
+  punctuation, schema refusal, independent sessions, direct/private interruption,
+  rejected/reentered editors, thread/handle/frame lifetime, damaged-profile
+  refusal and prior-file preservation. Identical profile rebuilding retains its
+  manifest identity. The Simulator uses a workspace-owned device set; no App or
+  keyboard is installed or enabled. Details/evidence: [iOS development](ios.md).
+- Build Verified / Test Verified (iOS regressions): formatting, default desktop
+  build (30/30 steps), combined core/UI/integration/Rime/mobile/Android/iOS host
+  gate (28/28 steps), Debug/Safe iOS host checks and both existing desktop
+  mock/real native candidate diagnostics pass. Android retains 92 host checkpoints.
+- Pending (iOS): additional signing/device coverage, installed extension sandbox and editor
+  transport, physical phone/tablet input, touch/layout/accessibility acceptance,
+  delayed callbacks, startup/memory/termination/recovery and release review.
+  Standalone runtime checks do not establish installed keyboard acceptance.
+- Implemented (2026-12-07, iOS distribution automation): `scripts/package_ios.sh`
+  builds/packages the physical-device App and embedded keyboard; the matching
+  `deploy_ios_device.sh` supports read-only preflight, build-only, cached builds,
+  local profile/certificate discovery, nested signing, IPA generation, and
+  explicit device install/launch. Optional Xcode provisioning updates require
+  an explicit flag and team; keyboard enabling remains manual. Unique outputs,
+  provenance, source/product validation and separate install/launch results are
+  retained without deleting earlier artifacts.
+- Test Verified (iOS distribution policy): 18 tests cover both-target profile
+  authorization and signing order, minimal entitlements, ambiguous/invalid
+  device and identity refusal, cached-source/product integrity, IPA structure,
+  read-only/build-only isolation and partial install/launch failure. Mock signing
+  does not establish physical-device deployment. The read-only local preflight
+  reported an offline paired phone and no Inkora App/keyboard provisioning pair
+  on 2026-12-07; the later physical installation is recorded separately below.
+- Build Verified (iOS distribution automation): the default packaging command
+  rebuilt the actual device App/extension and produced a verified unsigned IPA.
+  The desktop build passes 30/30 steps and the core/distribution gate passes
+  6/6 steps. Real device signing/deployment is not inferred from these results.
+- Build Verified / Test Verified (2026-12-08, authorized physical iOS deployment):
+  rebuilt the current device App/keyboard, obtained both development profiles
+  through the existing Xcode account, and verified nested signatures and minimal
+  entitlements. The deployment script installed and launched Inkora on the
+  user's iPhone 17 / iOS 27.2.1. Independent device queries confirm version
+  0.1.0, build 1, and a running containing-App process. Private evidence and the
+  signed IPA are retained under `zig-out/ios-dist/20261208-145848-wmfnqc2k/`.
+  The current profile pair expires on 2026-12-15. Keyboard enabling/selection,
+  installed extension runtime/editor transport and manual input acceptance
+  remain Pending; no system keyboard or Full Access setting was changed.
+
 ## Current limitations
 
 - The repository produces terminal tools, a candidate UI and a developer IME

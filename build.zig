@@ -8,11 +8,27 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
     const prefix = b.option([]const u8, "rime-prefix", "librime 1.18.0 prefix (otherwise use pkg-config rime)");
+    const android_sysroot = b.option([]const u8, "android-sysroot", "Prepared NDK sysroot for the arm64 Android mobile core");
+    const java_home = b.option([]const u8, "java-home", "Host-architecture JDK directory for Android diagnostics");
+    const android_jar = b.option([]const u8, "android-jar", "Android framework jar for check-android (type checking only)");
+    const ios_sdk = b.option([]const u8, "ios-sdk", "Installed Apple SDK for the arm64 iOS static mobile core");
+    const is_ios = target.result.os.tag == .ios;
+    const ios_platform = b.option(enum { iphonesimulator, iphoneos }, "ios-platform", "SDK for the unsigned iOS App/keyboard build") orelse .iphonesimulator;
+    if (is_ios and (ios_sdk == null or prefix == null or target.result.cpu.arch != .aarch64))
+        @panic("iOS mobile-core requires arm64, -Dios-sdk and a target-specific -Drime-prefix; see docs/ios.md");
+    if (target.result.abi.isAndroid() and (android_sysroot == null or prefix == null or target.result.cpu.arch != .aarch64))
+        @panic("Android mobile-core requires arm64, -Dandroid-sysroot and a target-specific -Drime-prefix; see docs/android.md");
     const translated = b.addTranslateC(.{
         .root_source_file = b.path("src/engines/rime/rime.h"),
         .target = target,
         .optimize = optimize,
+        .link_libc = !target.result.abi.isAndroid() and !is_ios,
     });
+    if (target.result.abi.isAndroid()) {
+        translated.addSystemIncludePath(.{ .cwd_relative = b.pathJoin(&.{ android_sysroot.?, "usr/include" }) });
+        translated.addSystemIncludePath(.{ .cwd_relative = b.pathJoin(&.{ android_sysroot.?, "usr/include/aarch64-linux-android" }) });
+    }
+    if (is_ios) translated.addSystemIncludePath(.{ .cwd_relative = b.pathJoin(&.{ ios_sdk.?, "usr/include" }) });
     if (prefix) |p| {
         translated.addIncludePath(.{ .cwd_relative = b.pathJoin(&.{ p, "include" }) });
     } else {
@@ -28,11 +44,142 @@ pub fn build(b: *std.Build) void {
     inkora.addImport("rime_c", translated.createModule());
     if (prefix) |p| {
         inkora.addLibraryPath(.{ .cwd_relative = b.pathJoin(&.{ p, "lib" }) });
-        inkora.addRPath(.{ .cwd_relative = b.pathJoin(&.{ p, "lib" }) });
+        if (!target.result.abi.isAndroid() and !is_ios) inkora.addRPath(.{ .cwd_relative = b.pathJoin(&.{ p, "lib" }) });
         inkora.linkSystemLibrary("rime", .{ .use_pkg_config = .no });
     } else {
         inkora.linkSystemLibrary("rime", .{ .use_pkg_config = .force });
     }
+
+    const mobile = b.addLibrary(.{
+        .name = "inkora_mobile",
+        .linkage = if (is_ios) .static else .dynamic,
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("src/mobile/bridge.zig"),
+            .target = target,
+            .optimize = optimize,
+            .link_libc = true,
+            .imports = &.{.{ .name = "inkora", .module = inkora }},
+        }),
+    });
+    if (is_ios) {
+        const sdk = ios_sdk.?;
+        const libc = b.addWriteFiles().add("ios-libc.txt", b.fmt(
+            \\include_dir={0s}/usr/include
+            \\sys_include_dir={0s}/usr/include
+            \\crt_dir={0s}/usr/lib
+            \\msvc_lib_dir=
+            \\kernel32_lib_dir=
+            \\cc_dir=
+            \\darwin_sdk_dir={0s}
+            \\
+        , .{sdk}));
+        mobile.setLibCFile(libc);
+        mobile.use_llvm = true;
+        inkora.addLibraryPath(.{ .cwd_relative = b.pathJoin(&.{ sdk, "usr/lib" }) });
+        inkora.addSystemFrameworkPath(.{ .cwd_relative = b.pathJoin(&.{ sdk, "System/Library/Frameworks" }) });
+    }
+    if (target.result.abi.isAndroid()) {
+        const sysroot = android_sysroot.?;
+        const api = target.result.os.version_range.linux.android;
+        if (api < 29) @panic("Inkora Android requires API 29 or later");
+        const lib_dir = b.pathJoin(&.{ sysroot, "usr/lib/aarch64-linux-android", b.fmt("{d}", .{api}) });
+        const libc = b.addWriteFiles().add("android-libc.txt", b.fmt(
+            \\include_dir={0s}/usr/include
+            \\sys_include_dir={0s}/usr/include/aarch64-linux-android
+            \\crt_dir={1s}
+            \\msvc_lib_dir=
+            \\kernel32_lib_dir=
+            \\cc_dir={1s}
+            \\darwin_sdk_dir=
+            \\
+        , .{ sysroot, lib_dir }));
+        mobile.setLibCFile(libc);
+        mobile.root_module.addIncludePath(b.path("include"));
+        mobile.root_module.addCSourceFile(.{ .file = b.path("src/platform/android/jni.c"), .flags = &.{ "-std=c11", "-Wall", "-Wextra", "-Werror" } });
+        mobile.use_llvm = true;
+        mobile.use_lld = true;
+        mobile.link_z_max_page_size = 16384;
+        mobile.build_id = .sha1;
+    }
+    mobile.installHeader(b.path("include/inkora_mobile.h"), "inkora_mobile.h");
+    const install_mobile = b.addInstallArtifact(mobile, .{});
+    b.step("mobile-core", "Build the thread-confined shared-core C ABI for a mobile host").dependOn(&install_mobile.step);
+    if (is_ios) {
+        // iOS exposes only the implemented static core; host tools cannot run here.
+        b.default_step.dependOn(&install_mobile.step);
+        return;
+    }
+    const mobile_wire_tests = b.addTest(.{ .root_module = b.createModule(.{
+        .root_source_file = b.path("src/mobile/wire.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{.{ .name = "inkora", .module = inkora }},
+    }) });
+    const test_mobile = b.step("test-mobile", "Verify the mobile wire protocol and real-engine C ABI ownership");
+    test_mobile.dependOn(&b.addRunArtifact(mobile_wire_tests).step);
+    const mobile_abi_test = b.addExecutable(.{ .name = "mobile-abi-test", .root_module = b.createModule(.{
+        .target = target,
+        .optimize = optimize,
+        .link_libc = true,
+    }) });
+    mobile_abi_test.root_module.addIncludePath(b.path("include"));
+    mobile_abi_test.root_module.addCSourceFile(.{ .file = b.path("tests/mobile_abi.c"), .flags = &.{ "-Wall", "-Wextra", "-Werror" } });
+    mobile_abi_test.root_module.linkLibrary(mobile);
+    const run_mobile_abi = b.addRunArtifact(mobile_abi_test);
+    run_mobile_abi.addDirectoryArg(b.path("resources/schemas"));
+    test_mobile.dependOn(&run_mobile_abi.step);
+    if (target.result.os.tag == .macos) {
+        const android_host = b.addSystemCommand(&.{"python3"});
+        android_host.addFileArg(b.path("tools/test_android_host.py"));
+        android_host.addArg("--core-library");
+        android_host.addArtifactArg(mobile);
+        if (java_home) |home_path| android_host.addArgs(&.{ "--java-home", home_path });
+        android_host.has_side_effects = true;
+        b.step("test-android-host", "Exercise real Rime through JNI and editor lifecycle without installing an input source").dependOn(&android_host.step);
+        const ios_host = b.addSystemCommand(&.{"python3"});
+        ios_host.addFileArg(b.path("tools/test_ios_host.py"));
+        ios_host.addArg("--core-library");
+        ios_host.addArtifactArg(mobile);
+        ios_host.has_side_effects = true;
+        b.step("test-ios-host", "Verify Foundation/controller/precompiled-profile behavior through real Rime").dependOn(&ios_host.step);
+        const ios_build = b.addSystemCommand(&.{"python3"});
+        ios_build.addFileArg(b.path("tools/build_ios.py"));
+        ios_build.addArgs(&.{ "--sdk", @tagName(ios_platform), "--host-core" });
+        ios_build.addArtifactArg(mobile);
+        ios_build.has_side_effects = true;
+        b.step("ios", "Build an unsigned UIKit App and embedded keyboard; never install or enable").dependOn(&ios_build.step);
+        const ios_package = b.addSystemCommand(&.{ "python3", "tools/ios_release.py", "package" });
+        ios_package.addPassthruArgs();
+        ios_package.has_side_effects = true;
+        b.step("ios-package", "Package a device IPA; optional -- --sign for both App and keyboard").dependOn(&ios_package.step);
+        const ios_deploy = b.addSystemCommand(&.{ "python3", "tools/ios_release.py", "deploy" });
+        ios_deploy.addPassthruArgs();
+        ios_deploy.has_side_effects = true;
+        b.step("ios-deploy", "Explicit device deployment; -- --check only inspects, -- --build-only never installs").dependOn(&ios_deploy.step);
+        const ios_release_tests = b.addSystemCommand(&.{ "python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_ios_release.py" });
+        ios_release_tests.has_side_effects = true;
+        b.step("test-ios-release", "Verify profile pairing, nested signing and deployment boundaries without installing").dependOn(&ios_release_tests.step);
+        const ios_simulator = b.addSystemCommand(&.{"python3"});
+        ios_simulator.addFileArg(b.path("tools/test_ios_simulator.py"));
+        ios_simulator.addArg("--core-library");
+        ios_simulator.addArtifactArg(mobile);
+        ios_simulator.has_side_effects = true;
+        b.step("test-ios-simulator", "Run standalone core fixtures in a workspace-owned Simulator without installing a keyboard").dependOn(&ios_simulator.step);
+    }
+    const android_check = b.addSystemCommand(&.{"python3"});
+    android_check.addFileArg(b.path("tools/build_android.py"));
+    android_check.addArg("--check-only");
+    if (java_home) |home_path| android_check.addArgs(&.{ "--java-home", home_path });
+    if (android_jar) |jar_path| android_check.addArgs(&.{ "--android-jar", jar_path });
+    android_check.has_side_effects = true;
+    b.step("check-android", "Compile Android service/setup/keyboard Java; no APK or device acceptance").dependOn(&android_check.step);
+    const android_deploy = b.addSystemCommand(&.{ "python3", "tools/android_release.py" });
+    android_deploy.addPassthruArgs();
+    android_deploy.has_side_effects = true;
+    b.step("android-deploy", "Build/sign/install/launch on one Android phone; -- --check or -- --build-only never installs").dependOn(&android_deploy.step);
+    const android_release_tests = b.addSystemCommand(&.{ "python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_android_release.py" });
+    android_release_tests.has_side_effects = true;
+    b.step("test-android-release", "Verify Android deployment selection, integrity and failure boundaries without installing").dependOn(&android_release_tests.step);
 
     const cli = executable(b, inkora, target, optimize, "inkora-cli", "tools/cli.zig");
     const probe = executable(b, inkora, target, optimize, "rime-probe", "tools/rime_probe.zig");

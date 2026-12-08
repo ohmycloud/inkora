@@ -1,0 +1,409 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		000000000000000000000016 /* Keyboard/IKKeyboardViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000002 /* Keyboard/IKKeyboardViewController.m */; };
+		000000000000000000000017 /* Shared/IKMobile.m in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000003 /* Shared/IKMobile.m */; };
+		00000000000000000000001A /* $(INKORA_RESOURCES)/Bootstrap in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000007 /* $(INKORA_RESOURCES)/Bootstrap */; };
+		00000000000000000000001B /* $(INKORA_RESOURCES)/Notices in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000008 /* $(INKORA_RESOURCES)/Notices */; };
+		000000000000000000000021 /* App/main.m in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000001 /* App/main.m */; };
+		000000000000000000000024 /* $(INKORA_RESOURCES)/Notices in Resources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000008 /* $(INKORA_RESOURCES)/Notices */; };
+		000000000000000000000026 /* InkoraKeyboard.appex in Embed Keyboard */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000A /* InkoraKeyboard.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		00000000000000000000001F /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 00000000000000000000001E /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 00000000000000000000001D;
+			remoteInfo = InkoraKeyboard;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		000000000000000000000027 /* Embed Keyboard */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				000000000000000000000026 /* InkoraKeyboard.appex in Embed Keyboard */,
+			);
+			name = "Embed Keyboard";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		000000000000000000000001 /* App/main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = App/main.m; sourceTree = SOURCE_ROOT; };
+		000000000000000000000002 /* Keyboard/IKKeyboardViewController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Keyboard/IKKeyboardViewController.m; sourceTree = SOURCE_ROOT; };
+		000000000000000000000003 /* Shared/IKMobile.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = Shared/IKMobile.m; sourceTree = SOURCE_ROOT; };
+		000000000000000000000004 /* Shared/IKMobile.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = Shared/IKMobile.h; sourceTree = SOURCE_ROOT; };
+		000000000000000000000005 /* App/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = App/Info.plist; sourceTree = SOURCE_ROOT; };
+		000000000000000000000006 /* Keyboard/Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Keyboard/Info.plist; sourceTree = SOURCE_ROOT; };
+		000000000000000000000007 /* $(INKORA_RESOURCES)/Bootstrap */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "$(INKORA_RESOURCES)/Bootstrap"; sourceTree = "<absolute>"; };
+		000000000000000000000008 /* $(INKORA_RESOURCES)/Notices */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "$(INKORA_RESOURCES)/Notices"; sourceTree = "<absolute>"; };
+		000000000000000000000009 /* Inkora.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Inkora.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		00000000000000000000000A /* InkoraKeyboard.appex */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.app-extension"; path = InkoraKeyboard.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		000000000000000000000019 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000023 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		00000000000000000000000B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000009 /* Inkora.app */,
+				00000000000000000000000A /* InkoraKeyboard.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		00000000000000000000000C = {
+			isa = PBXGroup;
+			children = (
+				000000000000000000000001 /* App/main.m */,
+				000000000000000000000002 /* Keyboard/IKKeyboardViewController.m */,
+				000000000000000000000003 /* Shared/IKMobile.m */,
+				000000000000000000000004 /* Shared/IKMobile.h */,
+				000000000000000000000005 /* App/Info.plist */,
+				000000000000000000000006 /* Keyboard/Info.plist */,
+				000000000000000000000007 /* $(INKORA_RESOURCES)/Bootstrap */,
+				000000000000000000000008 /* $(INKORA_RESOURCES)/Notices */,
+				00000000000000000000000B /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		00000000000000000000001D /* InkoraKeyboard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000015 /* Build configuration list for PBXNativeTarget "InkoraKeyboard" */;
+			buildPhases = (
+				000000000000000000000018 /* Sources */,
+				000000000000000000000019 /* Frameworks */,
+				00000000000000000000001C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = InkoraKeyboard;
+			productName = InkoraKeyboard;
+			productReference = 00000000000000000000000A /* InkoraKeyboard.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		000000000000000000000028 /* Inkora */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000000000000000000012 /* Build configuration list for PBXNativeTarget "Inkora" */;
+			buildPhases = (
+				000000000000000000000022 /* Sources */,
+				000000000000000000000023 /* Frameworks */,
+				000000000000000000000025 /* Resources */,
+				000000000000000000000027 /* Embed Keyboard */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				000000000000000000000020 /* PBXTargetDependency */,
+			);
+			name = Inkora;
+			productName = Inkora;
+			productReference = 000000000000000000000009 /* Inkora.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		00000000000000000000001E /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2720;
+			};
+			buildConfigurationList = 00000000000000000000000F /* Build configuration list for PBXProject "Inkora" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 00000000000000000000000C;
+			productRefGroup = 00000000000000000000000B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				000000000000000000000028 /* Inkora */,
+				00000000000000000000001D /* InkoraKeyboard */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		00000000000000000000001C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				00000000000000000000001A /* $(INKORA_RESOURCES)/Bootstrap in Resources */,
+				00000000000000000000001B /* $(INKORA_RESOURCES)/Notices in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000025 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000024 /* $(INKORA_RESOURCES)/Notices in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		000000000000000000000018 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000016 /* Keyboard/IKKeyboardViewController.m in Sources */,
+				000000000000000000000017 /* Shared/IKMobile.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		000000000000000000000022 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000000000000000000021 /* App/main.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		000000000000000000000020 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 00000000000000000000001D /* InkoraKeyboard */;
+			targetProxy = 00000000000000000000001F /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		00000000000000000000000D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INKORA_APP_BUNDLE_ID = dev.inkora.ios;
+				INKORA_KEYBOARD_BUNDLE_ID = "$(INKORA_APP_BUNDLE_ID).keyboard";
+				INKORA_RESOURCES = "$(SRCROOT)/../zig-out/ios-resources-$(PLATFORM_NAME)/Content";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		00000000000000000000000E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ARCHS = arm64;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				DEAD_CODE_STRIPPING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_OPTIMIZATION_LEVEL = s;
+				GCC_TREAT_WARNINGS_AS_ERRORS = YES;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INKORA_APP_BUNDLE_ID = dev.inkora.ios;
+				INKORA_KEYBOARD_BUNDLE_ID = "$(INKORA_APP_BUNDLE_ID).keyboard";
+				INKORA_RESOURCES = "$(SRCROOT)/../zig-out/ios-resources-$(PLATFORM_NAME)/Content";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		000000000000000000000010 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEVELOPMENT_TEAM = 6W9HPGK6MS;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				INFOPLIST_FILE = App/Info.plist;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					UIKit,
+					"-framework",
+					Foundation,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(INKORA_APP_BUNDLE_ID)";
+				PRODUCT_NAME = Inkora;
+			};
+			name = Debug;
+		};
+		000000000000000000000011 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				DEVELOPMENT_TEAM = 6W9HPGK6MS;
+				GCC_OPTIMIZATION_LEVEL = s;
+				INFOPLIST_FILE = App/Info.plist;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-framework",
+					UIKit,
+					"-framework",
+					Foundation,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(INKORA_APP_BUNDLE_ID)";
+				PRODUCT_NAME = Inkora;
+			};
+			name = Release;
+		};
+		000000000000000000000013 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/../include",
+					"$(SRCROOT)/Shared",
+				);
+				INFOPLIST_FILE = Keyboard/Info.plist;
+				INKORA_CORE_PREFIX = "$(SRCROOT)/../zig-out/ios-core-$(PLATFORM_NAME)";
+				INKORA_NATIVE_PREFIX = "$(SRCROOT)/../zig-out/ios-rime-$(PLATFORM_NAME)";
+				LIBRARY_SEARCH_PATHS = (
+					"$(INKORA_NATIVE_PREFIX)/lib",
+					"$(INKORA_CORE_PREFIX)/lib",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-force_load",
+					"$(INKORA_NATIVE_PREFIX)/lib/librime.a",
+					"-linkora_mobile",
+					"-lyaml-cpp",
+					"-lleveldb",
+					"-lmarisa",
+					"-lopencc",
+					"-lc++",
+					"-framework",
+					UIKit,
+					"-framework",
+					Foundation,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(INKORA_KEYBOARD_BUNDLE_ID)";
+				PRODUCT_NAME = InkoraKeyboard;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		000000000000000000000014 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				GCC_OPTIMIZATION_LEVEL = s;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/../include",
+					"$(SRCROOT)/Shared",
+				);
+				INFOPLIST_FILE = Keyboard/Info.plist;
+				INKORA_CORE_PREFIX = "$(SRCROOT)/../zig-out/ios-core-$(PLATFORM_NAME)";
+				INKORA_NATIVE_PREFIX = "$(SRCROOT)/../zig-out/ios-rime-$(PLATFORM_NAME)";
+				LIBRARY_SEARCH_PATHS = (
+					"$(INKORA_NATIVE_PREFIX)/lib",
+					"$(INKORA_CORE_PREFIX)/lib",
+				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-force_load",
+					"$(INKORA_NATIVE_PREFIX)/lib/librime.a",
+					"-linkora_mobile",
+					"-lyaml-cpp",
+					"-lleveldb",
+					"-lmarisa",
+					"-lopencc",
+					"-lc++",
+					"-framework",
+					UIKit,
+					"-framework",
+					Foundation,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "$(INKORA_KEYBOARD_BUNDLE_ID)";
+				PRODUCT_NAME = InkoraKeyboard;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		00000000000000000000000F /* Build configuration list for PBXProject "Inkora" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				00000000000000000000000D /* Debug */,
+				00000000000000000000000E /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		000000000000000000000012 /* Build configuration list for PBXNativeTarget "Inkora" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000010 /* Debug */,
+				000000000000000000000011 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		000000000000000000000015 /* Build configuration list for PBXNativeTarget "InkoraKeyboard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				000000000000000000000013 /* Debug */,
+				000000000000000000000014 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 00000000000000000000001E /* Project object */;
+}

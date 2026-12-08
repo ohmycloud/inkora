@@ -4,6 +4,19 @@ Inkora is a modular monolith. The portable application core, Rime adapter and
 terminal tools remain independent of nanoui and the macOS platform adapters.
 No AppKit symbol or GUI dependency enters core.
 
+The Android adapter reaches the same core through a thread-confined C ABI and
+JNI byte arrays. Native Java views and InputMethodService own its keyboard and
+editor connection; desktop nanoui/IMK remain separate adapters. See
+[Android development](android.md) for ownership, private preparation and the
+boundary between host verification and pending Android device acceptance.
+
+The iOS UIKit keyboard extension uses a Foundation controller and the same mobile
+C ABI. It reads a bundled, build-time-compiled bootstrap profile and retains its
+own private learning directory without App Groups or Full Access. The containing
+App and extension are implemented in `ios/`; [iOS development](ios.md) records
+the boundary between cross-build/standalone runtime checks and pending installed
+keyboard acceptance.
+
 ```text
 IMK platform adapter / CLI / playground
                  |

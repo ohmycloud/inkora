@@ -1,0 +1,14 @@
+config_version: "1.0"
+schema_list:
+  - schema: inkora_pinyin
+  - schema: inkora_t9
+menu:
+  page_size: 5
+ascii_composer:
+  good_old_caps_lock: false
+  switch_key:
+    Shift_L: commit_code
+    Shift_R: commit_code
+    Control_L: noop
+    Control_R: noop
+    Caps_Lock: clear

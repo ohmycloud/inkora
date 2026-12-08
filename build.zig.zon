@@ -11,5 +11,5 @@
             .lazy = true,
         },
     },
-    .paths = .{ "build.zig", "build.zig.zon", "src", "tools", "tests", "resources", "third_party", "LICENSE", "README.md", "docs", ".zigversion", "dependencies.lock.json", "THIRD_PARTY_NOTICES.md", "AGENTS.md" },
+    .paths = .{ "build.zig", "build.zig.zon", "src", "tools", "scripts", "tests", "include", "android", "ios", "resources", "third_party", "LICENSE", "README.md", "docs", ".zigversion", "dependencies.lock.json", "THIRD_PARTY_NOTICES.md", "AGENTS.md" },
 }
