@@ -148,6 +148,7 @@ pub const Controller = struct {
     cancel_pending: bool = false,
     render_pending: bool = false,
     mode_hint: inkora.mode_hint.Hint = .{},
+    shift_gesture: key.ShiftGesture = .{},
     hint_timer_pending: bool = false,
 
     /// Attach state after IMK's designated initializer. Probe carriers exercise
@@ -234,6 +235,7 @@ pub const Controller = struct {
     fn perform(ptr: *anyopaque, action: inkora.CandidateAction) @import("inkora").CandidateDriverPerformError!void {
         const self: *Controller = @ptrCast(@alignCast(ptr));
         self.mode_hint.cancel();
+        self.shift_gesture.cancel();
         if (self.runtime.active != self or self.runtime.security.enabled() or self.failed_client) {
             self.cancel();
             return error.InputSuppressed;
@@ -257,6 +259,7 @@ pub const Controller = struct {
     /// Discard, never commit/learn, when entering secure input or losing a client.
     fn cancel(self: *Controller) void {
         self.mode_hint.cancel();
+        self.shift_gesture.cancel();
         self.view.mode_hint = null;
         self.app.clear() catch {};
         if (self.app.takeCommit() catch null) |pending| self.runtime.allocator.free(pending);
@@ -338,6 +341,7 @@ pub const Controller = struct {
         if (self.closing) return;
         self.runtime.active = self;
         self.mode_hint.cancel();
+        self.shift_gesture.cancel();
         self.failed_client = false;
         if (self.runtime.security.enabled()) self.cancel() else self.publish();
     }
@@ -370,6 +374,9 @@ pub const Controller = struct {
         if (kind != 10 and kind != 12) return false;
         const flags = objc.msg(objc.NSUInteger, event, "modifierFlags", .{});
         const code = objc.msg(u16, event, "keyCode", .{});
+        // Observe before shortcut/untranslatable early exits, so every chord
+        // disarms the gesture without retaining or inspecting client text.
+        const deferred_press = self.shift_gesture.observe(.{ .kind = if (kind == 12) .flags else .down, .code = code, .flags = flags });
         if (kind == 10 and flags & (key.Flags.command | key.Flags.option) != 0) {
             // A global capture chord must pass through without committing the
             // inline composition or dismissing the candidate panel. Modifier
@@ -390,7 +397,14 @@ pub const Controller = struct {
             if (kind == 10) self.finish();
             return false;
         };
-        const handled = self.app.processKey(.{ .code = translated.code, .modifiers = translated.modifiers }) catch |err| {
+        const shift_press = kind == 12 and (code == 0x38 or code == 0x3c) and translated.modifiers & key.release_mask == 0;
+        const handled = (if (shift_press) false else blk: {
+            // A standalone physical release delivers a fresh balanced pair.
+            // This preserves Rime's schema action without its hold deadline,
+            // direct option forcing, text replay or key-path deployment.
+            if (deferred_press) |press| _ = self.app.processKey(.{ .code = press.code, .modifiers = press.modifiers }) catch |err| break :blk err;
+            break :blk self.app.processKey(.{ .code = translated.code, .modifiers = translated.modifiers });
+        }) catch |err| {
             self.runtime.report(err);
             self.cancel();
             return false;
@@ -512,6 +526,7 @@ fn close(object: objc.Object, _: objc.SEL) callconv(.c) void {
 fn hide(object: objc.Object, _: objc.SEL) callconv(.c) void {
     if (objc.getZig(Controller, object)) |state| {
         state.mode_hint.cancel();
+        state.shift_gesture.cancel();
         state.view.mode_hint = null;
         if (state.runtime.active == state) state.runtime.panel.?.hide();
     }

@@ -108,8 +108,13 @@ an inventory is not redistribution approval.
 
 The production controller shows the current `中文` / `English` mode next to the
 caret while Shift is held. Releasing Shift retains the actual resulting mode for
-800 ms. The engine's configured tap/chord behavior still determines switching;
-the indicator never forces a toggle or inserts its label into the document.
+800 ms. A standalone physical Shift release sends a balanced press/release pair
+through core, so holding Shift longer than pinned Rime's 500 ms tap deadline
+still applies the schema's configured action. Any intervening key, modifier
+chord, client change, palette hiding or protected-input interruption disarms
+that gesture. Both Shift keys together also disarm it. The indicator reads the
+actual engine option; it never forces a toggle or inserts its label into the
+document.
 Bootstrap 0.1.1 explicitly binds both Shift keys to Rime's `commit_code`; Ice's
 pinned configuration is unchanged. Normal typing, shortcuts, client changes,
 palette hiding and protected-input interruption dismiss the presentation.
@@ -133,9 +138,14 @@ Offscreen tests cover both modes, light/dark rendering, candidate coexistence an
 empty-state dismissal. The production IMK fixture checks actual left/right Shift
 switching, the engine option, no document insertion, fixed geometry, renewed
 expiry, uppercase chords, secure/focus dismissal and delayed callbacks after
-close. The user separately accepted physical Zed status display, automatic
-dismissal and Chinese/English switching on 2026-12-04. Other client/display
-environments remain outside that bounded observation.
+close. The 2026-12-15 regression also holds left Shift for 650 ms and right Shift
+for 1.1 seconds, checks recovery in both directions, and verifies that a held
+Shift still commits composition exactly once according to `commit_code`.
+Overlap, duplicate/orphan release, shortcut and interruption cases must not
+toggle either client. These are private native fixtures; installed physical
+long-hold acceptance remains Pending. The user separately accepted physical Zed
+status display, automatic dismissal and Chinese/English switching on 2026-12-04.
+Other client/display environments remain outside that bounded observation.
 
 ```sh
 zig build ui-playground

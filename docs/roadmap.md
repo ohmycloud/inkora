@@ -1141,6 +1141,29 @@ and bounded verification on the same host.
   caret status, release dismisses it automatically and tapping switches Chinese/
   English normally. This accepts the reported Zed behavior, not every app/display.
 
+- Implemented (2026-12-15, held Shift recovery): pinned librime 1.18.0 expires
+  modifier taps after 500 ms. A per-client pure physical gesture now defers the
+  backend Shift press until a standalone release, then sends a balanced pair
+  through core. Long holds retain the schema's existing action without forcing
+  `ascii_mode`. Typing, modifier chords, overlapping Shift keys, focus changes,
+  protected input, candidate actions and palette hiding disarm the gesture.
+  Actual-mode status, native lifetime guards and pinned Ice bindings are retained.
+- Build Verified (held Shift correction): Zig 0.17.1 formatting and default
+  Debug/ReleaseSafe builds pass, each completing 30/30 steps. The separate
+  ReleaseSafe IMK/bundle gate passes 39/39 steps; the signed developer bundle is
+  available at `zig-out/shift-hold-safe/Inkora.app` and passes deep/strict
+  signature verification.
+- Test Verified (held Shift regression): the real-Rime native fixture failed
+  before the correction when releasing left Shift after 650 ms in English.
+  After correction, 650 ms left and 1.1 second right holds switch modes in both
+  directions; composition follows `commit_code` exactly once and Chinese input
+  recovers. Chords, overlapping keys, duplicate/orphan releases, two clients and
+  protected/focus/palette interruption also pass. Core/UI/bootstrap integration,
+  Rime/IMK probes, bundle verification and mock/real native panel checks pass.
+  Native panel diagnostics again observed zero extra frames in 250 ms. Evidence
+  is retained in `.zig-cache/shift-hold-*.log`; installed physical long-hold
+  acceptance remains Pending. The installed app has not been replaced.
+
 - Real P95 timing and memory measurements; do not present design targets as data.
 - Native heap analysis, Unicode boundaries, multiple displays and app compatibility.
 - Bundle librime/transitive dependencies, full license inventory, signing and
@@ -1403,6 +1426,9 @@ zig build test test-ui test-integration rime-probe --summary all
 zig build imk-probe --summary all
 zig build test test-ui imk-probe verify-bundle --summary all
 zig build imk-probe verify-bundle -Doptimize=safe --prefix zig-out/safe --summary all
+zig build test test-ui test-integration rime-probe imk-probe verify-bundle --summary all
+zig build -Doptimize=safe --prefix zig-out/shift-hold-safe --summary all
+zig build imk-probe verify-bundle -Doptimize=safe --prefix zig-out/shift-hold-safe --summary all
 zig build imk-client-probe -- --timeout 180
 zig build imk-client-probe -- --click-and-continue --timeout 300
 zig build imk-client-probe -- --switch-clients --timeout 300

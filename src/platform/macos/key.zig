@@ -14,6 +14,38 @@ pub const Kind = enum { down, up, flags };
 pub const Event = struct { kind: Kind, code: u16, flags: u64, text: []const u8 = "" };
 pub const Key = struct { code: c_int, modifiers: c_int };
 
+/// Per-client physical Shift gesture, with no native objects or input text.
+/// Defer the backend press until a standalone release: pinned Rime expires a
+/// modifier tap after 500 ms. Chords retain their normal modifier masks and
+/// never receive this pair. Rime still applies the schema's own Shift binding.
+pub const ShiftGesture = struct {
+    held: u2 = 0,
+    pending: ?c_int = null,
+
+    pub fn cancel(self: *ShiftGesture) void {
+        self.* = .{};
+    }
+
+    pub fn observe(self: *ShiftGesture, event: Event) ?Key {
+        if (event.kind != .flags or (event.code != 0x38 and event.code != 0x3c)) {
+            self.pending = null;
+            return null;
+        }
+        const translated = translate(event).?;
+        const side: u2 = if (event.code == 0x38) 1 else 2;
+        const standalone = event.flags & (Flags.control | Flags.option | Flags.command) == 0;
+        if (translated.modifiers & release_mask == 0) {
+            self.pending = if (self.held == 0 and standalone) translated.code else null;
+            self.held |= side;
+            return null;
+        }
+        const paired = self.held == side and self.pending == translated.code and standalone;
+        self.held &= ~side;
+        self.pending = null;
+        return if (paired) .{ .code = translated.code, .modifiers = (translated.modifiers & ~release_mask) | 1 } else null;
+    }
+};
+
 pub fn modifiers(flags: u64) c_int {
     var result: c_int = 0;
     if (flags & Flags.shift != 0) result |= 1;
@@ -101,4 +133,52 @@ test "F4 private-use native text reaches the Rime switcher as a function key" {
     const up = translate(.{ .kind = .up, .code = 0x76, .flags = Flags.shift, .text = "\u{f707}" }).?;
     try std.testing.expectEqual(@as(c_int, 0xffc1), up.code);
     try std.testing.expectEqual(release_mask | 1, up.modifiers);
+}
+
+test "standalone Shift defers one balanced backend pair until either side releases" {
+    for ([_]u16{ 0x38, 0x3c }) |code| {
+        var gesture: ShiftGesture = .{};
+        const device: u64 = if (code == 0x38) 2 else 4;
+        try std.testing.expect(gesture.observe(.{ .kind = .flags, .code = code, .flags = Flags.shift | device }) == null);
+        // There is no clock/deadline: a held key retains the same gesture.
+        const press = gesture.observe(.{ .kind = .flags, .code = code, .flags = 0 }).?;
+        try std.testing.expectEqual(@as(c_int, if (code == 0x38) 0xffe1 else 0xffe2), press.code);
+        try std.testing.expectEqual(@as(c_int, 1), press.modifiers);
+        try std.testing.expect(gesture.observe(.{ .kind = .flags, .code = code, .flags = 0 }) == null);
+    }
+}
+
+test "typing, other modifiers and interruption disarm standalone Shift" {
+    const interruptions = [_]Event{
+        .{ .kind = .down, .code = 0, .flags = Flags.shift, .text = "A" },
+        .{ .kind = .down, .code = 0x7a, .flags = Flags.shift },
+        .{ .kind = .flags, .code = 0x37, .flags = Flags.shift | Flags.command },
+        .{ .kind = .flags, .code = 0x3b, .flags = Flags.shift | Flags.control },
+        .{ .kind = .flags, .code = 0x3a, .flags = Flags.shift | Flags.option },
+    };
+    for (interruptions) |event| {
+        var gesture: ShiftGesture = .{};
+        _ = gesture.observe(.{ .kind = .flags, .code = 0x38, .flags = Flags.shift | 2 });
+        try std.testing.expect(gesture.observe(event) == null);
+        try std.testing.expect(gesture.observe(.{ .kind = .flags, .code = 0x38, .flags = 0 }) == null);
+    }
+    var gesture: ShiftGesture = .{};
+    _ = gesture.observe(.{ .kind = .flags, .code = 0x38, .flags = Flags.shift | 2 });
+    gesture.cancel(); // Focus loss, protected input, UI action or palette hiding.
+    try std.testing.expect(gesture.observe(.{ .kind = .flags, .code = 0x38, .flags = 0 }) == null);
+    _ = gesture.observe(.{ .kind = .flags, .code = 0x38, .flags = Flags.shift | Flags.control | 2 });
+    try std.testing.expect(gesture.observe(.{ .kind = .flags, .code = 0x38, .flags = 0 }) == null);
+}
+
+test "overlapping Shift keys never toggle and clients retain independent gestures" {
+    var first: ShiftGesture = .{};
+    var second: ShiftGesture = .{};
+    _ = first.observe(.{ .kind = .flags, .code = 0x38, .flags = Flags.shift | 2 });
+    _ = first.observe(.{ .kind = .flags, .code = 0x3c, .flags = Flags.shift | 6 });
+    try std.testing.expect(first.observe(.{ .kind = .flags, .code = 0x38, .flags = Flags.shift | 4 }) == null);
+    _ = second.observe(.{ .kind = .flags, .code = 0x38, .flags = Flags.shift | 2 });
+    try std.testing.expect(second.observe(.{ .kind = .flags, .code = 0x38, .flags = 0 }) != null);
+    try std.testing.expect(first.observe(.{ .kind = .flags, .code = 0x3c, .flags = 0 }) == null);
+    _ = first.observe(.{ .kind = .flags, .code = 0x3c, .flags = Flags.shift | 4 });
+    try std.testing.expect(first.observe(.{ .kind = .flags, .code = 0x3c, .flags = 0 }) != null);
 }

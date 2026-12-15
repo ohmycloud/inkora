@@ -150,6 +150,97 @@ fn secure(ptr: ?*anyopaque) bool {
     return @as(*bool, @ptrCast(@alignCast(ptr.?))).*;
 }
 
+fn checkHeldShift(runtime: *imk.Runtime, allocator: std.mem.Allocator, sensitive: *bool) !void {
+    var fixture: Fixture = undefined;
+    fixture.init(allocator, 94);
+    defer fixture.deinit();
+    const controller = try create(runtime, fixture.object);
+    defer destroy(controller);
+    activate(controller, fixture.object);
+    _ = try event(controller, fixture.object, 0x38, "", imk.key.Flags.shift | 2, 12);
+    _ = try event(controller, fixture.object, 0x38, "", 0, 12);
+    try require(try state(controller).app.isAsciiMode());
+    _ = try event(controller, fixture.object, 0x38, "", imk.key.Flags.shift | 2, 12);
+    nanoui.runFor(0.65); // Beyond pinned Rime's 500 ms modifier-tap deadline.
+    try require(state(controller).mode_hint.visible and state(controller).mode_hint.mode == .english);
+    _ = try event(controller, fixture.object, 0x38, "", 0, 12);
+    try require(!try state(controller).app.isAsciiMode());
+    try require(state(controller).mode_hint.mode == .chinese);
+    try require(fixture.marked.len == 0 and fixture.commits == 0);
+
+    _ = try event(controller, fixture.object, 0x3c, "", imk.key.Flags.shift | 4, 12);
+    nanoui.runFor(1.1);
+    _ = try event(controller, fixture.object, 0x3c, "", 0, 12);
+    try require(try state(controller).app.isAsciiMode());
+    try require(state(controller).mode_hint.mode == .english);
+
+    // Shift+letter and Shift+Command must retain ASCII/shortcut semantics.
+    _ = try event(controller, fixture.object, 0x38, "", imk.key.Flags.shift | 2, 12);
+    try require(!try event(controller, fixture.object, 0, "A", imk.key.Flags.shift, 10));
+    _ = try event(controller, fixture.object, 0x38, "", 0, 12);
+    try require(try state(controller).app.isAsciiMode());
+    _ = try event(controller, fixture.object, 0x38, "", imk.key.Flags.shift | 2, 12);
+    _ = try event(controller, fixture.object, 0x37, "", imk.key.Flags.shift | imk.key.Flags.command | 10, 12);
+    try require(!try event(controller, fixture.object, 0, "A", imk.key.Flags.shift | imk.key.Flags.command, 10));
+    _ = try event(controller, fixture.object, 0x37, "", imk.key.Flags.shift | 2, 12);
+    _ = try event(controller, fixture.object, 0x38, "", 0, 12);
+    try require(try state(controller).app.isAsciiMode());
+
+    // Neither releasing an overlap nor a duplicate release may toggle modes.
+    _ = try event(controller, fixture.object, 0x38, "", imk.key.Flags.shift | 2, 12);
+    _ = try event(controller, fixture.object, 0x3c, "", imk.key.Flags.shift | 6, 12);
+    _ = try event(controller, fixture.object, 0x38, "", imk.key.Flags.shift | 4, 12);
+    _ = try event(controller, fixture.object, 0x3c, "", 0, 12);
+    _ = try event(controller, fixture.object, 0x3c, "", 0, 12);
+    try require(try state(controller).app.isAsciiMode());
+    try require(fixture.marked.len == 0 and fixture.commits == 0);
+    _ = try event(controller, fixture.object, 0x38, "", imk.key.Flags.shift | 2, 12);
+    _ = try event(controller, fixture.object, 0x38, "", 0, 12);
+    try require(!try state(controller).app.isAsciiMode());
+
+    // The schema's commit_code action still commits the composition once.
+    try compose(controller, fixture.object, "nihao");
+    _ = try event(controller, fixture.object, 0x38, "", imk.key.Flags.shift | 2, 12);
+    nanoui.runFor(0.65);
+    _ = try event(controller, fixture.object, 0x38, "", 0, 12);
+    try require(try state(controller).app.isAsciiMode());
+    try require(fixture.commits == 1 and std.mem.eql(u8, fixture.committed, "nihao"));
+    _ = try event(controller, fixture.object, 0x38, "", imk.key.Flags.shift | 2, 12);
+    nanoui.runFor(0.65);
+    _ = try event(controller, fixture.object, 0x38, "", 0, 12);
+    try require(!try state(controller).app.isAsciiMode());
+    try compose(controller, fixture.object, "nihao");
+    try require(try event(controller, fixture.object, 0x31, " ", 0, 10));
+    try require(fixture.commits == 2 and std.mem.eql(u8, fixture.committed, "你好"));
+
+    var other: Fixture = undefined;
+    other.init(allocator, 95);
+    defer other.deinit();
+    const other_controller = try create(runtime, other.object);
+    defer destroy(other_controller);
+    _ = try event(controller, fixture.object, 0x38, "", imk.key.Flags.shift | 2, 12);
+    activate(other_controller, other.object);
+    _ = try event(other_controller, other.object, 0x38, "", 0, 12);
+    try require(!try state(other_controller).app.isAsciiMode());
+    activate(controller, fixture.object);
+    _ = try event(controller, fixture.object, 0x38, "", 0, 12);
+    try require(!try state(controller).app.isAsciiMode());
+
+    _ = try event(controller, fixture.object, 0x38, "", imk.key.Flags.shift | 2, 12);
+    sensitive.* = true;
+    const before_secure = state(controller).processed_keys;
+    _ = try event(controller, fixture.object, 0x38, "", 0, 12);
+    try require(state(controller).processed_keys == before_secure);
+    sensitive.* = false;
+    _ = try event(controller, fixture.object, 0x38, "", 0, 12);
+    try require(!try state(controller).app.isAsciiMode());
+    _ = try event(controller, fixture.object, 0x38, "", imk.key.Flags.shift | 2, 12);
+    objc.msg(void, controller, "hidePalettes", .{});
+    _ = try event(controller, fixture.object, 0x38, "", 0, 12);
+    try require(!try state(controller).app.isAsciiMode());
+    try require(fixture.marked.len == 0 and fixture.commits == 2 and other.commits == 0);
+}
+
 fn checkBootstrapPunctuation(runtime: *imk.Runtime, allocator: std.mem.Allocator) !void {
     var fixture: Fixture = undefined;
     fixture.init(allocator, 91);
@@ -417,6 +508,7 @@ pub fn main(init: std.process.Init) !void {
         return error.DuplicateServerAccepted;
     } else |err| try require(err == error.ServerEndpointOccupied);
     try require(imk.ownsEndpoint(imk.probe_server));
+    try checkHeldShift(&runtime, allocator, &sensitive);
     try checkBootstrapPunctuation(&runtime, allocator);
     try checkKeyboardPaging(&runtime, allocator);
     try checkCompositionCapture(&runtime, allocator, &sensitive);
