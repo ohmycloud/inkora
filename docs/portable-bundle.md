@@ -58,8 +58,10 @@ unless an actual load command requires them. The source and destination hashes,
 excluded plugin candidates, architecture and remaining release gates are recorded
 in `manifest.json`; `inventory.json` contains the resulting static graph.
 Only `default.yaml`, `inkora_pinyin.schema.yaml` and the accepted
-`pinyin_simp.dict.yaml` may appear in the shared-data directory. Ice shared data
-and its Lua/plugin feature matrix remain outside this artifact's acceptance.
+`pinyin_simp.dict.yaml` may appear in the bootstrap shared-data directory.
+Prepared Ice data in the separate `Resources/ice` directory is retained and
+recorded in the manifest. Its public redistribution review and portable
+Lua/plugin feature matrix remain Pending; inclusion is not runtime acceptance.
 
 ## Runtime verification
 
@@ -72,7 +74,7 @@ artifact to `Relocated With Spaces/Inkora Test.app`, then repeats all three:
    bootstrap conversion in a private guarded Rime workspace, initializes nanoui,
    and verifies ownership of the dedicated diagnostic Mach endpoint. The carrier
    never uses the production endpoint or selects an input source.
-3. The actual staged settings executable renders its seven native pages and
+3. The actual staged settings executable renders its eight native pages and
    checks clean draft/window teardown against a dedicated bootstrap configuration.
    The configuration is checked byte-for-byte afterward.
 

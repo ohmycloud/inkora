@@ -16,6 +16,7 @@ pub const Config = struct {
     /// Borrowed only during initialize. Modules must already be provided by the
     /// installed librime runtime; this does not load code from arbitrary paths.
     required_modules: []const [:0]const u8 = &.{},
+    customization: ?@import("../../data/customization.zig").Settings = null,
 };
 
 pub const RimeEngine = struct {
@@ -55,6 +56,14 @@ pub const RimeEngine = struct {
             return if (err == error.WouldBlock) error.WorkspaceInUse else error.WorkspaceUnavailable;
         };
         errdefer guard.deinit();
+        if (config.customization) |settings| @import("../../data/customization.zig").apply(allocator, &guard, shared, settings) catch |err| {
+            return switch (err) {
+                error.OutOfMemory => error.OutOfMemory,
+                error.CustomizationConflict => error.CustomizationConflict,
+                error.DictionaryNotInstalled => error.DictionaryNotInstalled,
+                else => error.CustomizationFailed,
+            };
+        };
         var traits = abi.initStruct(c.RimeTraits);
         traits.shared_data_dir = shared;
         traits.user_data_dir = user;

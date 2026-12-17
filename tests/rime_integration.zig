@@ -3,6 +3,53 @@ const inkora = @import("inkora");
 const testing = std.testing;
 const Client = inkora.App(inkora.RimeEngine);
 
+test "each fuzzy sound accepts its derived spelling and resets to standard spelling" {
+    const cases = [_]struct { settings: inkora.fuzzy.Settings, input: []const u8, expected: []const u8 }{
+        .{ .settings = .{ .retroflex_to_flat = true }, .input = "zi", .expected = "知" },
+        .{ .settings = .{ .flat_to_retroflex = true }, .input = "zhi", .expected = "资" },
+        .{ .settings = .{ .n_to_l = true }, .input = "li", .expected = "你" },
+        .{ .settings = .{ .l_to_n = true }, .input = "ni", .expected = "里" },
+        .{ .settings = .{ .f_to_h = true }, .input = "han", .expected = "反" },
+        .{ .settings = .{ .h_to_f = true }, .input = "fan", .expected = "汉" },
+        .{ .settings = .{ .en_eng = true }, .input = "cen", .expected = "层" },
+        .{ .settings = .{ .an_ang = true }, .input = "shan", .expected = "上" },
+    };
+    const shared = try std.Io.Dir.cwd().realPathFileAlloc(testing.io, "resources/schemas", testing.allocator);
+    defer testing.allocator.free(shared);
+    for (cases) |case| {
+        var temp = testing.tmpDir(.{});
+        defer temp.cleanup();
+        const user = try temp.dir.realPathFileAlloc(testing.io, ".", testing.allocator);
+        defer testing.allocator.free(user);
+        var settings: inkora.customization.Settings = .{ .profile = .bootstrap, .fuzzy = case.settings };
+        for (0..2) |phase| {
+            if (phase == 1) settings.fuzzy = .{};
+            var engine = try inkora.RimeEngine.initialize(testing.allocator, .{ .io = testing.io, .shared_data_dir = shared, .user_data_dir = user, .customization = settings });
+            defer engine.deinitialize();
+            try engine.deploy();
+            var client = try Client.init(&engine, "inkora_pinyin");
+            defer client.deinit();
+            const found = try fuzzyCandidate(&client, case.input, case.expected);
+            if (found != (phase == 0)) std.debug.print("Fuzzy fixture {s}, enabled={any}\n", .{ case.input, phase == 0 });
+            try testing.expectEqual(phase == 0, found);
+            try testing.expect(try fuzzyCandidate(&client, "nihao", "你好"));
+        }
+    }
+}
+
+fn fuzzyCandidate(client: *Client, input: []const u8, expected: []const u8) !bool {
+    try client.clear();
+    try client.typePinyin(input);
+    for (0..50) |_| {
+        var context = try client.context();
+        defer context.deinit();
+        for (context.candidates) |candidate| if (std.mem.eql(u8, expected, candidate.text)) return true;
+        if (context.is_last_page or context.candidates.len == 0) return false;
+        _ = try client.changePage(.next);
+    }
+    return false;
+}
+
 test "real deployment, independent sessions, editing, paging, commits and runtime lifecycle" {
     var temp = testing.tmpDir(.{});
     defer temp.cleanup();

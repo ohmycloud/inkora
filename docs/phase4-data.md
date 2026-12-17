@@ -1,8 +1,8 @@
 # Phase 4: isolated Rime Ice data
 
 Phase 3's six-application baseline was accepted on 2026-12-04. Phase 4's
-engine/data development gate is implemented and verified; Phase 5 preferences
-is current. Ice preparation, offline phrase import, learning maintenance and versioned IME startup
+engine/data development gate and Phase 5 preferences are implemented and verified;
+Phase 6 performance/release work is current. Ice preparation, offline phrase import, learning maintenance and versioned IME startup
 configuration are implemented. Ice has its own Inkora workspace; neither
 preparation nor configuration generation changes another input method's data.
 
@@ -22,8 +22,10 @@ zig build rime-probe -- --profile ice --schema double_pinyin_flypy
 ```
 
 `prepare-ice` performs no network requests. It copies 42 unchanged upstream
-files (49,787,804 bytes) into `.zig-cache/inkora-ice-927e1cf1d3eeb9b-v3`,
-checking every SHA-256 against `src/data/ice_manifest.zig`. The selected closure
+files (49,787,804 bytes) into `.zig-cache/inkora-ice-927e1cf1d3eeb9b-v4`,
+checking every SHA-256 against `src/data/ice_manifest.zig`. Existing v3
+directories remain accepted without rewriting their provenance.
+The selected closure
 includes full pinyin, Flypy, their English/radical dictionaries, default presets,
 symbols, Emoji/OpenCC data, active Lua scripts, the lunar database, LICENSE and
 Credits. The optional `cold_word_drop` logger and `debuger.lua` are not included.
@@ -40,8 +42,10 @@ directory. A failure preserves its own staging data for inspection. A repeated
 run verifies an existing cache instead of overwriting it. `--dest PATH` supports
 an alternative new destination; pass it as `--shared-data PATH` to Ice CLI tools.
 
-Ordinary builds do not fetch or prepare Ice, and the default app bundle still
-contains only the bootstrap dictionary. Ice profile startup verifies all source
+Ordinary builds do not fetch or prepare Ice. Since the explicit 2026-12-17 request,
+the developer app bundle copies the prepared Ice data as well as bootstrap;
+public redistribution review remains Pending. See [package ownership](dictionaries.md).
+Ice profile startup verifies all source
 hashes before creating its private user workspace. A missing, partial or modified
 cache fails explicitly, as do extra files, unexpected directories and symlinks.
 These hashes identify reviewed bytes; they are not a
@@ -116,13 +120,14 @@ performed in the key handling path.
 ## IME startup configuration
 
 Normal service startup loads `~/Library/Application Support/Inkora/ime.json`.
-An absent file keeps the bundled bootstrap profile. Version 1, 2 and 3 JSON select
-`bootstrap` or `ice`, the schema, an absolute prepared shared-data path, and
+An absent file keeps the bundled bootstrap profile. Versions 1 through 4 select
+`bootstrap` or `ice`, the schema, a shared-data source, and
 per-client defaults for traditional characters, Emoji and ASCII mode. Ice
 supports `rime_ice` and `double_pinyin_flypy`; bootstrap supports only
 `inkora_pinyin` and rejects the unavailable traditional conversion setting.
 Configuration is read on restart, not on each key. The native preferences
-companion writes version 3 with candidate appearance/palette settings and a previous-file
+companion writes version 4 with candidate appearance/palette settings, fuzzy
+sounds, optional packages and a previous-file
 backup; it does not live-apply changes to the service. See
 [preferences persistence](phase5-preferences.md#persistence-and-ownership).
 

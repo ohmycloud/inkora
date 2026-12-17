@@ -43,6 +43,13 @@ pub fn main(init: std.process.Init) !void {
     const resources = objc.fromNSString(objc.msg(?objc.Object, bundle, "resourcePath", .{}));
     const shared = try std.fs.path.join(init.gpa, &.{ resources, "schemas" });
     defer init.gpa.free(shared);
+    if (check) {
+        const ice_path = try std.fs.path.join(init.gpa, &.{ resources, "ice" });
+        defer init.gpa.free(ice_path);
+        var data = try std.Io.Dir.cwd().openDir(init.io, ice_path, .{ .follow_symlinks = false });
+        defer data.close(init.io);
+        try inkora.ice.verify(init.gpa, init.io, data);
+    }
     const default_config = if (!check and config_path == null) blk: {
         const home_dir = init.environ_map.get("HOME") orelse return error.HomeDirectoryMissing;
         break :blk try std.fs.path.join(init.arena.allocator(), &.{ home_dir, "Library", "Application Support", "Inkora", "ime.json" });
@@ -59,7 +66,9 @@ pub fn main(init: std.process.Init) !void {
     // Explicit diagnostic paths must exist; ordinary absence means defaults.
     if (config_path != null and loaded == null) return error.ConfigurationUnavailable;
     const selected: inkora.ime_config.Config = if (loaded) |parsed| parsed.value else .{};
-    var started = try inkora.Started.open(init, selected, shared, check, options.user_data, options.deploy);
+    const download_root = if (config_path orelse default_config) |path| try std.fs.path.join(init.gpa, &.{ std.fs.path.dirname(path).?, "dictionaries" }) else null;
+    defer if (download_root) |path| init.gpa.free(path);
+    var started = try inkora.Started.openWithPackages(init, selected, shared, check, options.user_data, options.deploy, download_root);
     defer started.deinit();
     if (started.fallback_reason) |reason| try reportFallback(init.io, reason);
     if (check) try started.checkFixture();

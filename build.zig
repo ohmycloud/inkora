@@ -215,6 +215,13 @@ pub fn build(b: *std.Build) void {
     run_phrases.has_side_effects = true;
     b.step("phrases", "Validate or explicitly import private phrase tables with an offline backup").dependOn(&run_phrases.step);
 
+    const dictionaries = executable(b, inkora, target, optimize, "inkora-dictionaries", "tools/dictionaries.zig");
+    b.installArtifact(dictionaries);
+    const run_dictionaries = b.addRunArtifact(dictionaries);
+    run_dictionaries.addPassthruArgs();
+    run_dictionaries.has_side_effects = true;
+    b.step("dictionaries", "List pinned optional dictionaries or explicitly download one with --download ID").dependOn(&run_dictionaries.step);
+
     const ice_check = executable(b, inkora, target, optimize, "inkora-ice-check", "tools/ice_check.zig");
     b.installArtifact(ice_check);
     const run_ice_check = b.addRunArtifact(ice_check);
@@ -248,6 +255,17 @@ pub fn build(b: *std.Build) void {
     }) });
     b.step("test-ice", "Verify prepared Ice data with real full/Flypy, Lua, options and private phrases").dependOn(&b.addRunArtifact(ice_integration).step);
 
+    const dictionary_tests = b.addTest(.{ .root_module = b.createModule(.{
+        .root_source_file = b.path("tests/dictionaries_integration.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{.{ .name = "inkora", .module = inkora }},
+    }) });
+    const dictionary_fixtures = b.addOptions();
+    dictionary_fixtures.addOption([]const u8, "root", b.option([]const u8, "dictionary-store", "Verified optional dictionary fixture store for test-dictionaries") orelse ".zig-cache/inkora-dictionary-fixtures");
+    dictionary_tests.root_module.addOptions("dictionary_fixtures", dictionary_fixtures);
+    b.step("test-dictionaries", "Verify explicitly downloaded packages, enable/disable and tamper refusal in private runtimes").dependOn(&b.addRunArtifact(dictionary_tests).step);
+
     if (target.result.os.tag == .macos) {
         const dependency = b.lazyDependency("nanoui", .{ .target = target, .optimize = optimize }) orelse return;
         const nanoui = dependency.module("nanoui");
@@ -257,6 +275,22 @@ pub fn build(b: *std.Build) void {
             .optimize = optimize,
             .imports = &.{ .{ .name = "inkora", .module = inkora }, .{ .name = "nanoui", .module = nanoui } },
         });
+        ui_module.addAnonymousImport("brand_icon", .{ .root_source_file = b.path("resources/branding/wenxin/app-icon-256.png") });
+        const build_info = b.addOptions();
+        build_info.addOption([]const u8, "version", plistString("CFBundleShortVersionString"));
+        build_info.addOption([]const u8, "build_number", plistString("CFBundleVersion"));
+        const revision = switch (b.runFallible(&.{ "git", "describe", "--always", "--dirty" }, .{ .stderr_behavior = .ignore })) {
+            .success => |value| std.mem.trim(u8, value, "\r\n"),
+            else => "unknown",
+        };
+        const source_date = switch (b.runFallible(&.{ "git", "show", "-s", "--format=%cs", "HEAD" }, .{ .stderr_behavior = .ignore })) {
+            .success => |value| std.mem.trim(u8, value, "\r\n"),
+            else => "unknown",
+        };
+        build_info.addOption([]const u8, "revision", revision);
+        build_info.addOption([]const u8, "source_date", source_date);
+        build_info.addOption([]const u8, "mode", @tagName(optimize));
+        ui_module.addOptions("build_info", build_info);
         const panel = b.createModule(.{
             .root_source_file = b.path("src/platform/macos/panel.zig"),
             .target = target,
@@ -372,8 +406,12 @@ pub fn build(b: *std.Build) void {
             bundle_files.dependOn(&b.addInstallFile(b.path("resources/macos/InfoPlist.strings"), b.fmt("Inkora.app/Contents/Resources/{s}.lproj/InfoPlist.strings", .{locale})).step);
         }
         bundle_files.dependOn(&b.addInstallDirectory(.{ .source_dir = b.path("resources/schemas"), .install_dir = .prefix, .install_subdir = "Inkora.app/Contents/Resources/schemas" }).step);
+        // Explicitly prepared, hash-verified Ice bytes are bundled offline.
+        // Builds never download a dictionary or modify an installed input source.
+        bundle_files.dependOn(&b.addInstallDirectory(.{ .source_dir = b.path(@import("src/data/ice.zig").cache_path), .install_dir = .prefix, .install_subdir = "Inkora.app/Contents/Resources/ice" }).step);
         bundle_files.dependOn(&b.addInstallDirectory(.{ .source_dir = b.path("resources/themes"), .install_dir = .prefix, .install_subdir = "Inkora.app/Contents/Resources/themes" }).step);
         bundle_files.dependOn(&b.addInstallDirectory(.{ .source_dir = b.path("third_party/licenses"), .install_dir = .prefix, .install_subdir = "Inkora.app/Contents/Resources/licenses" }).step);
+        bundle_files.dependOn(&b.addInstallFile(b.path("LICENSE"), "Inkora.app/Contents/Resources/licenses/Inkora-MIT.txt").step);
         const bundle_path: std.Build.LazyPath = .{ .relative = .{ .base = .install_prefix, .sub_path = "Inkora.app" } };
         const sign = b.addSystemCommand(&.{ "/usr/bin/codesign", "--force", "--sign", "-" });
         sign.addDirectoryArg(bundle_path);
@@ -431,7 +469,23 @@ pub fn build(b: *std.Build) void {
         install_ime.addPassthruArgs();
         install_ime.has_side_effects = true;
         b.step("install-ime", "Explicit opt-in only: -- --dry-run or -- --confirm-install; refuses overwrites").dependOn(&install_ime.step);
+        const restarter = executable(b, inkora, target, optimize, "inkora-restart", "tools/restart_ime.zig");
+        restarter.root_module.addImport("nanoui", nanoui);
+        restarter.root_module.addImport("inkora_imk", imk);
+        b.installArtifact(restarter);
+        const restart_ime = b.addRunArtifact(restarter);
+        restart_ime.addPassthruArgs();
+        restart_ime.has_side_effects = true;
+        b.step("restart-ime", "Restart the installed user service only; optional -- --dry-run or --timeout SECONDS").dependOn(&restart_ime.step);
     }
+}
+
+fn plistString(comptime key: []const u8) []const u8 {
+    const bytes = @embedFile("resources/macos/Preferences.plist");
+    const token = "<key>" ++ key ++ "</key><string>";
+    const begin = (std.mem.indexOf(u8, bytes, token) orelse @panic("Missing bundle metadata")) + token.len;
+    const end = std.mem.indexOfScalarPos(u8, bytes, begin, '<') orelse @panic("Invalid bundle metadata");
+    return bytes[begin..end];
 }
 
 fn executable(b: *std.Build, inkora: *std.Build.Module, target: std.Build.ResolvedTarget, optimize: std.builtin.Optimize, name: []const u8, path: []const u8) *std.Build.Step.Compile {

@@ -1,0 +1,24 @@
+Inkora developer application notices
+
+Inkora original source: MIT; see Inkora-MIT.txt and
+https://github.com/ohmycloud/inkora
+
+Rime Ice: pinned revision 927e1cf1d3eeb9bf4be85e3f684dba4dd485b6f6.
+The local developer application includes 42 unchanged upstream files and
+isolated compatibility adapters. Ice's LICENSE and others/docs/Credits.md
+are retained under Resources/ice. Original dictionary/source notices remain
+in their files. See rime-ice-GPL-3.0.txt and https://github.com/iDvel/rime-ice.
+
+Optional downloads are not preinstalled. Each pinned package retains its
+original dictionary bytes, upstream GPL-3.0 LICENSE and SOURCE.json provenance
+under Inkora/dictionaries. White Frost vocabulary comes from
+https://github.com/gaboolic/rime-frost, revision
+28f189bfb922fc8d9d6a1ab7d43a6f97d1311fab. Loading a vocabulary does not install
+or select another system input source.
+
+librime: BSD-3-Clause. librime-lua: BSD-3-Clause. nanoui: MIT.
+Bootstrap pinyin_simp: Apache-2.0. Adapted Squirrel palettes: GPL-3.0.
+Their retained license texts are adjacent to this notice. Native binary
+dependencies can have additional licenses; the complete public distribution,
+corresponding-source and data-source review remains Pending. A local developer
+bundle or a hash-verified download is not redistribution approval.

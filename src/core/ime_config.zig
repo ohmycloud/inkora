@@ -34,13 +34,15 @@ pub const SessionDefaults = struct {
 /// Versioned startup configuration. Parsed strings belong to std.json.Parsed;
 /// resolved paths are copied by startup before the parsed configuration expires.
 pub const Config = struct {
-    version: u32 = 3,
+    version: u32 = 4,
     profile: Profile = .bootstrap,
     schema: ?Schema = null,
     shared_data: ?[]const u8 = null,
     defaults: SessionDefaults = .{},
     fallback_to_bootstrap: bool = true,
     candidate: CandidateSettings = .{},
+    fuzzy: @import("fuzzy.zig").Settings = .{},
+    dictionaries: @import("../data/dictionaries.zig").Selection = .{},
 
     pub fn schemaId(self: Config) [:0]const u8 {
         const selected: Schema = self.schema orelse if (self.profile == .ice) .rime_ice else .inkora_pinyin;
@@ -48,7 +50,7 @@ pub const Config = struct {
     }
 
     pub fn validate(self: Config) !void {
-        if (self.version < 1 or self.version > 3) return error.UnsupportedConfigurationVersion;
+        if (self.version < 1 or self.version > 4) return error.UnsupportedConfigurationVersion;
         try self.candidate.validate();
         const schema = self.schemaId();
         switch (self.profile) {
@@ -59,8 +61,8 @@ pub const Config = struct {
             },
             .ice => {
                 if (std.mem.eql(u8, schema, "inkora_pinyin")) return error.InvalidProfileConfiguration;
-                const path = self.shared_data orelse return error.IceDataPathRequired;
-                if (!std.fs.path.isAbsolute(path) or std.mem.indexOfScalar(u8, path, 0) != null)
+                // Null selects verified data inside the application bundle.
+                if (self.shared_data) |path| if (!std.fs.path.isAbsolute(path) or std.mem.indexOfScalar(u8, path, 0) != null)
                     return error.InvalidPath;
             },
         }
@@ -108,11 +110,11 @@ test "IME configuration validates profiles, schema identity, versions and paths"
     try testing.expectEqualStrings("inkora_pinyin", (Config{}).schemaId());
     try testing.expectEqualStrings("rime_ice", (Config{ .profile = .ice }).schemaId());
     try (Config{ .profile = .ice, .shared_data = "/private/inkora", .schema = .double_pinyin_flypy }).validate();
-    try testing.expectError(error.UnsupportedConfigurationVersion, (Config{ .version = 4 }).validate());
+    try testing.expectError(error.UnsupportedConfigurationVersion, (Config{ .version = 5 }).validate());
     try testing.expectError(error.InvalidProfileConfiguration, (Config{ .schema = .rime_ice }).validate());
     try testing.expectError(error.InvalidProfileConfiguration, (Config{ .defaults = .{ .traditional = true } }).validate());
     try testing.expectError(error.InvalidProfileConfiguration, (Config{ .profile = .ice, .schema = .inkora_pinyin }).validate());
-    try testing.expectError(error.IceDataPathRequired, (Config{ .profile = .ice }).validate());
+    try (Config{ .profile = .ice }).validate();
     try testing.expectError(error.InvalidPath, (Config{ .profile = .ice, .shared_data = "relative" }).validate());
 }
 

@@ -6,15 +6,16 @@ const CandidateWindow = @import("candidate_window.zig").CandidateWindow;
 const Config = inkora.ime_config.Config;
 const themes = inkora.candidate_theme;
 
-pub const Page = enum { general, appearance, input, schemas, dictionary, advanced, about };
-pub const Action = enum { save, reload, reset, browse_data, browse_phrases, validate_phrases, import_phrases, archive, restore };
-const titles = [_][]const u8{ "概览", "外观", "输入习惯", "输入方案", "词库", "高级", "关于" };
+pub const Page = enum { general, appearance, input, fuzzy, schemas, dictionary, advanced, about };
+pub const Action = enum { save, reload, reset, browse_data, browse_phrases, validate_phrases, import_phrases, archive, restore, download, open_repository, open_engine, open_ice, open_licenses, open_package_home };
+const titles = [_][]const u8{ "概览", "外观", "输入习惯", "模糊音与拼写", "输入方案", "词库", "高级", "关于" };
 const subtitles = [_][]const u8{
     "让输入合乎习惯，让表达自在流动。",
     "从配色到留白，找到顺眼的候选窗。",
     "设置新会话的语言、Emoji 与简繁体默认值。",
-    "选择基础拼音、白霜全拼或小鹤双拼。",
-    "管理自己的短语与学习数据。",
+    "按自己的发音习惯输入，保留标准拼写。",
+    "选择基础拼音、雾凇全拼或小鹤双拼。",
+    "内置雾凇拼音；扩展字词按需下载，全部在本机使用。",
     "启动回退、配置位置与备份。",
     "持光 · Inkora，本地运行的中文输入法。",
 };
@@ -39,6 +40,10 @@ pub const Preferences = struct {
     status_len: usize = 0,
     failed: bool = false,
     rendered_pages: u8 = 0,
+    downloaded: [inkora.dictionaries.catalog.len]bool = @splat(false),
+    selected_package: usize = 0,
+    download_busy: bool = false,
+    downloading_package: ?usize = null,
 
     pub fn init(document: *inkora.preferences.Document, model: *inkora.CandidateModel) Preferences {
         var self: Preferences = .{ .document = document, .preview = .{ .model = model, .screen_limit = .{ .w = 420, .h = 350 } } };
@@ -65,7 +70,7 @@ pub const Preferences = struct {
     pub fn current(self: *const Preferences) Config {
         var result = self.draft;
         result.candidate.font_family = if (self.font.text().len == 0) null else self.font.text();
-        result.shared_data = if (result.profile == .ice) self.shared.text() else null;
+        result.shared_data = if (result.profile == .ice and self.shared.text().len != 0) self.shared.text() else null;
         return result;
     }
 
@@ -75,8 +80,8 @@ pub const Preferences = struct {
         if (!std.mem.eql(u8, a.schemaId(), b.schemaId()) or
             !std.mem.eql(u8, a.shared_data orelse "", b.shared_data orelse "") or
             !std.mem.eql(u8, a.candidate.font_family orelse "", b.candidate.font_family orelse "")) return true;
-        a.version = 3;
-        b.version = 3;
+        a.version = 4;
+        b.version = 4;
         a.schema = null;
         b.schema = null;
         a.shared_data = null;
@@ -104,6 +109,10 @@ pub const Preferences = struct {
             error.InvalidPhraseTable, error.DuplicatePhrase, error.EmptyPhraseTable, error.PhraseTableTooLarge => "短语表格式无效、存在重复项或超过大小限制，请检查文件。",
             error.InvalidBackupId, error.InvalidBackup => "恢复编号或备份无效，请检查后重试。",
             error.AccessDenied, error.PermissionDenied => "没有文件访问权限，请检查所选路径。",
+            error.DictionaryNotInstalled => "请先下载并校验所选词库，再保存启用设置。",
+            error.DictionaryPackageMismatch => "词库校验未通过，未启用；请检查下载或选择其他版本。",
+            error.DictionaryDownloadFailed => "下载未完成，请检查网络后重试；已有词库保持可用。",
+            error.CustomizationConflict => "工作区已有个人定制，已保留原文件；请先处理定制冲突。",
             else => null,
         };
         if (message) |text| self.report(true, "{s}", .{text}) else self.report(true, "操作未完成：{s}", .{@errorName(err)});
@@ -163,7 +172,7 @@ pub const Preferences = struct {
                 try manager.restore(self.restore_id.text());
                 self.report(false, "学习数据已恢复", .{});
             },
-            .browse_data, .browse_phrases => return error.PlatformActionRequired,
+            .browse_data, .browse_phrases, .download, .open_repository, .open_engine, .open_ice, .open_licenses, .open_package_home => return error.PlatformActionRequired,
         }
     }
 
@@ -171,6 +180,13 @@ pub const Preferences = struct {
         const path = try std.fs.path.join(self.document.allocator, &.{ std.fs.path.dirname(self.document.path).?, "rime-ice" });
         defer self.document.allocator.free(path);
         return inkora.learning.Manager.open(self.document.io, path);
+    }
+
+    /// Host calls between frames. Hashing package files is never rendering work.
+    pub fn refreshDownloads(self: *Preferences) !void {
+        const root = try std.fs.path.join(self.document.allocator, &.{ std.fs.path.dirname(self.document.path).?, "dictionaries" });
+        defer self.document.allocator.free(root);
+        for (&self.downloaded, 0..) |*available, index| available.* = inkora.dictionaries.available(self.document.allocator, self.document.io, root, index);
     }
 
     pub fn asView(self: *Preferences) ui.View {
@@ -205,19 +221,11 @@ pub const Preferences = struct {
             .general => self.general(c),
             .appearance => self.appearance(c),
             .input => self.input(c),
+            .fuzzy => self.fuzzy(c),
             .schemas => self.schemas(c),
             .dictionary => self.dictionary(c),
             .advanced => self.advanced(c),
-            .about => {
-                panel(c);
-                ui.text(c, "持光 · Inkora", .{ .size = 22, .weight = .medium });
-                note(c, "Development build · 0.1.0");
-                ui.divider(c);
-                note(c, "Zig 0.17.1 · librime 1.18.0 · nanoui · InputMethodKit");
-                note(c, "本地运行，无遥测，不记录原始输入。");
-                note(c, "开发版本依赖本机 librime。发布签名与依赖许可审核仍在推进中。");
-                ui.end(c);
-            },
+            .about => self.about(c),
         }
         ui.end(c);
         self.footer(c);
@@ -239,6 +247,7 @@ pub const Preferences = struct {
         navHeading(c, "输入");
         self.nav(c, .schemas, "character.book.closed");
         self.nav(c, .input, "keyboard");
+        self.nav(c, .fuzzy, "waveform");
         navHeading(c, "个性化");
         self.nav(c, .appearance, "paintpalette");
         navHeading(c, "数据");
@@ -410,10 +419,10 @@ pub const Preferences = struct {
         toggleRow(c, "显示 Emoji 候选", "让方案提供的表情参与候选。", &self.draft.defaults.emoji);
         if (self.draft.profile == .ice) {
             ui.divider(c);
-            toggleRow(c, "默认繁体中文", "在新建白霜会话中启用繁体转换。", &self.draft.defaults.traditional);
+            toggleRow(c, "默认繁体中文", "在新建雾凇会话中启用繁体转换。", &self.draft.defaults.traditional);
         }
         ui.end(c);
-        if (self.draft.profile != .ice) note(c, "繁体转换可在输入方案中选择白霜后设置。");
+        if (self.draft.profile != .ice) note(c, "繁体转换可在输入方案中选择雾凇后设置。");
         section(c, "打字时的快捷操作");
         panel(c);
         keyRow(c, "中英文切换", "轻按 Shift 切换；按住时在光标旁显示当前模式。", "⇧ Shift");
@@ -426,9 +435,9 @@ pub const Preferences = struct {
 
     fn schemas(self: *Preferences, c: *ui.Context) void {
         panel(c);
-        settingRow(c, "输入方案", "基础拼音随应用提供；白霜使用单独准备的数据。");
+        settingRow(c, "输入方案", "基础拼音与雾凇拼音随应用提供，无需另找数据目录。");
         var profile: usize = @backingInt(self.draft.profile);
-        if (ui.segmented(c, &.{ "基础拼音", "白霜" }, &profile)) {
+        if (ui.segmented(c, &.{ "基础拼音", "雾凇拼音" }, &profile)) {
             self.draft.profile = @fromBackingInt(@intCast(profile));
             self.draft.schema = null;
             if (profile == 0) self.draft.defaults.traditional = false;
@@ -436,21 +445,139 @@ pub const Preferences = struct {
         ui.end(c);
         if (self.draft.profile == .ice) {
             ui.divider(c);
-            settingRow(c, "白霜方案", "选择全拼或小鹤双拼。");
+            settingRow(c, "雾凇方案", "选择全拼或小鹤双拼。");
             var schema: usize = if (self.draft.schema == .double_pinyin_flypy) 1 else 0;
-            if (ui.segmented(c, &.{ "白霜全拼", "小鹤双拼" }, &schema)) self.draft.schema = if (schema == 0) .rime_ice else .double_pinyin_flypy;
+            if (ui.segmented(c, &.{ "雾凇全拼", "小鹤双拼" }, &schema)) self.draft.schema = if (schema == 0) .rime_ice else .double_pinyin_flypy;
             ui.end(c);
             ui.divider(c);
-            note(c, "白霜数据目录");
-            _ = ui.textField(c, &self.shared, .{ .placeholder = "白霜数据目录的绝对路径", .width = .fill });
-            if (ui.button(c, "选择数据目录…", .{}).clicked) self.request(.browse_data);
-            note(c, "选择通过 Inkora prepare-ice 准备的数据，保存时校验版本与完整性。");
+            note(c, "数据来源");
+            note(c, if (self.shared.text().len == 0) "使用应用内置的雾凇拼音，启动时校验完整性。" else "使用自选的 Inkora 雾凇数据目录。");
+            ui.row(c, .{ .width = .fill, .gap = 8 });
+            if (ui.button(c, "使用内置雾凇", .{}).clicked) self.shared.clear();
+            if (ui.button(c, "选择其他数据目录…", .{}).clicked) self.request(.browse_data);
+            ui.end(c);
+            if (self.shared.text().len != 0) _ = ui.textField(c, &self.shared, .{ .placeholder = "已准备的雾凇数据目录", .width = .fill });
         }
         ui.end(c);
         note(c, "切换方案只修改草稿，保存后在输入法下次启动时生效。");
     }
 
+    fn fuzzy(self: *Preferences, c: *ui.Context) void {
+        note(c, "适用于基础拼音和雾凇全拼。默认关闭；可单向或成对开启，小鹤双拼保留原键位。");
+        panel(c);
+        const rows = .{
+            .{ "retroflex_to_flat", "zh/ch/sh → z/c/s", "平舌音也能找到翘舌音的字，例如 zi 也能输入「知」。" },
+            .{ "flat_to_retroflex", "z/c/s → zh/ch/sh", "翘舌音也能找到平舌音的字，例如 zhi 也能输入「资」。" },
+            .{ "n_to_l", "n → l", "以 l 开头的拼音也能找到 n 声母的字。" },
+            .{ "l_to_n", "l → n", "以 n 开头的拼音也能找到 l 声母的字。" },
+            .{ "f_to_h", "f → h", "以 h 开头的拼音也能找到 f 声母的字。" },
+            .{ "h_to_f", "h → f", "以 f 开头的拼音也能找到 h 声母的字。" },
+            .{ "en_eng", "en ↔ eng · in ↔ ing", "前后鼻音通用，例如 chen 与 cheng、lin 与 ling。" },
+            .{ "an_ang", "an ↔ ang", "前后鼻音通用，也包含 ian/iang、uan/uang。" },
+        };
+        inline for (rows, 0..) |row, index| {
+            ui.keyInt(c, 4000 + index);
+            if (index != 0) ui.divider(c);
+            ui.row(c, .{ .width = .fill, .gap = 14, .align_items = .center });
+            toggleRow(c, row[1], row[2], &@field(self.draft.fuzzy, row[0]));
+            if (ui.button(c, "还原", .{ .variant = .ghost, .disabled = !@field(self.draft.fuzzy, row[0]) }).clicked) @field(self.draft.fuzzy, row[0]) = false;
+            ui.end(c);
+        }
+        ui.end(c);
+        note(c, "开启后仍保留标准拼写和常用候选排序。保存后重启输入法生效。");
+    }
+
+    fn about(self: *Preferences, c: *ui.Context) void {
+        ui.column(c, .{ .width = .fill, .gap = 14, .padding = .xy(20, 22), .align_items = .center });
+        ui.row(c, .{ .gap = 18, .align_items = .center, .justify = .center });
+        _ = ui.image(c, .{ .key = "inkora-about-brand", .bytes = @embedFile("brand_icon"), .box = .{ .w = 82, .h = 82 }, .radius = 18 });
+        ui.column(c, .{ .gap = 3 });
+        ui.text(c, "INKORA", .{ .size = 36, .weight = .semibold });
+        ui.text(c, "持光输入法", .{ .size = 23, .weight = .medium });
+        ui.end(c);
+        ui.end(c);
+        ui.text(c, "自在输入，持光而行。", .{ .size = 17 });
+        note(c, "基于 Rime 的开源中文输入法，本地运行，无遥测。");
+        ui.end(c);
+        panel(c);
+        ui.textf(c, .{ .size = 19, .weight = .medium }, "版本 {s}", .{@import("build_info").version});
+        aboutValue(c, "设置构建号", @import("build_info").build_number);
+        aboutValue(c, "源码版本", @import("build_info").revision);
+        aboutValue(c, "源码日期", @import("build_info").source_date);
+        aboutValue(c, "构建模式", @import("build_info").mode);
+        ui.end(c);
+        panel(c);
+        self.aboutLink(c, "开源仓库", "github.com/ohmycloud/inkora", "chevron.left.forwardslash.chevron.right", .open_repository);
+        ui.divider(c);
+        self.aboutLink(c, "Rime 引擎", "rime.im · 感谢中州韵社区", "globe", .open_engine);
+        ui.divider(c);
+        self.aboutLink(c, "雾凇拼音", "github.com/iDvel/rime-ice", "books.vertical", .open_ice);
+        ui.end(c);
+        section(c, "开源与许可");
+        note(c, "Inkora 原创源码采用 MIT 协议。雾凇词库与部分主题数据采用 GPL-3.0；librime、nanoui 及其他依赖遵循各自许可，保留来源与声明。");
+        if (ui.button(c, "第三方许可与声明 ↗", .{ .variant = .ghost }).clicked) self.request(.open_licenses);
+        note(c, "© 2026 Inkora contributors · 感谢 Rime 与开源社区。");
+    }
+
+    fn aboutLink(self: *Preferences, c: *ui.Context, title: []const u8, detail: []const u8, symbol: []const u8, action: Action) void {
+        const hit = ui.pressable(c, .{ .direction = .row, .width = .fill, .padding = .xy(4, 8), .gap = 15, .align_items = .center, .radius = 8, .control = true }, c.theme.surface_hover);
+        c.addA11y(c.stack.items[c.stack.items.len - 1], .button, title, detail, false, true);
+        ui.icon(c, symbol, .{ .size = 23, .frame = 30, .color = brand(c) });
+        ui.column(c, .{ .width = .fill, .gap = 5 });
+        ui.text(c, title, .{ .size = 14, .weight = .medium });
+        note(c, detail);
+        ui.end(c);
+        ui.icon(c, "arrow.up.right", .{ .size = 14, .color = brand(c) });
+        ui.end(c);
+        if (hit.clicked) self.request(action);
+    }
+
     fn dictionary(self: *Preferences, c: *ui.Context) void {
+        section(c, "内置");
+        panel(c);
+        ui.row(c, .{ .width = .fill, .gap = 12, .align_items = .center });
+        ui.icon(c, "books.vertical", .{ .size = 24, .color = brand(c) });
+        ui.column(c, .{ .width = .fill, .gap = 5 });
+        ui.text(c, "雾凇拼音 · 基础词库", .{ .size = 16, .weight = .medium });
+        note(c, "常用字词、全拼与小鹤双拼 · GPL-3.0");
+        ui.textf(c, .{ .size = 11, .color = c.theme.muted }, "锁定版本 {s} · 已内置", .{inkora.ice.revision[0..8]});
+        ui.end(c);
+        if (ui.button(c, if (self.draft.profile == .ice) "当前方案" else "使用雾凇", .{ .disabled = self.draft.profile == .ice }).clicked) {
+            self.draft.profile = .ice;
+            self.draft.schema = .rime_ice;
+            self.shared.clear();
+        }
+        ui.end(c);
+        ui.end(c);
+        section(c, "可下载词库");
+        for (inkora.dictionaries.catalog, 0..) |entry, index| {
+            ui.keyInt(c, 3000 + index);
+            panel(c);
+            ui.row(c, .{ .width = .fill, .gap = 12, .align_items = .center });
+            ui.column(c, .{ .width = .fill, .gap = 5 });
+            ui.text(c, entry.title, .{ .size = 15, .weight = .medium });
+            note(c, entry.detail);
+            ui.textf(c, .{ .size = 11, .color = c.theme.muted }, "{d:.1} MB · GPL-3.0 · {s}", .{ @as(f64, @floatFromInt(entry.size)) / 1_000_000, entry.version });
+            ui.end(c);
+            if (self.downloaded[index] or self.draft.dictionaries.contains(index)) {
+                var selected = self.draft.dictionaries.contains(index);
+                if (ui.checkbox(c, "启用", &selected)) self.draft.dictionaries.set(index, selected);
+            }
+            if (!self.downloaded[index] and ui.button(c, if (self.downloading_package == index) "正在下载…" else "下载并校验", .{ .disabled = self.download_busy }).clicked) {
+                self.selected_package = index;
+                self.request(.download);
+            }
+            if (ui.button(c, "主页 ↗", .{ .variant = .ghost }).clicked) {
+                self.selected_package = index;
+                self.request(.open_package_home);
+            }
+            ui.end(c);
+            if (self.downloaded[index]) note(c, "已下载并校验 · 勾选启用后保存，重启输入法生效。");
+            if (!self.downloaded[index] and self.draft.dictionaries.contains(index)) note(c, "词库缺失或校验未通过，可关闭启用或重新下载。");
+            ui.end(c);
+        }
+        note(c, "下载仅在点击时联网，校验通过后才可启用。关闭启用会保留下载文件；学习数据与自定义短语不受影响。");
+        section(c, "个人词库维护");
         note(c, "以下操作只处理当前配置旁的持光私有工作区，要求输入法已关闭。");
         section(c, "自定义短语");
         panel(c);
@@ -475,7 +602,7 @@ pub const Preferences = struct {
 
     fn advanced(self: *Preferences, c: *ui.Context) void {
         panel(c);
-        toggleRow(c, "白霜不可用时回退基础拼音", "仅在启动白霜失败时使用独立的基础拼音工作区。", &self.draft.fallback_to_bootstrap);
+        toggleRow(c, "雾凇不可用时回退基础拼音", "仅在启动雾凇失败时使用独立的基础拼音工作区。", &self.draft.fallback_to_bootstrap);
         ui.end(c);
         section(c, "配置与备份");
         panel(c);
@@ -492,13 +619,22 @@ pub const Preferences = struct {
         defer ui.end(c);
         ui.text(c, if (self.status_len == 0) "保存前自动保留原配置备份 · 重启持光后生效" else self.status[0..self.status_len], .{ .size = 11, .wrap = true, .color = if (self.failed) c.theme.danger else c.theme.muted, .max_lines = 2 });
         ui.row(c, .{ .width = .fill, .gap = 10, .align_items = .center });
-        if (ui.button(c, "恢复默认", .{ .variant = .ghost, .disabled = self.pending != null }).clicked) self.request(.reset);
+        if (ui.button(c, "恢复默认", .{ .variant = .ghost, .disabled = self.pending != null or self.download_busy }).clicked) self.request(.reset);
         ui.spacer(c);
-        if (ui.button(c, "重新读取", .{ .disabled = self.pending != null }).clicked) self.request(.reload);
-        if (ui.button(c, "保存设置", .{ .variant = .primary, .disabled = self.pending != null }).clicked) self.request(.save);
+        if (ui.button(c, "重新读取", .{ .disabled = self.pending != null or self.download_busy }).clicked) self.request(.reload);
+        if (ui.button(c, "保存设置", .{ .variant = .primary, .disabled = self.pending != null or self.download_busy }).clicked) self.request(.save);
         ui.end(c);
     }
 };
+
+fn aboutValue(c: *ui.Context, label: []const u8, value: []const u8) void {
+    ui.row(c, .{ .width = .fill, .gap = 18, .align_items = .center });
+    ui.column(c, .{ .width = .{ .px = 100 } });
+    note(c, label);
+    ui.end(c);
+    ui.text(c, value, .{ .size = 12 });
+    ui.end(c);
+}
 
 fn brand(c: *ui.Context) ui.Color {
     return if (c.theme.dark) .hex(0x99c6b2) else .hex(0x285e4b);

@@ -25,6 +25,9 @@ pub const Error = std.mem.Allocator.Error || error{
     CandidateSelectionFailed,
     SchemaUnavailable,
     InvalidPath,
+    CustomizationConflict,
+    CustomizationFailed,
+    DictionaryNotInstalled,
 };
 
 /// A compile-time backend contract avoids a heap-allocated vtable for one backend.

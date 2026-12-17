@@ -14,26 +14,42 @@ pub const Started = struct {
     fallback_reason: ?anyerror = null,
 
     pub fn open(init: std.process.Init, requested: config.Config, bootstrap_shared: []const u8, temporary: bool, user_override: ?[]const u8, deploy: bool) !Started {
+        return openWithPackages(init, requested, bootstrap_shared, temporary, user_override, deploy, null);
+    }
+
+    pub fn openWithPackages(init: std.process.Init, requested: config.Config, bootstrap_shared: []const u8, temporary: bool, user_override: ?[]const u8, deploy: bool, downloads: ?[]const u8) !Started {
         try requested.validate();
-        return openProfile(init, requested, bootstrap_shared, temporary, user_override, deploy) catch |err| {
+        return openProfile(init, requested, bootstrap_shared, temporary, user_override, deploy, downloads) catch |err| {
             if (requested.profile != .ice or !requested.fallback_to_bootstrap) return err;
             // Recovery uses a separate bootstrap workspace, never failed Ice data.
-            var recovered = try openProfile(init, .{ .candidate = requested.candidate }, bootstrap_shared, temporary, null, true);
+            var recovered = try openProfile(init, .{ .candidate = requested.candidate, .fuzzy = requested.fuzzy }, bootstrap_shared, temporary, null, true, null);
             recovered.fallback_reason = err;
             return recovered;
         };
     }
 
-    fn openProfile(init: std.process.Init, selected: config.Config, bootstrap_shared: []const u8, temporary: bool, user_override: ?[]const u8, deploy: bool) !Started {
+    fn openProfile(init: std.process.Init, selected: config.Config, bootstrap_shared: []const u8, temporary: bool, user_override: ?[]const u8, deploy: bool, downloads: ?[]const u8) !Started {
+        const bundled_ice = if (selected.profile == .ice and selected.shared_data == null) try std.fs.path.join(init.gpa, &.{ std.fs.path.dirname(bootstrap_shared).?, "ice" }) else null;
+        defer if (bundled_ice) |path| init.gpa.free(path);
+        const ice_source = if (bundled_ice) |path| blk: {
+            std.Io.Dir.cwd().access(init.io, path, .{}) catch break :blk @import("data/ice.zig").cache_path;
+            break :blk path;
+        } else selected.shared_data;
         const options: cli.Options = .{
             .profile = selected.profile,
             .schema = selected.schemaId(),
-            .shared_data = if (selected.profile == .ice) selected.shared_data else bootstrap_shared,
+            .shared_data = if (selected.profile == .ice) ice_source else bootstrap_shared,
             .user_data = user_override,
         };
         var paths = try cli.Paths.init(init, options, temporary);
         errdefer paths.deinit();
-        var engine = try RimeEngine.initialize(init.gpa, .{ .io = init.io, .shared_data_dir = paths.shared, .user_data_dir = paths.user, .required_modules = options.requiredModules() });
+        var engine = try RimeEngine.initialize(init.gpa, .{
+            .io = init.io,
+            .shared_data_dir = paths.shared,
+            .user_data_dir = paths.user,
+            .required_modules = options.requiredModules(),
+            .customization = .{ .profile = selected.profile, .fuzzy = selected.fuzzy, .dictionaries = selected.dictionaries, .downloads = downloads },
+        });
         errdefer engine.deinitialize();
         if (deploy) try engine.deploy();
         // Deployment's maintenance boolean alone does not establish a schema.

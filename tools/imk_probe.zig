@@ -743,7 +743,9 @@ fn checkConfigured(init: std.process.Init, path: []const u8) !void {
     if (parsed.value.profile != .ice) return error.IceConfigurationRequired;
     var bootstrap = try inkora.cli.Paths.init(app_init, .{}, true);
     defer bootstrap.deinit();
-    var started = try inkora.Started.open(app_init, parsed.value, bootstrap.shared, true, null, true);
+    const packages = try std.fs.path.join(allocator, &.{ std.fs.path.dirname(path).?, "dictionaries" });
+    defer allocator.free(packages);
+    var started = try inkora.Started.openWithPackages(app_init, parsed.value, bootstrap.shared, true, null, true, packages);
     defer started.deinit();
     if (started.fallback_reason != null) return error.UnexpectedFallback;
     var runtime: imk.Runtime = undefined;
@@ -776,6 +778,20 @@ fn checkConfigured(init: std.process.Init, path: []const u8) !void {
         try state(b).app.setAsciiMode(false);
     }
     const flypy = std.mem.eql(u8, started.selected.schemaId(), "double_pinyin_flypy");
+    if (!flypy and started.selected.fuzzy.n_to_l) {
+        try compose(a, first.object, "lihao");
+        var found = false;
+        for (0..30) |_| {
+            for (state(a).model.context.?.candidates) |candidate| if (std.mem.eql(u8, candidate.text, "你好")) {
+                found = true;
+                break;
+            };
+            if (found or state(a).model.context.?.is_last_page) break;
+            try require(try event(a, first.object, 0x18, "=", 0, 10));
+        }
+        try require(found and first.commits == 0);
+        try require(try event(a, first.object, 0x35, "", 0, 10));
+    }
     const keys: []const u8 = if (flypy) "vsgo" else "zhongguo";
     const expected: []const u8 = if (started.selected.defaults.traditional) "中國" else "中国";
     try compose(a, first.object, if (flypy) "nihc" else "nihao");

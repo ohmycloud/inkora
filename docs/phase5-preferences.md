@@ -41,13 +41,21 @@ both bundled and bare developer launches; bundle icon metadata remains present.
   Rime palettes keep their original fixed colors. See [theme sources](rime-themes.md).
 - Input: new-session ASCII and Emoji defaults, plus traditional Chinese for Ice.
   Read-only shortcut explanations cover Shift, candidate paging and selection.
-- Schemas: bootstrap, Ice full pinyin and Flypy. An explicit Ice data directory is
-  selected with a native picker and verified against the pinned manifest on save.
-- Dictionary: select/validate a UTF-8 phrase table, back up and replace the chosen
+- Fuzzy sounds: eight directional/paired sound preferences for bootstrap/Ice
+  full pinyin, with draft-only toggles and individual reset actions.
+- Schemas: bootstrap, built-in Ice full pinyin and Flypy. A null Ice path selects
+  bundled data; optional external data is verified against the pinned manifest.
+- Dictionary: the built-in Ice card and three pinned optional downloads, plus
+  select/validate a UTF-8 phrase table, back up and replace the chosen
   schema's private phrases, or archive/restore learning by its 16-character ID.
   These reuse the existing offline maintenance implementations.
 - Advanced: bootstrap fallback, configuration location and backup behavior.
-- About: development build, toolchain and local data policy.
+- About: approved brand artwork, actual plist version/build, source revision/date,
+  build mode, project/dependency links and retained local licenses.
+
+The 2026-12-17 extension adds the eighth page, bundled Ice and explicit background
+dictionary downloads. See [spelling and packages](dictionaries.md) for ownership,
+checksums, startup deployment and the separate installed/manual boundaries.
 
 The 2026-12-06 interface refresh groups these seven implemented pages under
 Input, Personalization, Data and System, with an overview above the groups.
@@ -83,10 +91,11 @@ and reload invalidate document-owned strings; the draft reconstructs strings
 from its independent buffers. Config parsing, validation, conflict detection and
 publication are independent of AppKit and nanoui.
 
-Version 2 adds `candidate` settings; version 3 adds `candidate.color_scheme`.
-Readers accept versions 1, 2 and 3, with `inkora` as the palette when omitted.
-Save upgrades to version 3. Older IME binaries must be updated before using Save;
-the previous version-2 reader does not understand the new palette field.
+Version 2 adds `candidate` settings; version 3 adds `candidate.color_scheme`;
+version 4 adds `fuzzy`, `dictionaries` and built-in Ice selection without a path.
+Readers accept versions 1 through 4, with earlier defaults preserved. Save
+upgrades to version 4. Older IME binaries must be updated before using Save;
+older readers do not understand the new fields.
 Unknown versions, invalid UTF-8/font names, non-finite or out-of-range sizes,
 inconsistent profiles and configuration files over 16 KiB are refused.
 
@@ -133,9 +142,9 @@ reload, invalid external edits, phrase validation/import, runtime exclusion and
 learning archive/restore, using disposable directories.
 The refreshed navigation test also clicks scrolled theme cards through visible
 hit testing, checks preview-only appearance against independent saved appearance,
-and requires the save footer to remain in the viewport on all seven pages.
+and requires the save footer to remain in the viewport on all eight pages.
 
-The native diagnostic builds all seven pages, verifies their frame dimensions,
+The native diagnostic builds all eight pages, verifies their frame dimensions,
 clean draft, active application icon and teardown, without saving. Its icon check
 compares opacity, the glyph mask and green accent in sRGB while allowing AppKit's
 display-profile conversion and shading. This does not establish physical Dock

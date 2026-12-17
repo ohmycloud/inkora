@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Stage a local bootstrap test bundle; never install or register an input source.
 
-Only the executable-rooted static graph is copied. Auto-discovered plugins and
-Ice data are excluded. This is a thin-architecture, ad-hoc development artifact;
+Only the executable-rooted static graph is copied. Auto-discovered plugins are
+excluded; prepared Ice data in the source bundle is retained and recorded.
+This is a thin-architecture, ad-hoc development artifact;
 license/source review, clean-machine testing and release signing remain separate.
 """
 
@@ -161,7 +162,9 @@ def stage(source, output, source_cache=None):
             "source_images": images,
             "packaged_images": [{"path": str(target.relative_to(output)), "sha256": digest(target)} for target in mapping.values()],
             "excluded_plugin_candidates": [path for path in report["observed_rime_plugin_candidates"] if path not in mapping],
-            "ice_data_included": False, "license_source_review": "Pending",
+            "ice_data_included": (bundle / "Contents/Resources/ice").is_dir(),
+            "ice_runtime_verification": "Pending; portable diagnostics exercise bootstrap only",
+            "license_source_review": "Pending",
             "third_party_materials": retained_materials,
             "developer_id_notarization": "Pending", "clean_machine_acceptance": "Pending",
         }

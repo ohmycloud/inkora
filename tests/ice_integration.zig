@@ -3,6 +3,39 @@ const inkora = @import("inkora");
 const testing = std.testing;
 const Client = inkora.App(inkora.RimeEngine);
 
+test "managed fuzzy settings retain real Ice adapters and standard Flypy keys" {
+    var temp = testing.tmpDir(.{});
+    defer temp.cleanup();
+    const user = try temp.dir.realPathFileAlloc(testing.io, ".", testing.allocator);
+    defer testing.allocator.free(user);
+    const shared = try std.Io.Dir.cwd().realPathFileAlloc(testing.io, inkora.ice.cache_path, testing.allocator);
+    defer testing.allocator.free(shared);
+    try inkora.learning.claim(testing.io, user);
+    var engine = try inkora.RimeEngine.initialize(testing.allocator, .{ .io = testing.io, .shared_data_dir = shared, .user_data_dir = user, .required_modules = inkora.ice.required_modules, .customization = .{ .profile = .ice, .fuzzy = .{ .n_to_l = true } } });
+    defer engine.deinitialize();
+    try engine.deploy();
+    var client = try Client.init(&engine, "rime_ice");
+    defer client.deinit();
+    try client.typePinyin("lihao");
+    var found = false;
+    for (0..30) |_| {
+        var context = try client.context();
+        defer context.deinit();
+        for (context.candidates) |candidate| if (std.mem.eql(u8, candidate.text, "你好")) {
+            found = true;
+            break;
+        };
+        if (found or context.is_last_page) break;
+        _ = try client.changePage(.next);
+    }
+    try testing.expect(found);
+    try client.clear();
+    try client.selectSchema("double_pinyin_flypy");
+    try expectConversion(&client, "nihc", "你好");
+    const report = try inkora.ice_checks.run(&engine);
+    try testing.expectEqual(@as(usize, 0), report.failed);
+}
+
 test "Ice plugin compatibility report passes both schemas in an isolated runtime" {
     var temp = testing.tmpDir(.{});
     defer temp.cleanup();

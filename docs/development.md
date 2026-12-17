@@ -517,6 +517,48 @@ retries registration without replacement. No uninstall/delete operation exists.
 For an already installed bundle, `--register-existing --dry-run` validates the
 existing copy without registering it again.
 
+To restart only the already installed user service:
+
+```sh
+./scripts/restart_macos.sh --dry-run
+./scripts/restart_macos.sh
+# Equivalent Zig Build entry point, with a longer bounded wait:
+zig build restart-ime -- --timeout 120
+# Explicitly start a package manually copied into Applications:
+./scripts/restart_macos.sh --bundle /Applications/Inkora.app
+```
+
+The wrapper works from any working directory. It validates the installed bundle's
+identity, executable and signature, then checks the executable path of every
+running application with Inkora's production bundle ID. `--bundle` can choose
+the fixed Inkora.app path in the user/system Input Methods or Applications
+directories. Without it, the tool follows a single running installed copy, or
+falls back to the user Input Methods path when none is running. Multiple running
+copies require an explicit target. Known installed copies can quit together;
+a development path is refused before any quit request. A private lock serializes
+restart commands. The tool requests normal application termination, waits for
+the old PIDs to exit, and launches the installed bundle in the background. A
+macOS-initiated replacement is reused only if it matches the requested target.
+A different installed copy being relaunched is an explicit failure, never
+reported as success. Success requires one new matching PID
+and the production Mach endpoint to remain present for 500 ms. This bounded
+readiness check does not establish installed-client typing acceptance.
+
+The default wait is 60 seconds; `--timeout` accepts 1–300. A refusal or timeout
+does not trigger forced termination. `--dry-run` creates no lock or other file
+and never quits or launches. Restarting does not copy a new build, register,
+enable or select an input source, save preferences, or type diagnostic fixtures.
+Newly developed features require a separately authorized installed-bundle update.
+
+The main Inkora bundle is a background input-method service with no main window;
+double-clicking it does not open preferences. Its production Mach endpoint has
+one owner, so an older running copy prevents another copy from starting.
+Preferences are available through the input-method menu or the nested
+`Contents/Applications/Inkora Settings.app`. Starting an Applications copy does
+not register its new path as an input source. Updating the original registered
+Input Methods bundle, with a retained backup, is a separate installation action
+for persistence across future macOS launches/logins.
+
 Only one Inkora service should own the production connection name. An older
 running `zig-out/Inkora.app` can conflict with the installed copy; duplicate
 startup now fails before initializing/deploying Rime, and post-construction

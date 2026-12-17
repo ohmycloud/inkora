@@ -1,11 +1,12 @@
 const std = @import("std");
 
 pub const revision = "927e1cf1d3eeb9bf4be85e3f684dba4dd485b6f6";
-pub const profile_version: u32 = 3;
-pub const cache_path = ".zig-cache/inkora-ice-927e1cf1d3eeb9b-v3";
+pub const profile_version: u32 = 4;
+pub const cache_path = ".zig-cache/inkora-ice-927e1cf1d3eeb9b-v4";
 pub const files = @import("ice_manifest.zig").files;
 pub const required_modules: []const [:0]const u8 = &.{"lua"};
-pub const provenance = "Inkora local development data v3\nhttps://github.com/iDvel/rime-ice\n" ++ revision ++ "\nOriginal files unchanged; separate OpenCC, Lua math and Unicode scalar adapters.\nNot included in the default application bundle. See docs/phase4-data.md.\n";
+pub const provenance = "Inkora local development data v4\nhttps://github.com/iDvel/rime-ice\n" ++ revision ++ "\nOriginal files unchanged; separate OpenCC, Lua math and Unicode scalar adapters.\nIncluded in the local developer application by explicit user request. Redistribution review remains Pending. See docs/dictionaries.md.\n";
+const legacy_provenance = "Inkora local development data v3\nhttps://github.com/iDvel/rime-ice\n" ++ revision ++ "\nOriginal files unchanged; separate OpenCC, Lua math and Unicode scalar adapters.\nNot included in the default application bundle. See docs/phase4-data.md.\n";
 pub const custom_default = "# Inkora development profile; upstream files remain unchanged.\npatch:\n  schema_list:\n    - schema: rime_ice\n    - schema: double_pinyin_flypy\n";
 pub const custom_double = "# Add private double-pinyin phrases in the Inkora user directory.\n";
 const schema_compat = "# Inkora compatibility; original schema remains unchanged.\npatch:\n  emoji/opencc_config: inkora_emoji.json\n  engine/translators/@9: lua_translator@*inkora_unicode\n  engine/translators/@11: lua_translator@*inkora_calc\n";
@@ -50,7 +51,7 @@ pub fn verify(allocator: std.mem.Allocator, io: std.Io, dir: std.Io.Dir) !void {
     for (generated) |file| {
         const bytes = try dir.readFileAlloc(io, file.path, allocator, .limited(4096));
         defer allocator.free(bytes);
-        if (!std.mem.eql(u8, file.data, bytes)) return error.IceDataMismatch;
+        if (!std.mem.eql(u8, file.data, bytes) and !(std.mem.eql(u8, file.path, "INKORA_DATA") and std.mem.eql(u8, legacy_provenance, bytes))) return error.IceDataMismatch;
     }
 }
 

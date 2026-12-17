@@ -35,8 +35,18 @@
     "selected_files": 42,
     "file_manifest": "src/data/ice_manifest.zig",
     "license": "GPL-3.0 root plus per-file/source notices; redistribution audit incomplete",
-    "delivery": "explicit local prepare-ice cache only; excluded from default application bundle",
-    "prepared_profile": "v3: unchanged upstream bytes plus separate OpenCC short_circuit, private Lua math and Unicode scalar adapters"
+    "delivery": "explicit offline prepare-ice followed by inclusion in the requested local developer macOS bundle; public redistribution review Pending",
+    "prepared_profile": "v4: updated provenance only; unchanged upstream bytes and v3 OpenCC short_circuit, private Lua math and Unicode scalar adapters; verified v3 directories remain accepted"
+  },
+  "optional_dictionaries": {
+    "catalog": "src/data/dictionaries.zig",
+    "sources": [
+      { "repository": "iDvel/rime-ice", "revision": "927e1cf1d3eeb9bf4be85e3f684dba4dd485b6f6", "files": ["cn_dicts/41448.dict.yaml"] },
+      { "repository": "gaboolic/rime-frost", "revision": "28f189bfb922fc8d9d6a1ab7d43a6f97d1311fab", "files": ["cn_dicts/base.dict.yaml", "cn_dicts/ext.dict.yaml"] }
+    ],
+    "integrity": "exact table and LICENSE byte counts/SHA-256 plus canonical SOURCE.json in the catalog",
+    "delivery": "explicit HTTPS download to an Inkora configuration-adjacent immutable store; separately enabled at startup, never downloaded on the input path",
+    "license": "GPL-3.0 root plus retained table/source notices; public redistribution review Pending"
   },
   "librime_lua": {
     "source": "https://github.com/hchunhui/librime-lua",

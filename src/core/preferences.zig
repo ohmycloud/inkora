@@ -44,9 +44,18 @@ pub const Document = struct {
     /// atomic rename. Advisory locking does not control unrelated editors.
     pub fn save(self: *Document, requested: Config) !?[16]u8 {
         var next = requested;
-        next.version = 3;
+        next.version = 4;
         try next.validate();
-        if (next.profile == .ice) {
+        if (next.dictionaries.enabled()) {
+            const packages = @import("../data/dictionaries.zig");
+            const root = try std.fs.path.join(self.allocator, &.{ std.fs.path.dirname(self.path).?, "dictionaries" });
+            defer self.allocator.free(root);
+            for (packages.catalog, 0..) |_, index| if (next.dictionaries.contains(index)) {
+                const data = packages.read(self.allocator, self.io, root, index) catch return error.DictionaryNotInstalled;
+                self.allocator.free(data);
+            };
+        }
+        if (next.profile == .ice and next.shared_data != null) {
             var source = try std.Io.Dir.cwd().openDir(self.io, next.shared_data.?, .{ .follow_symlinks = false });
             defer source.close(self.io);
             try ice.verify(self.allocator, self.io, source);
@@ -132,7 +141,7 @@ test "preferences migrate legacy configuration, preserve exact backup and refuse
     var next = doc.value();
     next.candidate = .{ .layout = .horizontal, .appearance = .dark, .font_family = "PingFang SC", .font_size = 24 };
     const id = (try doc.save(next)).?;
-    try t.expectEqual(@as(u32, 3), doc.value().version);
+    try t.expectEqual(@as(u32, 4), doc.value().version);
     try t.expect(doc.value().defaults.ascii);
     const saved_path = try std.fs.path.join(t.allocator, &.{ backup_root, &id, "previous.json" });
     defer t.allocator.free(saved_path);

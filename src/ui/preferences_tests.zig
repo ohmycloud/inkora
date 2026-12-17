@@ -5,6 +5,65 @@ const Preferences = @import("preferences.zig").Preferences;
 const Action = @import("preferences.zig").Action;
 const t = std.testing;
 
+test "fuzzy controls persist, dictionary actions defer IO, and about links use queued actions" {
+    var temp = t.tmpDir(.{});
+    defer temp.cleanup();
+    const parent = try temp.dir.realPathFileAlloc(t.io, ".", t.allocator);
+    defer t.allocator.free(parent);
+    const path = try std.fs.path.join(t.allocator, &.{ parent, "ime.json" });
+    defer t.allocator.free(path);
+    var document = try inkora.preferences.Document.open(t.allocator, t.io, path);
+    defer document.deinit();
+    var engine = inkora.MockEngine.initialize(t.allocator);
+    defer engine.deinitialize();
+    var session = try inkora.App(inkora.MockEngine).init(&engine, "mock_pinyin");
+    defer session.deinit();
+    var model = try inkora.CandidateModel.init(t.allocator, inkora.CandidateDriver.fromApp(inkora.MockEngine, &session));
+    defer model.deinit();
+    var view = Preferences.init(&document, &model);
+    defer view.deinit();
+    var tester: ui.Tester = undefined;
+    try tester.init(t.allocator, view.asView(), .{ .width = 1040, .height = 750 });
+    defer tester.deinit();
+    tester.frame();
+    try clickControl(&tester, "模糊音与拼写");
+    try clickControl(&tester, "n → l");
+    try t.expect(view.current().fuzzy.n_to_l and !view.current().fuzzy.l_to_n);
+    try t.expect((try inkora.ime_config.Config.readBytes(t.allocator, t.io, path)) == null);
+    try tester.clickText("保存设置");
+    try perform(&view, .save);
+    try t.expect(document.value().fuzzy.n_to_l and document.value().version == 4);
+    try clickControl(&tester, "词库");
+    try t.expect(tester.hasText("雾凇拼音 · 基础词库"));
+    try clickControl(&tester, "下载并校验");
+    try t.expectEqual(Action.download, view.pending.?);
+    try t.expectEqual(@as(usize, 0), view.selected_package);
+    view.pending = null;
+    try t.expectError(error.PlatformActionRequired, view.execute(.download));
+    try t.expectError(error.FileNotFound, temp.dir.access(t.io, "dictionaries", .{}));
+    view.downloaded[0] = true;
+    tester.frame();
+    try clickControl(&tester, "启用");
+    try t.expect(view.current().dictionaries.rare_characters);
+    try t.expectError(error.DictionaryNotInstalled, view.execute(.save));
+    try t.expect(!document.value().dictionaries.enabled());
+    // A missing/corrupt enabled package must remain disableable offline.
+    view.downloaded[0] = false;
+    tester.frame();
+    try clickControl(&tester, "启用");
+    try t.expect(!view.current().dictionaries.enabled());
+    try clickControl(&tester, "关于");
+    try t.expect(tester.hasText("INKORA"));
+    try clickControl(&tester, "开源仓库");
+    try t.expectEqual(Action.open_repository, view.pending.?);
+    view.pending = null;
+    try clickControl(&tester, "输入方案");
+    try clickControl(&tester, "雾凇拼音");
+    try t.expect(view.current().profile == .ice and view.current().shared_data == null);
+    try view.execute(.save);
+    try t.expect(document.value().profile == .ice and document.value().shared_data == null);
+}
+
 fn perform(view: *Preferences, expected: Action) !void {
     try t.expectEqual(expected, view.pending.?);
     view.pending = null;

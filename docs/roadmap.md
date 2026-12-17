@@ -1377,6 +1377,93 @@ desktop Phase 6 or supersede its pending manual/release acceptance.
   installed extension runtime/editor transport and manual input acceptance
   remain Pending; no system keyboard or Full Access setting was changed.
 
+## 2026-12-17 — Spelling preferences, dictionary catalog and About
+
+- Implemented: an eighth native settings page with eight independent fuzzy
+  sound switches and per-row reset. Bootstrap and Ice full pinyin receive
+  derived spellings at guarded startup; Flypy keeps its pinned mapping. Original
+  spelling, per-client state, learned database identity and private phrases are
+  preserved. Configuration v4 reads v1–v3 with their previous defaults.
+- Implemented: the explicitly requested developer bundle includes pinned Ice
+  data, verified at startup and bundle checks, with original notices. Explicit
+  offline preparation creates profile v4; only provenance changes from v3.
+  Existing verified v3 directories remain accepted. Public redistribution
+  review and the installed Ice/manual matrix remain Pending.
+- Implemented: three pinned optional packages (Ice extended characters, White
+  Frost base and extended vocabulary), explicit background download, size/hash/
+  UTF-8/license/provenance validation and separate enable/save actions. CLI
+  downloads use the same catalog. No startup/key-path download or updater runs.
+  Failed staging and replaced damaged packages are archived, never deleted.
+- Implemented: About follows the supplied layout reference with Inkora's
+  approved artwork, real plist version/build, source revision/date and mode,
+  project/Rime/Ice links and retained licenses. No AIME artwork is included.
+- Test Verified: the Debug combined gate passed **61/61 steps, 62/62 tests**
+  (38 core, 12 UI, 4 bootstrap integration, 6 Ice and 2 dictionary integration),
+  plus the Rime probe, isolated IMK probe and bundle verification. All eight
+  fuzzy switches were exercised on/off through real librime; rapid reset exposed
+  its whole-second source timestamp behavior. Archiving only derived compiled
+  schemas before a changed patch now forces immediate rebuilds without touching
+  learned data. Ice full/Flypy probes and all **60/60** plugin fixtures passed.
+- Test Verified: configured Ice with no external shared-data path and `n_to_l`
+  passed the production IMK-controller fixture and bundle check without fallback.
+  These are isolated fixture carriers, not installed-client transport evidence.
+- Test Verified: mock/real native candidate diagnostics passed; all eight native
+  settings pages, icon, clean draft and teardown passed. An explicit native
+  worker diagnostic downloaded and verified the rare-character package while
+  running the event loop, without saving configuration. Offscreen fuzzy,
+  dictionary and About snapshots were generated and visually inspected.
+- Build Verified / Test Verified: Debug and ReleaseSafe builds each completed
+  **33/33** steps, and both modes passed the **62** functional tests. After the
+  final UI correction and reviewed material checksum updates, the Debug gate
+  passed **24/24** steps (unchanged tests cached); all **32** portable policy
+  tests passed. The final ReleaseSafe application/IMK/bundle/UI gate passed
+  **72/72** steps. White Frost
+  base and extended words were each observed enabled and absent after disabling,
+  alongside the extended-character fixture. Explicit repair retained all three
+  previous package directories before publishing revalidated versions.
+- This change has not replaced the installed app, changed system settings or
+  written personal configuration. Physical settings/download interaction,
+  installed external-client acceptance and release compatibility remain Pending.
+  Details and reproducible commands are in [dictionaries.md](dictionaries.md).
+
+## 2026-12-17 — Installed macOS service restart
+
+- Implemented: `scripts/restart_macos.sh` and `zig build restart-ime` restart
+  only the installed user bundle. The tool validates signature/identity and
+  every matching executable path before requesting normal termination. It
+  serializes invocations, waits for the original PIDs, reuses an automatic macOS
+  relaunch, and checks a new single PID plus the production Mach endpoint for
+  500 ms. There is no forced termination, installation, input-source registration
+  or selection, preference save, diagnostic typing or learned-data maintenance.
+- Test Verified: `--dry-run` recognized installed PID **1139** and the endpoint,
+  left the PID running and created no restart lock. The authorized actual script
+  was invoked from `/tmp`; it completed normally with new PID **39794**, a
+  ready endpoint and continued process liveness. The installed executable's
+  SHA-256 remained unchanged. This restarted the existing build; the earlier
+  spelling/catalog/About changes have not been installed by this operation.
+- Build Verified / Test Verified: formatting, default build and core test gate
+  passed. Installed typing, physical Shift behavior and external-client manual
+  acceptance were not inferred from this bounded restart/readiness observation.
+
+## 2026-12-17 — Explicit Applications copy restart
+
+- Implemented: restart accepts `--bundle /Applications/Inkora.app` and the
+  fixed user/system Input Methods and Applications locations. Without a target,
+  it follows a single running installed copy. Known installed copies sharing
+  the production identity can quit normally; unrecognized development paths
+  remain refused before any quit. A replacement from the wrong location cannot
+  satisfy readiness. No files are installed or input sources registered.
+- Test Verified: the user's manually copied Applications bundle passed signature,
+  executable loading and resource-presence checks. The explicit dry run identified
+  old user-directory PID **39794**. Actual restart stopped it and observed only
+  new PID **43060** from `/Applications/Inkora.app`, with the production endpoint
+  present. This verifies the running location, not physical typing acceptance.
+- Build Verified / Test Verified: formatting, **35/35** default build steps and
+  the **4/4** core test gate passed. The default dry run followed the Applications
+  copy; an explicit development bundle was refused without a quit request.
+  Updating the original Input Methods bundle for future system launches remains
+  a separate installation action; the old copy was retained.
+
 ## Current limitations
 
 - The repository produces terminal tools, a candidate UI and a developer IME
@@ -1399,7 +1486,8 @@ desktop Phase 6 or supersede its pending manual/release acceptance.
   remains pending and is not labeled Blocked without evidence of an obstacle.
 - No Phase 3 local build/test or installation dependency blocker remains;
   remaining system-client cases still need manual verification.
-- Phase 4 Ice remains an explicit development profile. Its earlier installed
+- Phase 4 Ice is bundled in the requested local developer app; selecting it is
+  explicit and missing configuration still selects bootstrap. Its earlier installed
   startup/basic Cocoa typing acceptance remains bounded; the current installed
   host configuration selects bootstrap. Broader Ice acceptance and redistribution
   review remain pending.

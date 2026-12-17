@@ -402,7 +402,7 @@
         },
         {
           "path": "THIRD_PARTY_NOTICES.md",
-          "sha256": "1b1b2958c277b4c8b1ee1aba7868c7aaca59422b5381b026c1c07f682589beb4",
+          "sha256": "b861493396bfb3a9569b0d53a57a5f57ad0fbb31140a2061e15859f734acbb8d",
           "origin": "Inkora development artifact scope and retained third-party source notices"
         }
       ]
@@ -411,11 +411,11 @@
   "build_inputs": [
     {
       "path": "dependencies.lock.json",
-      "sha256": "46a417b10dc97979433cadbf13abb8c199a02a00a1b6e27b6ead076c2b1ac36c"
+      "sha256": "0f7b07e9fa894a0e17a5e994e17012bf26d8c17458b15d959bf0a5a12c1c66b7"
     },
     {
       "path": "build.zig.zon",
-      "sha256": "5dd4d91ab23c0e5ae673751aa49a03ddfa5fdf2f47837c81a78660ebc4d47649"
+      "sha256": "c188f01dbee9477055b80613efc20232563acc18ffbb454fd1e301415eb8c07b"
     },
     {
       "path": "src/core/rime_palette_data.zig",

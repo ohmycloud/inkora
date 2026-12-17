@@ -5,8 +5,8 @@ Inkora's original source is MIT licensed. This does not relicense upstream data.
 The v3 preparation adds Inkora-authored Lua math/Unicode adapters and separate
 schema patches. The calculator wrapper loads the retained, unchanged upstream
 calculator; it does not relicense that file. Upstream data/notices remain
-hash-pinned and excluded from the default application bundle. This compatibility
-work does not complete the outstanding redistribution audit.
+hash-pinned. The requested local developer bundle now retains the prepared Ice
+data and notices; this does not complete the outstanding redistribution audit.
 
 | Component | Version/revision | License | Use |
 |---|---|---|---|
@@ -14,7 +14,8 @@ work does not complete the outstanding redistribution audit.
 | rime-pinyin-simp | `0c6861ef7420ee780270ca6d993d18d4101049d0` | Apache-2.0 | Unmodified `pinyin_simp.dict.yaml`, derived from Android Pinyin IME |
 | nanoui | 0.14.13 | MIT | Pinned native candidate UI and IMK integration dependency |
 | Squirrel color presets | `5304e300cf5c57eb25b0541440aaf3c9921168b6` | GPL-3.0 upstream data, retained on adapted color table | Eight color palettes; original selected values, authors and license included in the developer bundle |
-| Rime Ice | `927e1cf1d3eeb9bf4be85e3f684dba4dd485b6f6` | GPL-3.0 root plus per-file/source notices | Explicit local development preparation; excluded from the default bundle |
+| Rime Ice | `927e1cf1d3eeb9bf4be85e3f684dba4dd485b6f6` | GPL-3.0 root plus per-file/source notices | Explicit local preparation, included in the requested developer bundle |
+| White Frost vocabulary | `28f189bfb922fc8d9d6a1ab7d43a6f97d1311fab` | GPL-3.0 root plus retained source/table notices | Optional explicit downloads, with original table, LICENSE and provenance retained beside the selected Inkora configuration |
 | librime-lua | `40a921789af817afbd8691a2f2a08b63812f1cc0` | BSD-3-Clause | Installed Homebrew plugin; required by the Ice profile |
 | OpenCC | 1.4.2, `025f371dc76b598d77384fbdab90c937471844d8` | Apache-2.0 | System librime transitive dependency; Emoji configuration compatibility reviewed |
 
@@ -53,6 +54,8 @@ preparation tool retains upstream LICENSE, Credits and per-file headers in its
 local cache, and checks all selected bytes against a pinned manifest. This
 repository does not vendor Ice data or plugin binaries. Its root GPL-3.0 text and
 librime-lua's BSD-3-Clause text are retained for review in `third_party/licenses/`.
+The bundle copies the explicitly prepared data, and optional vocabulary downloads
+remain in a separate private store. See [dictionary packages](docs/dictionaries.md).
 The English source notice and mixed dictionary provenance still need release
 redistribution review. See [the Phase 4 inventory](docs/phase4-data.md) for source
 evidence and the exact distribution boundary. Original Inkora code remains MIT.
@@ -64,5 +67,6 @@ Upstream sources:
 - [Dictionary authors](https://github.com/rime/rime-pinyin-simp/blob/0c6861ef7420ee780270ca6d993d18d4101049d0/AUTHORS)
 - [nanoui license](https://github.com/justrach/nanoui/blob/v0.14.13/LICENSE)
 - [Rime Ice license](https://github.com/iDvel/rime-ice/blob/927e1cf1d3eeb9bf4be85e3f684dba4dd485b6f6/LICENSE)
+- [White Frost license](https://github.com/gaboolic/rime-frost/blob/28f189bfb922fc8d9d6a1ab7d43a6f97d1311fab/LICENSE)
 - [librime-lua license](https://github.com/hchunhui/librime-lua/blob/40a921789af817afbd8691a2f2a08b63812f1cc0/LICENSE)
 - [OpenCC license](https://github.com/BYVoid/OpenCC/blob/025f371dc76b598d77384fbdab90c937471844d8/LICENSE)
