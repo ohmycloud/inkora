@@ -16,6 +16,7 @@ data and notices; this does not complete the outstanding redistribution audit.
 | Squirrel color presets | `5304e300cf5c57eb25b0541440aaf3c9921168b6` | GPL-3.0 upstream data, retained on adapted color table | Eight color palettes; original selected values, authors and license included in the developer bundle |
 | Rime Ice | `927e1cf1d3eeb9bf4be85e3f684dba4dd485b6f6` | GPL-3.0 root plus per-file/source notices | Explicit local preparation, included in the requested developer bundle |
 | White Frost vocabulary | `28f189bfb922fc8d9d6a1ab7d43a6f97d1311fab` | GPL-3.0 root plus retained source/table notices | Optional explicit downloads, with original table, LICENSE and provenance retained beside the selected Inkora configuration |
+| Wanxiang character/base vocabulary | `amzxyz/rime-wanxiang` at `22fe0a7ce1cd2aba7bccb465149eb7d295b36c13` | CC-BY-4.0 | Explicit download of `dicts/zi.dict.yaml` and `dicts/jichu.dict.yaml`; original amzxyz/community data, headers, full LICENSE and source hashes are retained. Inkora adds a private composite and tone-normalizing spelling configuration, without modifying source entries or weights. No Wanxiang model or Lua implementation is bundled. |
 | librime-lua | `40a921789af817afbd8691a2f2a08b63812f1cc0` | BSD-3-Clause | Installed Homebrew plugin; required by the Ice profile |
 | OpenCC | 1.4.2, `025f371dc76b598d77384fbdab90c937471844d8` | Apache-2.0 | System librime transitive dependency; Emoji configuration compatibility reviewed |
 

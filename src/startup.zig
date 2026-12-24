@@ -11,6 +11,7 @@ pub const Started = struct {
     engine: RimeEngine,
     selected: config.Config,
     owned_font: ?[]u8 = null,
+    owned_modes: [8]?[]u8 = @splat(null),
     fallback_reason: ?anyerror = null,
 
     pub fn open(init: std.process.Init, requested: config.Config, bootstrap_shared: []const u8, temporary: bool, user_override: ?[]const u8, deploy: bool) !Started {
@@ -22,7 +23,7 @@ pub const Started = struct {
         return openProfile(init, requested, bootstrap_shared, temporary, user_override, deploy, downloads) catch |err| {
             if (requested.profile != .ice or !requested.fallback_to_bootstrap) return err;
             // Recovery uses a separate bootstrap workspace, never failed Ice data.
-            var recovered = try openProfile(init, .{ .candidate = requested.candidate, .fuzzy = requested.fuzzy }, bootstrap_shared, temporary, null, true, null);
+            var recovered = try openProfile(init, .{ .candidate = requested.candidate, .fuzzy = requested.fuzzy, .typos = requested.typos, .app_modes = requested.app_modes, .defaults = .{ .ascii = requested.defaults.ascii, .emoji = requested.defaults.emoji, .offline_glosses = requested.defaults.offline_glosses } }, bootstrap_shared, temporary, null, true, null);
             recovered.fallback_reason = err;
             return recovered;
         };
@@ -48,7 +49,7 @@ pub const Started = struct {
             .shared_data_dir = paths.shared,
             .user_data_dir = paths.user,
             .required_modules = options.requiredModules(),
-            .customization = .{ .profile = selected.profile, .fuzzy = selected.fuzzy, .dictionaries = selected.dictionaries, .downloads = downloads },
+            .customization = .{ .profile = selected.profile, .fuzzy = selected.fuzzy, .english = selected.english, .typos = selected.typos, .dictionaries = selected.dictionaries, .downloads = downloads },
         });
         errdefer engine.deinitialize();
         if (deploy) try engine.deploy();
@@ -63,12 +64,22 @@ pub const Started = struct {
         retained.shared_data = if (selected.profile == .ice) paths.shared else null;
         const font = if (selected.candidate.font_family) |name| try init.gpa.dupe(u8, name) else null;
         retained.candidate.font_family = font;
-        return .{ .paths = paths, .engine = engine, .selected = retained, .owned_font = font };
+        var owned_modes: [8]?[]u8 = @splat(null);
+        errdefer {
+            if (font) |name| init.gpa.free(name);
+            for (owned_modes) |name| if (name) |id| init.gpa.free(id);
+        }
+        for (&retained.app_modes, 0..) |*rule, i| if (rule.*) |r| {
+            owned_modes[i] = try init.gpa.dupe(u8, r.identifier);
+            rule.*.?.identifier = owned_modes[i].?;
+        };
+        return .{ .paths = paths, .engine = engine, .selected = retained, .owned_font = font, .owned_modes = owned_modes };
     }
 
     pub fn deinit(self: *Started) void {
         self.engine.deinitialize();
         if (self.owned_font) |font| self.paths.allocator.free(font);
+        for (self.owned_modes) |name| if (name) |id| self.paths.allocator.free(id);
         self.paths.deinit();
     }
 

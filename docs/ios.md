@@ -305,3 +305,20 @@ VoiceOver. Measure cold start, extension memory/termination/recovery and battery
 behavior. Additional account/device signing, App Store assets/privacy/release review and
 broader compatibility remain Pending. No host or standalone Simulator fixture
 is recorded as installed or physical manual acceptance.
+
+## Ergonomics and explicit syllables (2026-12-24)
+
+The native extension adds an explicit Layout menu for height, spacing, full/left/
+right/floating widths, plus a floating drag handle bounded to the IME area.
+Geometry preferences use the extension's private defaults; no App Group, Full
+Access or network permission is required. Expanded candidates show the current
+page, keep engine indexes and close after commit or field interruption. Button
+callbacks retain a frame identity and refuse selection after the frame changes.
+Nine-key syllable choices use the shared static core table and validated refine
+action; the unresolved digit suffix survives and choices do not commit.
+
+84 Foundation/core host checkpoints and unsigned arm64 Simulator/device App and
+keyboard builds passed. The package script produces a device IPA without
+installing. These results do not establish extension UIKit appearance, real proxy
+callback timing, rotation, memory limits or device input acceptance. Those remain
+Pending for [final acceptance](msime-delivery.md).

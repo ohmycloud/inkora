@@ -54,8 +54,10 @@ pub fn main(init: std.process.Init) !void {
         const home_dir = init.environ_map.get("HOME") orelse return error.HomeDirectoryMissing;
         break :blk try std.fs.path.join(init.arena.allocator(), &.{ home_dir, "Library", "Application Support", "Inkora", "ime.json" });
     } else null;
+    var source_bytes: ?[]u8 = null;
+    defer if (source_bytes) |bytes| init.gpa.free(bytes);
     var loaded: ?std.json.Parsed(inkora.ime_config.Config) = if (config_path orelse default_config) |path|
-        inkora.ime_config.Config.load(init.gpa, init.io, path) catch |err| recovery: {
+        loadConfiguration(init, path, &source_bytes) catch |err| recovery: {
             if (config_path != null) return err;
             try reportFallback(init.io, err);
             break :recovery null;
@@ -77,6 +79,7 @@ pub fn main(init: std.process.Init) !void {
     defer app.destroy();
     try runtime.init(app, &started.engine, started.selected.schemaId(), init.io);
     runtime.session_defaults = started.selected.defaults;
+    runtime.app_modes = started.selected.app_modes;
     runtime.candidate_settings = started.selected.candidate;
     runtime.preferences_config = config_path orelse default_config;
     defer runtime.deinit();
@@ -88,7 +91,20 @@ pub fn main(init: std.process.Init) !void {
         try out.interface.print("PASS: profile={s} schema={s} fallback={s}; fixed core conversion, inspected production bundle, isolated Rime workspace, nanoui runtime and diagnostic IMKServer endpoint ownership. No input source installed or registered.\n", .{ @tagName(started.selected.profile), started.selected.schemaId(), if (started.fallback_reason != null) "yes" else "no" });
         return out.interface.flush();
     }
+    if (source_bytes) |bytes| {
+        const info = objc.msg(objc.Object, objc.class("NSProcessInfo"), "processInfo", .{});
+        inkora.preferences_apply.publish(init.gpa, init.io, (config_path orelse default_config).?, .{
+            .digest = inkora.preferences_apply.hash(bytes),
+            .pid = objc.msg(i32, info, "processIdentifier", .{}),
+            .fallback = loaded == null or started.fallback_reason != null,
+        }) catch |err| std.debug.print("Inkora: configuration acknowledgement failed ({s}).\n", .{@errorName(err)});
+    }
     try app.run();
+}
+
+fn loadConfiguration(init: std.process.Init, path: []const u8, bytes: *?[]u8) !?std.json.Parsed(inkora.ime_config.Config) {
+    bytes.* = try inkora.ime_config.Config.readBytes(init.gpa, init.io, path);
+    return if (bytes.*) |data| try inkora.ime_config.Config.parse(init.gpa, data) else null;
 }
 
 fn reportFallback(io: std.Io, reason: anyerror) !void {

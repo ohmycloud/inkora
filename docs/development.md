@@ -559,6 +559,23 @@ not register its new path as an input source. Updating the original registered
 Input Methods bundle, with a retained backup, is a separate installation action
 for persistence across future macOS launches/logins.
 
+After a system upgrade or login, check the running executable path before
+diagnosing a compatibility regression:
+
+```sh
+ps -axo pid=,comm= | rg '/Inkora.app/Contents/MacOS/Inkora$'
+```
+
+A newer Applications copy does not replace an older registered Input Methods
+copy. The older settings companion can exit on newer configuration fields, and
+the older service can retain already-fixed Shift behavior. Restarting the newer
+copy restores that version for the current session; it does not update the
+registered bundle for the next login. Preserve the old bundle outside Input
+Methods and update the registered path only after explicit installation approval.
+Compare executable hashes as well as build numbers when identifying copies:
+older developer packages reused build numbers. Do not remove configuration or
+learned data to repair this mismatch.
+
 Only one Inkora service should own the production connection name. An older
 running `zig-out/Inkora.app` can conflict with the installed copy; duplicate
 startup now fails before initializing/deploying Rime, and post-construction
@@ -626,3 +643,21 @@ leaks --atExit -- ./zig-out/bin/rime-probe --repeat 100
 The initial run reported zero leaks, but macOS restricted inspection because
 the process was not debuggable. Keep that limitation with the result; do not
 interpret it as a complete native-memory safety proof. See the roadmap ledger.
+
+### Observable maintenance and isolated quality tools
+
+`zig build doctor -- --json` inspects Inkora's own copies, configuration metadata
+and endpoint without changing a source or settings. Preferences exposes the same
+collector through a queued action; errors retain the current draft.
+`zig build update-ime -- --dry-run` previews a signed, configuration-compatible
+update. `scripts/update_macos.sh --confirm-update` builds Safe and explicitly applies it,
+retains the previous full bundle and normally restarts under the maintenance lock.
+See [the delivery and acceptance guide](msime-delivery.md) for the Safe prefix,
+multiple-copy behavior and configuration rollback boundary.
+
+`zig build lookup -- --profile ice --input nihao` emits isolated first-page JSONL.
+`quality-probe` runs fixed synthetic cases, separates top1/top5 from bounded
+40-page pool recall, and excludes deployment/recall scanning from query timing.
+Neither tool reads personal learning, commits, or controls the installed service.
+`prepare-reranker` is a separate explicit pinned download/build;
+`rerank-experiment` runs offline and does not link the model into normal input.

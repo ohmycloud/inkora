@@ -29,6 +29,17 @@ pub const Document = struct {
         self.* = undefined;
     }
 
+    /// Independent owned snapshot for a maintenance worker. Stale-save checks
+    /// retain the editor's exact baseline, even if disk changes before work starts.
+    pub fn clone(self: *const Document, allocator: std.mem.Allocator) !Document {
+        const path = try allocator.dupe(u8, self.path);
+        errdefer allocator.free(path);
+        const bytes = if (self.bytes) |data| try allocator.dupe(u8, data) else null;
+        errdefer if (bytes) |data| allocator.free(data);
+        const parsed = if (bytes) |data| try Config.parse(allocator, data) else null;
+        return .{ .allocator = allocator, .io = self.io, .path = path, .bytes = bytes, .parsed = parsed };
+    }
+
     pub fn value(self: *const Document) Config {
         return if (self.parsed) |parsed| parsed.value else .{};
     }
@@ -44,7 +55,7 @@ pub const Document = struct {
     /// atomic rename. Advisory locking does not control unrelated editors.
     pub fn save(self: *Document, requested: Config) !?[16]u8 {
         var next = requested;
-        next.version = 4;
+        next.version = @import("ime_config.zig").current_version;
         try next.validate();
         if (next.dictionaries.enabled()) {
             const packages = @import("../data/dictionaries.zig");
@@ -138,10 +149,12 @@ test "preferences migrate legacy configuration, preserve exact backup and refuse
     defer doc.deinit();
     var stale = try Document.open(t.allocator, t.io, path);
     defer stale.deinit();
+    var worker = try doc.clone(t.allocator);
+    defer worker.deinit();
     var next = doc.value();
     next.candidate = .{ .layout = .horizontal, .appearance = .dark, .font_family = "PingFang SC", .font_size = 24 };
     const id = (try doc.save(next)).?;
-    try t.expectEqual(@as(u32, 4), doc.value().version);
+    try t.expectEqual(@import("ime_config.zig").current_version, doc.value().version);
     try t.expect(doc.value().defaults.ascii);
     const saved_path = try std.fs.path.join(t.allocator, &.{ backup_root, &id, "previous.json" });
     defer t.allocator.free(saved_path);
@@ -149,6 +162,9 @@ test "preferences migrate legacy configuration, preserve exact backup and refuse
     defer t.allocator.free(saved);
     try t.expectEqualStrings(original, saved);
     try t.expectError(error.ConfigurationChanged, stale.save(.{}));
+    try t.expectError(error.ConfigurationChanged, worker.save(.{}));
+    try t.expectEqualStrings(original, worker.bytes.?);
+    try t.expect(worker.value().defaults.ascii and worker.value().version == 1);
     try t.expect((try doc.save(doc.value())) == null);
     try stale.reload();
     try t.expectEqualStrings("PingFang SC", stale.value().candidate.font_family.?);

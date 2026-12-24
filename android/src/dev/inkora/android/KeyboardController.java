@@ -75,6 +75,11 @@ public final class KeyboardController implements AutoCloseable {
         return frame;
     }
 
+    public Frame syllable(int index) {
+        if (client != 0 && layout == NINE_KEY && !frame.ascii) frame = engine.apply(client, 8, index);
+        return frame;
+    }
+
     public Frame select(int index) {
         if (client != 0) deliver(engine.apply(client, SELECT, index));
         return frame;

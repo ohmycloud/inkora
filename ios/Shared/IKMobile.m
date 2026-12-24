@@ -7,6 +7,18 @@ static BOOL IKFail(NSError **error, NSInteger code) {
     return NO;
 }
 
+NSArray<NSString *> *IKSyllables(void) {
+    NSMutableArray<NSString *> *result = [NSMutableArray new];
+    for (uint32_t i = 0; i < inkora_mobile_syllable_count(); i++) {
+        const uint8_t *bytes = NULL; size_t length = 0;
+        if (inkora_mobile_syllable(i, &bytes, &length)) return @[];
+        NSString *word = [[NSString alloc] initWithBytes:bytes length:length encoding:NSUTF8StringEncoding];
+        if (!word) return @[];
+        [result addObject:word];
+    }
+    return result;
+}
+
 @implementation IKCandidate
 - (instancetype)initWithText:(NSString *)text comment:(NSString *)comment {
     if ((self = [super init])) { _text = [text copy]; _comment = [comment copy]; }
@@ -193,6 +205,10 @@ static NSString *IKReadString(NSData *data, NSUInteger *offset) {
     if (!frame) { [self finish]; return NO; }
     _frame = frame;
     return YES;
+}
+- (BOOL)syllable:(int32_t)index error:(NSError **)error {
+    if (_layout != IKNineKey || _frame.ascii) return IKFail(error, 101);
+    return [self replaceFrame:INKORA_MOBILE_SYLLABLE value:index error:error];
 }
 - (BOOL)cancel:(NSError **)error { return [self replaceFrame:INKORA_MOBILE_DISCARD value:0 error:error]; }
 - (BOOL)toggleAscii:(NSError **)error { return [self replaceFrame:INKORA_MOBILE_ASCII value:!_frame.ascii error:error]; }

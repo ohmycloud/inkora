@@ -4,8 +4,10 @@ pub const Profile = enum { bootstrap, ice };
 pub const Schema = enum { inkora_pinyin, rime_ice, double_pinyin_flypy };
 pub const Layout = enum { horizontal, vertical };
 pub const Appearance = enum { system, light, dark };
+pub const current_version: u32 = 7;
 pub const CandidateSettings = struct {
     color_scheme: @import("candidate_theme.zig").Scheme = .inkora,
+    background_swatch: @import("candidate_theme.zig").Swatch = .second,
     layout: Layout = .vertical,
     appearance: Appearance = .system,
     font_family: ?[]const u8 = null,
@@ -29,12 +31,13 @@ pub const SessionDefaults = struct {
     traditional: bool = false,
     emoji: bool = true,
     ascii: bool = false,
+    offline_glosses: bool = false,
 };
 
 /// Versioned startup configuration. Parsed strings belong to std.json.Parsed;
 /// resolved paths are copied by startup before the parsed configuration expires.
 pub const Config = struct {
-    version: u32 = 4,
+    version: u32 = current_version,
     profile: Profile = .bootstrap,
     schema: ?Schema = null,
     shared_data: ?[]const u8 = null,
@@ -44,14 +47,19 @@ pub const Config = struct {
     fuzzy: @import("fuzzy.zig").Settings = .{},
     dictionaries: @import("../data/dictionaries.zig").Selection = .{},
 
+    english: @import("typing.zig").English = .{},
+    typos: @import("typing.zig").Typos = .{},
+    app_modes: @import("typing.zig").AppModes = @import("typing.zig").no_apps,
+
     pub fn schemaId(self: Config) [:0]const u8 {
         const selected: Schema = self.schema orelse if (self.profile == .ice) .rime_ice else .inkora_pinyin;
         return @tagName(selected);
     }
 
     pub fn validate(self: Config) !void {
-        if (self.version < 1 or self.version > 4) return error.UnsupportedConfigurationVersion;
+        if (self.version < 1 or self.version > current_version) return error.UnsupportedConfigurationVersion;
         try self.candidate.validate();
+        try @import("typing.zig").validateApps(self.app_modes);
         const schema = self.schemaId();
         switch (self.profile) {
             .bootstrap => {
@@ -109,8 +117,14 @@ test "IME configuration validates profiles, schema identity, versions and paths"
     try (Config{}).validate();
     try testing.expectEqualStrings("inkora_pinyin", (Config{}).schemaId());
     try testing.expectEqualStrings("rime_ice", (Config{ .profile = .ice }).schemaId());
+    var legacy = try Config.parse(testing.allocator, "{\"version\":5,\"profile\":\"ice\"}");
+    defer legacy.deinit();
+    try testing.expect(!legacy.value.dictionaries.wanxiang);
+    var primary = try Config.parse(testing.allocator, "{\"version\":6,\"profile\":\"ice\",\"dictionaries\":{\"wanxiang\":true}}");
+    defer primary.deinit();
+    try testing.expect(primary.value.dictionaries.wanxiang);
     try (Config{ .profile = .ice, .shared_data = "/private/inkora", .schema = .double_pinyin_flypy }).validate();
-    try testing.expectError(error.UnsupportedConfigurationVersion, (Config{ .version = 5 }).validate());
+    try testing.expectError(error.UnsupportedConfigurationVersion, (Config{ .version = current_version + 1 }).validate());
     try testing.expectError(error.InvalidProfileConfiguration, (Config{ .schema = .rime_ice }).validate());
     try testing.expectError(error.InvalidProfileConfiguration, (Config{ .defaults = .{ .traditional = true } }).validate());
     try testing.expectError(error.InvalidProfileConfiguration, (Config{ .profile = .ice, .schema = .inkora_pinyin }).validate());
@@ -144,6 +158,11 @@ test "IME configuration owns parsed paths and rejects unknown and oversized inpu
     try testing.expectEqual(@import("candidate_theme.zig").Scheme.inkora, previous.value.candidate.color_scheme);
     try testing.expectEqual(Appearance.dark, previous.value.candidate.appearance);
     try testing.expectError(error.InvalidEnumTag, Config.parse(testing.allocator, "{\"candidate\":{\"color_scheme\":\"unknown\"}}"));
+    var solid = try Config.parse(testing.allocator, "{\"version\":7,\"candidate\":{\"color_scheme\":\"sea_salt_rose_gradient\",\"background_swatch\":\"fourth\"}}");
+    defer solid.deinit();
+    try testing.expectEqual(@import("candidate_theme.zig").Swatch.fourth, solid.value.candidate.background_swatch);
+    try testing.expectEqual(@import("candidate_theme.zig").Swatch.second, previous.value.candidate.background_swatch);
+    try testing.expectError(error.InvalidEnumTag, Config.parse(testing.allocator, "{\"candidate\":{\"background_swatch\":\"fifth\"}}"));
     var huge: [16 * 1024 + 1]u8 = undefined;
     @memset(&huge, ' ');
     try temp.dir.writeFile(testing.io, .{ .sub_path = "ime.json", .data = &huge });

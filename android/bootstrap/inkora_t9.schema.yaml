@@ -2,7 +2,7 @@
 schema:
   schema_id: inkora_t9
   name: Inkora Nine-key Pinyin
-  version: "0.1.0"
+  version: "0.2.0"
 switches:
   - name: ascii_mode
     reset: 0
@@ -24,10 +24,12 @@ engine:
     - punct_translator
     - script_translator
 speller:
-  alphabet: "23456789"
+  alphabet: "23456789abcdefghijklmnopqrstuvwxyz"
   delimiter: " '"
   algebra:
+    - 'derive/^([a-z]+)$/\U$1/'
     - xlit/abcdefghijklmnopqrstuvwxyz/22233344455566677778889999/
+    - xlit/ABCDEFGHIJKLMNOPQRSTUVWXYZ/abcdefghijklmnopqrstuvwxyz/
 translator:
   dictionary: pinyin_simp
   prism: inkora_t9

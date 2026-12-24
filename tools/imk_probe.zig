@@ -174,9 +174,25 @@ fn checkHeldShift(runtime: *imk.Runtime, allocator: std.mem.Allocator, sensitive
     try require(try state(controller).app.isAsciiMode());
     try require(state(controller).mode_hint.mode == .english);
 
+    // Duplicate press notifications preserve one held tap, on either side.
+    for ([_]u16{ 0x38, 0x3c }) |code| {
+        const flags = imk.key.Flags.shift | @as(u64, if (code == 0x38) 2 else 4);
+        const before = try state(controller).app.isAsciiMode();
+        _ = try event(controller, fixture.object, code, "", flags, 12);
+        _ = try event(controller, fixture.object, code, "", flags, 12);
+        nanoui.runFor(0.65);
+        _ = try event(controller, fixture.object, code, "", flags, 12);
+        _ = try event(controller, fixture.object, code, "", 0, 12);
+        try require(try state(controller).app.isAsciiMode() != before);
+        _ = try event(controller, fixture.object, code, "", 0, 12);
+        try require(try state(controller).app.isAsciiMode() != before);
+        try require(fixture.marked.len == 0 and fixture.commits == 0);
+    }
+
     // Shift+letter and Shift+Command must retain ASCII/shortcut semantics.
     _ = try event(controller, fixture.object, 0x38, "", imk.key.Flags.shift | 2, 12);
     try require(!try event(controller, fixture.object, 0, "A", imk.key.Flags.shift, 10));
+    _ = try event(controller, fixture.object, 0x38, "", imk.key.Flags.shift | 2, 12);
     _ = try event(controller, fixture.object, 0x38, "", 0, 12);
     try require(try state(controller).app.isAsciiMode());
     _ = try event(controller, fixture.object, 0x38, "", imk.key.Flags.shift | 2, 12);
@@ -754,6 +770,7 @@ fn checkConfigured(init: std.process.Init, path: []const u8) !void {
     try runtime.init(app, &started.engine, started.selected.schemaId(), init.io);
     defer runtime.deinit();
     runtime.session_defaults = started.selected.defaults;
+    runtime.app_modes = started.selected.app_modes;
     runtime.candidate_settings = started.selected.candidate;
     var sensitive = false;
     runtime.security = .{ .ctx = &sensitive, .query = secure };
@@ -776,6 +793,21 @@ fn checkConfigured(init: std.process.Init, path: []const u8) !void {
         try require(first.marked.len == 0 and !state(a).model.visible());
         try state(a).app.setAsciiMode(false);
         try state(b).app.setAsciiMode(false);
+    }
+    // Retain pinned Ice bindings: left Shift toggles, right Shift is noop.
+    for ([_]u16{ 0x38, 0x38, 0x3c }) |code| {
+        const flags = imk.key.Flags.shift | @as(u64, if (code == 0x38) 2 else 4);
+        const before = try state(a).app.isAsciiMode();
+        const expected_mode = if (code == 0x38) !before else before;
+        _ = try event(a, first.object, code, "", flags, 12);
+        _ = try event(a, first.object, code, "", flags, 12);
+        nanoui.runFor(0.65);
+        _ = try event(a, first.object, code, "", flags, 12);
+        _ = try event(a, first.object, code, "", 0, 12);
+        try require(try state(a).app.isAsciiMode() == expected_mode);
+        _ = try event(a, first.object, code, "", 0, 12);
+        try require(try state(a).app.isAsciiMode() == expected_mode);
+        try require(first.marked.len == 0 and first.commits == 0);
     }
     const flypy = std.mem.eql(u8, started.selected.schemaId(), "double_pinyin_flypy");
     if (!flypy and started.selected.fuzzy.n_to_l) {

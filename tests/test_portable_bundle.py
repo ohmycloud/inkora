@@ -33,6 +33,16 @@ class PortablePolicy(unittest.TestCase):
         paths = {i["path"] for i in portable.static_images(fixture())}
         self.assertEqual(paths, {"/app/main", "/app/settings", "/lib/rime.dylib", "/lib/dependency.dylib"})
 
+    def test_standalone_apply_helper_is_a_separate_dependency_root(self):
+        report = fixture()
+        report["executables"].append("/app/Contents/Helpers/inkora-restart")
+        report["images"].append({"path": "/app/Contents/Helpers/inkora-restart", "bundled": True, "architecture": "arm64"})
+        report["images"].append({"path": "/lib/helper-only.dylib", "bundled": False, "architecture": "arm64"})
+        report["loads"].append({"loader": "/app/Contents/Helpers/inkora-restart", "name": "helper-only.dylib", "resolved": "/lib/helper-only.dylib", "classification": "external"})
+        paths = {i["path"] for i in portable.static_images(report)}
+        self.assertIn("/app/Contents/Helpers/inkora-restart", paths)
+        self.assertIn("/lib/helper-only.dylib", paths)
+
     def test_explicit_plugin_dependency_cannot_be_silently_dropped(self):
         report = fixture()
         report["loads"].append({"loader": "/lib/rime.dylib", "name": "lua.dylib", "resolved": "/plugins/lua.dylib", "classification": "external"})

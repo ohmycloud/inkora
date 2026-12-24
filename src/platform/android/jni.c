@@ -81,3 +81,26 @@ JNIEXPORT jbyteArray JNICALL Java_dev_inkora_android_NativeEngine_apply(JNIEnv *
     inkora_mobile_buffer_free(bytes, size);
     return result;
 }
+
+JNIEXPORT jobjectArray JNICALL Java_dev_inkora_android_NativeEngine_syllables(JNIEnv *env, jclass cls) {
+    (void)cls;
+    jclass string = (*env)->FindClass(env, "java/lang/String");
+    if (!string) return NULL;
+    uint32_t count = inkora_mobile_syllable_count();
+    jobjectArray result = (*env)->NewObjectArray(env, (jsize)count, string, NULL);
+    (*env)->DeleteLocalRef(env, string);
+    if (!result) return NULL;
+    for (uint32_t i = 0; i < count; i++) {
+        const uint8_t *text = NULL; size_t size = 0;
+        int status = inkora_mobile_syllable(i, &text, &size);
+        if (status || size > 6) { throw_status(env, status ? status : INKORA_MOBILE_INVALID_ARGUMENT); return NULL; }
+        // This API returns only public lowercase ASCII syllables, never user text.
+        char value[7]; for (size_t k = 0; k < size; k++) value[k] = (char)text[k]; value[size] = 0;
+        jstring word = (*env)->NewStringUTF(env, value);
+        if (!word) return NULL;
+        (*env)->SetObjectArrayElement(env, result, (jsize)i, word);
+        (*env)->DeleteLocalRef(env, word);
+        if ((*env)->ExceptionCheck(env)) return NULL;
+    }
+    return result;
+}

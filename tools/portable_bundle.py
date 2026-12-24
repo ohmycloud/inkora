@@ -87,6 +87,9 @@ def sign(bundle):
     for library in sorted((bundle / "Contents/Frameworks").glob("*.dylib")):
         audit.command("/usr/bin/codesign", "--force", "--sign", "-", str(library))
         audit.command("/usr/bin/codesign", "--verify", "--strict", str(library))
+    for helper in audit.helper_executables(bundle):
+        audit.command("/usr/bin/codesign", "--force", "--sign", "-", str(helper))
+        audit.command("/usr/bin/codesign", "--verify", "--strict", str(helper))
     for app in sorted(bundle.rglob("*.app"), key=lambda p: len(p.parts), reverse=True) + [bundle]:
         audit.command("/usr/bin/codesign", "--force", "--sign", "-", str(app))
         audit.command("/usr/bin/codesign", "--verify", "--strict", str(app))

@@ -35,7 +35,10 @@ pub const ShiftGesture = struct {
         const side: u2 = if (event.code == 0x38) 1 else 2;
         const standalone = event.flags & (Flags.control | Flags.option | Flags.command) == 0;
         if (translated.modifiers & release_mask == 0) {
-            self.pending = if (self.held == 0 and standalone) translated.code else null;
+            // Preserve an existing tap across duplicate notifications, but never
+            // rearm a gesture cancelled by a chord or another held Shift.
+            const duplicate = self.held == side and self.pending == translated.code and standalone;
+            if (!duplicate) self.pending = if (self.held == 0 and standalone) translated.code else null;
             self.held |= side;
             return null;
         }
@@ -144,6 +147,26 @@ test "standalone Shift defers one balanced backend pair until either side releas
         const press = gesture.observe(.{ .kind = .flags, .code = code, .flags = 0 }).?;
         try std.testing.expectEqual(@as(c_int, if (code == 0x38) 0xffe1 else 0xffe2), press.code);
         try std.testing.expectEqual(@as(c_int, 1), press.modifiers);
+        try std.testing.expect(gesture.observe(.{ .kind = .flags, .code = code, .flags = 0 }) == null);
+    }
+}
+
+test "duplicate Shift press notifications preserve a tap without rearming an interrupted chord" {
+    for ([_]u16{ 0x38, 0x3c }) |code| {
+        var gesture: ShiftGesture = .{};
+        const device: u64 = if (code == 0x38) 2 else 4;
+        const press: Event = .{ .kind = .flags, .code = code, .flags = Flags.shift | device };
+        _ = gesture.observe(press);
+        _ = gesture.observe(press);
+        _ = gesture.observe(press);
+        try std.testing.expect(gesture.observe(.{ .kind = .flags, .code = code, .flags = 0 }) != null);
+        try std.testing.expect(gesture.observe(.{ .kind = .flags, .code = code, .flags = 0 }) == null);
+        _ = gesture.observe(press);
+        _ = gesture.observe(.{ .kind = .down, .code = 0, .flags = Flags.shift, .text = "A" });
+        _ = gesture.observe(press);
+        try std.testing.expect(gesture.observe(.{ .kind = .flags, .code = code, .flags = 0 }) == null);
+        _ = gesture.observe(press);
+        gesture.cancel();
         try std.testing.expect(gesture.observe(.{ .kind = .flags, .code = code, .flags = 0 }) == null);
     }
 }

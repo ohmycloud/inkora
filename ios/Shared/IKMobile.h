@@ -3,6 +3,8 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+FOUNDATION_EXPORT NSArray<NSString *> *IKSyllables(void);
+
 enum { IKFullPinyin = 0, IKNineKey = 1, IKBackspace = 0xff08, IKEnter = 0xff0d, IKEscape = 0xff1b };
 
 @interface IKCandidate : NSObject
@@ -46,6 +48,7 @@ enum { IKFullPinyin = 0, IKNineKey = 1, IKBackspace = 0xff08, IKEnter = 0xff0d, 
 - (BOOL)start:(id<IKEditor>)editor direct:(BOOL)direct error:(NSError **)error;
 - (BOOL)key:(int32_t)key error:(NSError **)error;
 - (BOOL)literal:(int32_t)key error:(NSError **)error;
+- (BOOL)syllable:(int32_t)index error:(NSError **)error;
 - (BOOL)select:(int32_t)index error:(NSError **)error;
 - (BOOL)page:(int32_t)direction error:(NSError **)error;
 - (BOOL)cancel:(NSError **)error;

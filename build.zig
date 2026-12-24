@@ -194,6 +194,25 @@ pub fn build(b: *std.Build) void {
     const run_probe = b.addRunArtifact(probe);
     run_probe.addPassthruArgs();
     b.step("rime-probe", "Deploy a private workspace and verify real candidates and commits").dependOn(&run_probe.step);
+    const lookup = executable(b, inkora, target, optimize, "inkora-lookup", "tools/lookup.zig");
+    b.installArtifact(lookup);
+    const run_lookup = b.addRunArtifact(lookup);
+    run_lookup.addPassthruArgs();
+    b.step("lookup", "Query first-page local candidates as JSONL in a fresh workspace").dependOn(&run_lookup.step);
+    const prepare_reranker = b.addSystemCommand(&.{ "python3", "tools/rerank_experiment.py", "prepare" });
+    prepare_reranker.has_side_effects = true;
+    b.step("prepare-reranker", "Explicitly fetch/hash-check pinned experimental model/code and build standalone C FFI").dependOn(&prepare_reranker.step);
+    const rerank_experiment = b.addSystemCommand(&.{ "python3", "tools/rerank_experiment.py", "run" });
+    rerank_experiment.addPassthruArgs();
+    rerank_experiment.has_side_effects = true;
+    b.step("rerank-experiment", "Offline fixed-pool model measurements; requires explicit prepare-reranker; never uses installed IME").dependOn(&rerank_experiment.step);
+    const quality = executable(b, inkora, target, optimize, "inkora-quality", "tools/quality_probe.zig");
+    b.installArtifact(quality);
+    const run_quality = b.addRunArtifact(quality);
+    run_quality.addPassthruArgs();
+    b.step("quality-probe", "Measure fixed synthetic candidate recall without personal learning or commits").dependOn(&run_quality.step);
+    const lookup_tests = b.addTest(.{ .root_module = b.createModule(.{ .root_source_file = b.path("tools/lookup.zig"), .target = target, .optimize = optimize, .imports = &.{.{ .name = "inkora", .module = inkora }} }) });
+    b.step("test-lookup", "Validate isolated query arguments and boundaries").dependOn(&b.addRunArtifact(lookup_tests).step);
 
     const prepare_ice = executable(b, inkora, target, optimize, "prepare-ice", "tools/prepare_ice.zig");
     const run_prepare_ice = b.addRunArtifact(prepare_ice);
@@ -337,7 +356,7 @@ pub fn build(b: *std.Build) void {
         const run_preferences = b.addRunArtifact(preferences);
         run_preferences.addPassthruArgs();
         run_preferences.has_side_effects = true;
-        b.step("preferences", "Open native preferences; --snapshot and --native-check never save").dependOn(&run_preferences.step);
+        b.step("preferences", "Open auto-applying settings; snapshot and ordinary native checks are read-only").dependOn(&run_preferences.step);
         const run_ui = b.addRunArtifact(playground);
         run_ui.addPassthruArgs();
         b.step("ui-playground", "Run the nanoui candidate playground; --snapshot PATH renders offscreen").dependOn(&run_ui.step);
@@ -353,6 +372,14 @@ pub fn build(b: *std.Build) void {
         imk.addCSourceFile(.{ .file = b.path("src/platform/macos/client_boundary.m"), .flags = &.{ "-fno-objc-arc", "-fobjc-exceptions" } });
         imk.linkFramework("InputMethodKit", .{});
         imk.linkFramework("Carbon", .{});
+        preferences.root_module.addImport("inkora_imk", imk);
+        const doctor = executable(b, inkora, target, optimize, "inkora-doctor", "tools/doctor.zig");
+        doctor.root_module.addImport("nanoui", nanoui);
+        doctor.root_module.addImport("inkora_imk", imk);
+        b.installArtifact(doctor);
+        const run_doctor = b.addRunArtifact(doctor);
+        run_doctor.addPassthruArgs();
+        b.step("doctor", "Read-only installed version/path/configuration and endpoint diagnosis; -- --json").dependOn(&run_doctor.step);
         const ime = executable(b, inkora, target, optimize, "inkora-ime", "src/main.zig");
         ime.root_module.addImport("inkora_imk", imk);
         ime.root_module.addImport("nanoui", nanoui);
@@ -386,7 +413,17 @@ pub fn build(b: *std.Build) void {
         run_client.has_side_effects = true;
         b.step("imk-client-probe", "Test real Cocoa composition/panel/commit after manual Inkora selection").dependOn(&run_client.step);
 
+        const restarter = executable(b, inkora, target, optimize, "inkora-restart", "tools/restart_ime.zig");
+        restarter.root_module.addImport("nanoui", nanoui);
+        restarter.root_module.addImport("inkora_imk", imk);
+        b.installArtifact(restarter);
         const bundle_files = b.step("bundle-files", "Assemble the developer Inkora.app without registering it");
+        const apply_helper = b.addInstallArtifact(restarter, .{ .dest_dir = .{ .override = .{ .custom = "Inkora.app/Contents/Helpers" } } });
+        const sign_helper = b.addSystemCommand(&.{ "/usr/bin/codesign", "--force", "--sign", "-" });
+        sign_helper.addFileArg(.{ .relative = .{ .base = .install_prefix, .sub_path = "Inkora.app/Contents/Helpers/inkora-restart" } });
+        sign_helper.step.dependOn(&apply_helper.step);
+        sign_helper.has_side_effects = true;
+        bundle_files.dependOn(&sign_helper.step);
         const preferences_dir = "Inkora.app/Contents/Applications/Inkora Settings.app";
         const preferences_files = b.step("preferences-files", "Assemble the native settings companion");
         preferences_files.dependOn(&b.addInstallArtifact(preferences, .{ .dest_dir = .{ .override = .{ .custom = preferences_dir ++ "/Contents/MacOS" } }, .dest_sub_path = "InkoraSettings" }).step);
@@ -469,14 +506,17 @@ pub fn build(b: *std.Build) void {
         install_ime.addPassthruArgs();
         install_ime.has_side_effects = true;
         b.step("install-ime", "Explicit opt-in only: -- --dry-run or -- --confirm-install; refuses overwrites").dependOn(&install_ime.step);
-        const restarter = executable(b, inkora, target, optimize, "inkora-restart", "tools/restart_ime.zig");
-        restarter.root_module.addImport("nanoui", nanoui);
-        restarter.root_module.addImport("inkora_imk", imk);
-        b.installArtifact(restarter);
         const restart_ime = b.addRunArtifact(restarter);
         restart_ime.addPassthruArgs();
         restart_ime.has_side_effects = true;
         b.step("restart-ime", "Restart the installed user service only; optional -- --dry-run or --timeout SECONDS").dependOn(&restart_ime.step);
+        const update_ime = b.addRunArtifact(restarter);
+        update_ime.step.dependOn(&sign.step);
+        update_ime.addArg("--update-from");
+        update_ime.addDirectoryArg(bundle_path);
+        update_ime.addPassthruArgs();
+        update_ime.has_side_effects = true;
+        b.step("update-ime", "Backed-up installed bundle update; requires -- --dry-run or --confirm-update").dependOn(&update_ime.step);
     }
 }
 

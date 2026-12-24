@@ -74,6 +74,19 @@ def inspect(path):
     return loads, rpaths, architectures[0]
 
 
+def helper_executables(bundle):
+    """Standalone maintenance helpers are independent executable graph roots."""
+    result = []
+    for path in sorted((bundle / "Contents/Helpers").rglob("*")):
+        if not path.is_file() or not macho(path):
+            continue
+        resolved = path.resolve(strict=True)
+        if not resolved.is_relative_to(bundle):
+            raise ValueError("Maintenance helper escapes the bundle")
+        result.append(resolved)
+    return result
+
+
 def inventory(bundle):
     bundle = bundle.resolve(strict=True)
     if bundle.suffix != ".app" or not bundle.is_dir():
@@ -98,6 +111,13 @@ def inventory(bundle):
             "ad_hoc": "Signature=adhoc" in details.stderr,
             "team_identifier": next((line.split("=", 1)[1] for line in details.stderr.splitlines() if line.startswith("TeamIdentifier=")), None),
         })
+    for helper in helper_executables(bundle):
+        executables.append(helper)
+        verification = subprocess.run(["/usr/bin/codesign", "--verify", "--strict", str(helper)], capture_output=True, text=True)
+        details = subprocess.run(["/usr/bin/codesign", "-dv", "--verbose=4", str(helper)], capture_output=True, text=True)
+        signatures.append({"bundle": str(helper.relative_to(bundle)), "valid": verification.returncode == 0,
+                           "ad_hoc": "Signature=adhoc" in details.stderr,
+                           "team_identifier": next((line.split("=", 1)[1] for line in details.stderr.splitlines() if line.startswith("TeamIdentifier=")), None)})
     nodes, edges, plugins, metadata = {}, [], set(), {}
     external, unresolved, external_rpaths = set(), set(), set()
 

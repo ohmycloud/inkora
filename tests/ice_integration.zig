@@ -11,11 +11,21 @@ test "managed fuzzy settings retain real Ice adapters and standard Flypy keys" {
     const shared = try std.Io.Dir.cwd().realPathFileAlloc(testing.io, inkora.ice.cache_path, testing.allocator);
     defer testing.allocator.free(shared);
     try inkora.learning.claim(testing.io, user);
-    var engine = try inkora.RimeEngine.initialize(testing.allocator, .{ .io = testing.io, .shared_data_dir = shared, .user_data_dir = user, .required_modules = inkora.ice.required_modules, .customization = .{ .profile = .ice, .fuzzy = .{ .n_to_l = true } } });
+    var engine = try inkora.RimeEngine.initialize(testing.allocator, .{ .io = testing.io, .shared_data_dir = shared, .user_data_dir = user, .required_modules = inkora.ice.required_modules, .customization = .{ .profile = .ice, .fuzzy = .{ .n_to_l = true }, .english = .{ .completion = false } } });
     defer engine.deinitialize();
     try engine.deploy();
     var client = try Client.init(&engine, "rime_ice");
     defer client.deinit();
+    try expectPagedConversion(&client, "qqhao", "QQ号");
+    try expectConversion(&client, "Hello", "Hello");
+    try client.typePinyin("comput");
+    for (0..40) |_| {
+        var partial = try client.context();
+        defer partial.deinit();
+        for (partial.candidates) |candidate| try testing.expect(!std.mem.eql(u8, candidate.text, "computer"));
+        if (partial.is_last_page or !try client.changePage(.next)) break;
+    }
+    try client.clear();
     try client.typePinyin("lihao");
     var found = false;
     for (0..30) |_| {
@@ -32,6 +42,7 @@ test "managed fuzzy settings retain real Ice adapters and standard Flypy keys" {
     try client.clear();
     try client.selectSchema("double_pinyin_flypy");
     try expectConversion(&client, "nihc", "你好");
+    try expectPagedConversion(&client, "qqhc", "QQ号");
     const report = try inkora.ice_checks.run(&engine);
     try testing.expectEqual(@as(usize, 0), report.failed);
 }
@@ -382,4 +393,65 @@ fn selectAndExpect(client: *Client, expected: []const u8) !void {
     std.debug.print("Missing fixture candidate: {s}\n", .{expected});
     for (context.candidates) |candidate| std.debug.print("  {s}\n", .{candidate.text});
     return error.ExpectedCandidateMissing;
+}
+
+test "opt-in one-edit spelling and English switches retain exact selection and Flypy" {
+    var temp = testing.tmpDir(.{});
+    defer temp.cleanup();
+    const user = try temp.dir.realPathFileAlloc(testing.io, ".", testing.allocator);
+    defer testing.allocator.free(user);
+    const shared = try std.Io.Dir.cwd().realPathFileAlloc(testing.io, inkora.ice.cache_path, testing.allocator);
+    defer testing.allocator.free(shared);
+    try inkora.learning.claim(testing.io, user);
+    var engine = try inkora.RimeEngine.initialize(testing.allocator, .{
+        .io = testing.io,
+        .shared_data_dir = shared,
+        .user_data_dir = user,
+        .required_modules = inkora.ice.required_modules,
+        .customization = .{ .profile = .ice, .fuzzy = .{ .n_to_l = true }, .typos = .{ .transposition = true, .neighbor = true, .missing = true, .extra = true }, .english = .{ .words = false, .completion = false, .mixed = false } },
+    });
+    defer engine.deinitialize();
+    try engine.deploy();
+    var client = try Client.init(&engine, "rime_ice");
+    defer client.deinit();
+    for ([_][]const u8{ "shagn", "shabg", "shng", "sjhang" }) |query| try expectConversion(&client, query, "上");
+    try expectConversion(&client, "nihao", "你好");
+    try client.typePinyin("hello");
+    var context = try client.context();
+    defer context.deinit();
+    for (context.candidates) |candidate| try testing.expect(!std.mem.eql(u8, candidate.text, "hello"));
+    try client.clear();
+    try client.typePinyin("qqhao");
+    var mixed = try client.context();
+    defer mixed.deinit();
+    for (mixed.candidates) |candidate| try testing.expect(!std.mem.eql(u8, candidate.text, "QQ号"));
+    try client.clear();
+    try client.setAsciiMode(true);
+    for ("shagn") |ch| try testing.expect(!try client.processKey(.{ .code = ch }));
+    var ascii = try client.context();
+    defer ascii.deinit();
+    try testing.expect(ascii.candidates.len == 0 and ascii.preedit.len == 0);
+    try client.setAsciiMode(false);
+    try client.selectSchema("double_pinyin_flypy");
+    try expectConversion(&client, "nihc", "你好");
+    try client.selectSchema("rime_ice");
+    try expectConversion(&client, "U62fc", "拼");
+}
+
+fn expectPagedConversion(client: *Client, keys: []const u8, expected: []const u8) !void {
+    try client.clear();
+    try client.typePinyin(keys);
+    for (0..40) |_| {
+        var context = try client.context();
+        defer context.deinit();
+        for (context.candidates, 0..) |candidate, i| if (std.mem.eql(u8, candidate.text, expected)) {
+            try client.selectCandidate(i);
+            const committed = (try client.takeCommit()).?;
+            defer testing.allocator.free(committed);
+            try testing.expectEqualStrings(expected, committed);
+            return;
+        };
+        if (context.is_last_page or !try client.changePage(.next)) break;
+    }
+    return error.ExpectedMixedCandidateMissing;
 }

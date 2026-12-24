@@ -402,7 +402,7 @@
         },
         {
           "path": "THIRD_PARTY_NOTICES.md",
-          "sha256": "b861493396bfb3a9569b0d53a57a5f57ad0fbb31140a2061e15859f734acbb8d",
+          "sha256": "21f9c19624c5a761233e94995055b62c4a61b695ac8993e6281dd287754177c2",
           "origin": "Inkora development artifact scope and retained third-party source notices"
         }
       ]

@@ -26,7 +26,8 @@ enum InkoraMobileAction {
     INKORA_MOBILE_DISCARD = 4,
     INKORA_MOBILE_ASCII = 5,
     INKORA_MOBILE_SNAPSHOT = 6,
-    INKORA_MOBILE_SCHEMA = 7
+    INKORA_MOBILE_SCHEMA = 7,
+    INKORA_MOBILE_SYLLABLE = 8
 };
 
 /*
@@ -37,6 +38,11 @@ enum InkoraMobileAction {
  * Runtime/workspace ownership is retained through librime finalization.
  * Handles are generation IDs, never native addresses. Closed handles are invalid.
  */
+/* Read-only static syllables. Borrowed bytes live for the library lifetime;
+ * never pass them to buffer_free. SYLLABLE selects a matching leading syllable
+ * by this stable index, preserving unresolved suffix digits; no commit occurs. */
+uint32_t inkora_mobile_syllable_count(void);
+int inkora_mobile_syllable(uint32_t index, const uint8_t **text, size_t *length);
 int inkora_mobile_open(const uint8_t *shared, size_t shared_size,
                        const uint8_t *user, size_t user_size, int prepare,
                        uint64_t *runtime);

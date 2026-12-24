@@ -5,12 +5,15 @@ pub const Selection = struct {
     rare_characters: bool = false,
     frost_base: bool = false,
     frost_ext: bool = false,
+    /// Replaces the primary Chinese dictionary; the other entries supplement it.
+    wanxiang: bool = false,
 
     pub fn contains(self: Selection, index: usize) bool {
         return switch (index) {
             0 => self.rare_characters,
             1 => self.frost_base,
             2 => self.frost_ext,
+            3 => self.wanxiang,
             else => false,
         };
     }
@@ -19,11 +22,12 @@ pub const Selection = struct {
             0 => self.rare_characters = value,
             1 => self.frost_base = value,
             2 => self.frost_ext = value,
+            3 => self.wanxiang = value,
             else => unreachable,
         }
     }
     pub fn enabled(self: Selection) bool {
-        return self.rare_characters or self.frost_base or self.frost_ext;
+        return self.rare_characters or self.frost_base or self.frost_ext or self.wanxiang;
     }
 };
 
@@ -37,6 +41,10 @@ pub const Entry = struct {
     sha256: []const u8,
     size: usize,
     version: []const u8,
+    license: []const u8 = "GPL-3.0",
+    license_sha256: []const u8 = license_hash,
+    license_size: usize = 35149,
+    characters: ?struct { path: []const u8, sha256: []const u8, size: usize } = null,
     pub fn url(self: Entry, allocator: std.mem.Allocator, path: []const u8) ![]u8 {
         return std.fmt.allocPrint(allocator, "https://raw.githubusercontent.com/{s}/{s}/{s}", .{ self.repository, self.revision, path });
     }
@@ -48,6 +56,7 @@ pub const catalog = [_]Entry{
     .{ .id = "rare_characters", .title = "雾凇 · 扩展字表", .detail = "补充生僻字与扩展汉字，保留基础字词。", .repository = "iDvel/rime-ice", .revision = ice.revision, .path = "cn_dicts/41448.dict.yaml", .sha256 = "39102601365554433396fa64947010f5a15e7a2c27d22f6cce4d80775919e7bc", .size = 387353, .version = "2026-07-01" },
     .{ .id = "frost_base", .title = "白霜 · 基础词汇", .detail = "补充白霜常用词；保留当前输入方案和基础词库。", .repository = "gaboolic/rime-frost", .revision = frost_revision, .path = "cn_dicts/base.dict.yaml", .sha256 = "db5825b653107eb349627d39ae74833208e06d52eb0231ce10c3bb59b94e4f86", .size = 9937947, .version = "28f189bf" },
     .{ .id = "frost_ext", .title = "白霜 · 扩展词汇", .detail = "三个字及以上的扩展词汇，按需启用。", .repository = "gaboolic/rime-frost", .revision = frost_revision, .path = "cn_dicts/ext.dict.yaml", .sha256 = "be99d72f2155e45ef57aeb7936a58d44f90e7d4000925e949934f9d7b334ab5e", .size = 7711375, .version = "28f189bf" },
+    .{ .id = "wanxiang", .title = "万象 · 默认词库", .detail = "以万象字表和基础词库替换中文主词库；保留当前全拼、双拼及快捷键。", .repository = "amzxyz/rime-wanxiang", .revision = "22fe0a7ce1cd2aba7bccb465149eb7d295b36c13", .path = "dicts/jichu.dict.yaml", .sha256 = "44b1c395196dd25c8ae04b6d42ddd5fa96df839c903d5fb1d32d35696d77b25e", .size = 51871927, .version = "22fe0a7c", .license = "CC-BY-4.0", .license_sha256 = "9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94", .license_size = 18656, .characters = .{ .path = "dicts/zi.dict.yaml", .sha256 = "72d19be950e11a71688b1991534f35ddc9a56fcbf6692baa7524cdf8be478777", .size = 616595 } },
 };
 
 pub fn directory(allocator: std.mem.Allocator, root: []const u8, index: usize) ![]u8 {
@@ -65,11 +74,16 @@ pub fn read(allocator: std.mem.Allocator, io: std.Io, root: []const u8, index: u
     defer dir.close(io);
     var iterator = dir.iterate();
     while (try iterator.next(io)) |entry| {
-        if (entry.kind != .file or (!std.mem.eql(u8, entry.name, "table.dict.yaml") and !std.mem.eql(u8, entry.name, "LICENSE") and !std.mem.eql(u8, entry.name, "SOURCE.json"))) return error.DictionaryPackageMismatch;
+        if (entry.kind != .file or (!std.mem.eql(u8, entry.name, "table.dict.yaml") and !std.mem.eql(u8, entry.name, "LICENSE") and !std.mem.eql(u8, entry.name, "SOURCE.json") and !(catalog[index].characters != null and std.mem.eql(u8, entry.name, "characters.dict.yaml")))) return error.DictionaryPackageMismatch;
     }
-    const license = try regularBytes(allocator, io, dir, "LICENSE", 35149);
+    const license = try regularBytes(allocator, io, dir, "LICENSE", catalog[index].license_size);
     defer allocator.free(license);
-    ice.verifyBytes(license_hash, license) catch return error.DictionaryPackageMismatch;
+    ice.verifyBytes(catalog[index].license_sha256, license) catch return error.DictionaryPackageMismatch;
+    if (catalog[index].characters) |part| {
+        const characters = try regularBytes(allocator, io, dir, "characters.dict.yaml", part.size);
+        defer allocator.free(characters);
+        try verifyCharacters(index, characters);
+    }
     const metadata = try regularBytes(allocator, io, dir, "SOURCE.json", 4096);
     defer allocator.free(metadata);
     const expected = try sourceJson(allocator, index);
@@ -90,6 +104,29 @@ pub fn available(allocator: std.mem.Allocator, io: std.Io, root: []const u8, ind
 pub fn validate(index: usize, bytes: []const u8) !void {
     if (bytes.len != catalog[index].size or !std.unicode.utf8ValidateSlice(bytes)) return error.DictionaryPackageMismatch;
     ice.verifyBytes(catalog[index].sha256, bytes) catch return error.DictionaryPackageMismatch;
+}
+
+fn verifyCharacters(index: usize, bytes: []const u8) !void {
+    const part = catalog[index].characters orelse return error.DictionaryPackageMismatch;
+    if (bytes.len != part.size or !std.unicode.utf8ValidateSlice(bytes)) return error.DictionaryPackageMismatch;
+    ice.verifyBytes(part.sha256, bytes) catch return error.DictionaryPackageMismatch;
+}
+
+/// Caller owns the verified companion table. The complete package is checked
+/// first, so a valid word table cannot conceal missing/tampered character data.
+pub fn readCharacters(allocator: std.mem.Allocator, io: std.Io, root: []const u8, index: usize) ![]u8 {
+    const table = try read(allocator, io, root, index);
+    defer allocator.free(table);
+    var base = try std.Io.Dir.cwd().openDir(io, root, .{ .follow_symlinks = false });
+    defer base.close(io);
+    var identity = try base.openDir(io, catalog[index].id, .{ .follow_symlinks = false });
+    defer identity.close(io);
+    var dir = try identity.openDir(io, catalog[index].sha256, .{ .follow_symlinks = false });
+    defer dir.close(io);
+    const bytes = try regularBytes(allocator, io, dir, "characters.dict.yaml", catalog[index].characters.?.size);
+    errdefer allocator.free(bytes);
+    try verifyCharacters(index, bytes);
+    return bytes;
 }
 
 /// Explicit maintenance/network action, never used by engine initialization or
@@ -133,7 +170,8 @@ pub fn install(allocator: std.mem.Allocator, io: std.Io, root: []const u8, index
     var dir = try std.Io.Dir.cwd().openDir(io, stage, .{ .follow_symlinks = false });
     defer dir.close(io);
     try fetch(allocator, io, stage, index, catalog[index].path, "table.dict.yaml", catalog[index].size);
-    try fetch(allocator, io, stage, index, "LICENSE", "LICENSE", 35149);
+    try fetch(allocator, io, stage, index, "LICENSE", "LICENSE", entry.license_size);
+    if (entry.characters) |part| try fetch(allocator, io, stage, index, part.path, "characters.dict.yaml", part.size);
     const metadata = try sourceJson(allocator, index);
     defer allocator.free(metadata);
     try dir.writeFile(io, .{ .sub_path = "SOURCE.json", .data = metadata, .flags = .{ .exclusive = true, .permissions = .fromMode(0o600) } });
@@ -141,9 +179,14 @@ pub fn install(allocator: std.mem.Allocator, io: std.Io, root: []const u8, index
     const table = try regularBytes(allocator, io, dir, "table.dict.yaml", catalog[index].size);
     defer allocator.free(table);
     try validate(index, table);
-    const license = try regularBytes(allocator, io, dir, "LICENSE", 35149);
+    const license = try regularBytes(allocator, io, dir, "LICENSE", entry.license_size);
     defer allocator.free(license);
-    ice.verifyBytes(license_hash, license) catch return error.DictionaryPackageMismatch;
+    ice.verifyBytes(entry.license_sha256, license) catch return error.DictionaryPackageMismatch;
+    if (entry.characters) |part| {
+        const characters = try regularBytes(allocator, io, dir, "characters.dict.yaml", part.size);
+        defer allocator.free(characters);
+        try verifyCharacters(index, characters);
+    }
     try parent.renamePreserve(std.fs.path.basename(stage), identity, entry.sha256, io);
 }
 
@@ -167,6 +210,15 @@ fn fetch(allocator: std.mem.Allocator, io: std.Io, stage: []const u8, index: usi
 
 fn sourceJson(allocator: std.mem.Allocator, index: usize) ![]u8 {
     const entry = catalog[index];
+    if (entry.characters != null) return std.json.Stringify.valueAlloc(allocator, .{ .format = 1, .package = .{
+        .id = entry.id,
+        .repository = entry.repository,
+        .revision = entry.revision,
+        .path = entry.path,
+        .sha256 = entry.sha256,
+        .size = entry.size,
+        .characters = entry.characters,
+    }, .license = entry.license, .license_sha256 = entry.license_sha256 }, .{ .whitespace = .indent_2 });
     // Provenance is stable across UI wording/localization changes.
     return std.json.Stringify.valueAlloc(allocator, .{ .format = 1, .package = .{
         .id = entry.id,

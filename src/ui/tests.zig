@@ -57,6 +57,20 @@ test "Shift status renders compactly in an empty editor and alongside candidates
             pixels.deinit(testing.allocator);
         }
     }
+    for ([_]inkora.candidate_theme.Scheme{ .blue_sail_gradient, .sea_salt_rose_gradient }) |scheme| {
+        view.settings.color_scheme = scheme;
+        for (std.enums.values(inkora.candidate_theme.Swatch)) |swatch| {
+            view.settings.background_swatch = swatch;
+            tester.frame();
+            for (tester.ctx.nodes.items) |node| switch (node.content) {
+                .image => return error.UnexpectedCandidateGradient,
+                else => {},
+            };
+            try testing.expectEqual(CandidateWindow.hint_size, view.desired);
+            const pixels = try tester.render(testing.allocator);
+            pixels.deinit(testing.allocator);
+        }
+    }
     try app.typePinyin("nihao");
     try model.refresh();
     view.mode_hint = .chinese;
@@ -69,7 +83,7 @@ test "Shift status renders compactly in an empty editor and alongside candidates
     try testing.expect(!tester.hasText("中文") and !tester.hasText("English"));
 }
 
-test "every Rime palette renders distinctly in both candidate layouts" {
+test "solid swatches render in both layouts and settings gradients never enter candidate surfaces" {
     var engine = inkora.MockEngine.initialize(testing.allocator);
     defer engine.deinitialize();
     var app = try inkora.App(inkora.MockEngine).init(&engine, "mock_pinyin");
@@ -83,50 +97,80 @@ test "every Rime palette renders distinctly in both candidate layouts" {
     defer tester.deinit();
     for ([_]inkora.ime_config.Layout{ .vertical, .horizontal }) |layout| {
         view.settings.layout = layout;
-        var hashes: [9]u64 = undefined;
-        for (std.enums.values(inkora.candidate_theme.Scheme), 0..) |scheme, index| {
-            view.settings.color_scheme = scheme;
-            tester.frame();
-            try testing.expect(tester.hasText("你好") and tester.hasText("Hello") and tester.hasText("你好 👋"));
-            var controls: usize = 0;
-            for (tester.ctx.nodes.items) |node| {
-                if (node.style.control) {
-                    controls += 1;
-                    try testing.expect(node.style.background == null);
-                }
-                switch (node.content) {
-                    .text => |text| {
-                        try testing.expectEqual(ui.Weight.regular, text.style.weight);
-                        if (std.mem.eql(u8, text.str, "你好")) {
-                            // Inverse light presets must remain legible after
-                            // removing their blue/black selection backgrounds.
-                            if (scheme == .aqua or scheme == .ink) try testing.expect(text.color.r < 0.1 and text.color.g < 0.3);
-                        }
-                        var ancestor = node.parent;
-                        while (ancestor < tester.ctx.nodes.items.len) {
-                            const parent = tester.ctx.nodes.items[ancestor];
-                            if (parent.style.control) {
-                                try testing.expect(node.rect.y >= parent.rect.y and node.rect.y + node.rect.h <= parent.rect.y + parent.rect.h + 0.5);
-                                break;
+        for (std.enums.values(inkora.candidate_theme.Swatch)) |swatch| {
+            view.settings.background_swatch = swatch;
+            var hashes: [std.enums.values(inkora.candidate_theme.Scheme).len]u64 = undefined;
+            for (std.enums.values(inkora.candidate_theme.Scheme), 0..) |scheme, index| {
+                view.settings.color_scheme = scheme;
+                tester.frame();
+                try testing.expect(tester.hasText("你好") and tester.hasText("Hello") and tester.hasText("你好 👋"));
+                var controls: usize = 0;
+                for (tester.ctx.nodes.items) |node| {
+                    if (node.style.control) {
+                        controls += 1;
+                        try testing.expect(node.style.background == null);
+                    }
+                    switch (node.content) {
+                        .text => |text| {
+                            try testing.expectEqual(ui.Weight.regular, text.style.weight);
+                            if (std.mem.eql(u8, text.str, "你好")) {
+                                // Inverse light presets must remain legible after
+                                // removing their blue/black selection backgrounds.
+                                if (scheme == .aqua or scheme == .ink) try testing.expect(text.color.r < 0.1 and text.color.g < 0.3);
                             }
-                            ancestor = parent.parent;
-                        }
-                    },
-                    else => {},
+                            var ancestor = node.parent;
+                            while (ancestor < tester.ctx.nodes.items.len) {
+                                const parent = tester.ctx.nodes.items[ancestor];
+                                if (parent.style.control) {
+                                    try testing.expect(node.rect.y >= parent.rect.y and node.rect.y + node.rect.h <= parent.rect.y + parent.rect.h + 0.5);
+                                    break;
+                                }
+                                ancestor = parent.parent;
+                            }
+                        },
+                        else => {},
+                    }
                 }
+                try testing.expectEqual(model.context.?.candidates.len, controls);
+                const before_highlight = view.desired;
+                model.perform(.{ .key = inkora.engine.Key.down });
+                tester.frame();
+                try testing.expectEqual(before_highlight, view.desired);
+                model.perform(.{ .key = inkora.engine.Key.up });
+                tester.frame();
+                const pixels = try tester.render(testing.allocator);
+                defer pixels.deinit(testing.allocator);
+                hashes[index] = std.hash.Wyhash.hash(0, pixels.bytes);
+                const equivalent: ?inkora.candidate_theme.Scheme = switch (scheme) {
+                    .blue_sail_gradient => .blue_sail,
+                    .sea_salt_rose_gradient => .sea_salt_rose,
+                    else => null,
+                };
+                for (hashes[0..index], 0..) |earlier, earlier_index| {
+                    try testing.expect((hashes[index] == earlier) == (equivalent != null and @backingInt(equivalent.?) == earlier_index));
+                }
+                if (inkora.candidate_theme.design(scheme) != null) {
+                    for (tester.ctx.nodes.items) |node| switch (node.content) {
+                        .image => return error.UnexpectedCandidateGradient,
+                        else => {},
+                    };
+                    // Empty padding must remain the same color horizontally and
+                    // vertically, independent of the selected settings treatment.
+                    const y: usize = @intFromFloat((CandidateWindow.inset + 4) * tester.scale);
+                    const left: usize = @intFromFloat((CandidateWindow.inset + 20) * tester.scale);
+                    const right: usize = @intFromFloat((view.desired.w - CandidateWindow.inset - 20) * tester.scale);
+                    var difference: i32 = 0;
+                    for (0..3) |channel| difference += @intCast(@abs(@as(i32, pixels.bytes[(y * pixels.width + left) * 4 + channel]) - @as(i32, pixels.bytes[(y * pixels.width + right) * 4 + channel])));
+                    try testing.expect(difference <= 3);
+                    const bottom: usize = @intFromFloat((view.desired.h - CandidateWindow.inset - 4) * tester.scale);
+                    for (0..3) |channel| {
+                        const top_color = pixels.bytes[(y * pixels.width + left) * 4 + channel];
+                        const bottom_color = pixels.bytes[(bottom * pixels.width + left) * 4 + channel];
+                        try testing.expect(@abs(@as(i32, top_color) - @as(i32, bottom_color)) <= 1);
+                    }
+                }
+                try testing.expect(!tester.ctx.animating and tester.ctx.frame_in == null);
             }
-            try testing.expectEqual(model.context.?.candidates.len, controls);
-            const before_highlight = view.desired;
-            model.perform(.{ .key = inkora.engine.Key.down });
-            tester.frame();
-            try testing.expectEqual(before_highlight, view.desired);
-            model.perform(.{ .key = inkora.engine.Key.up });
-            tester.frame();
-            const pixels = try tester.render(testing.allocator);
-            defer pixels.deinit(testing.allocator);
-            hashes[index] = std.hash.Wyhash.hash(0, pixels.bytes);
-            for (hashes[0..index]) |earlier| try testing.expect(hashes[index] != earlier);
-            try testing.expect(!tester.ctx.animating and tester.ctx.frame_in == null);
         }
     }
 }

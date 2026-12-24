@@ -33,7 +33,7 @@ def main():
         "-Wl,-rpath," + str(core.parent), "-o", str(shim)], check=True)
     classes = work / "classes"
     classes.mkdir()
-    names = ["Frame", "KeyboardController", "NativeEngine", "EditorPolicy", "SelectionTracker", "BootstrapProfile"]
+    names = ["Frame", "KeyboardController", "NativeEngine", "EditorPolicy", "SelectionTracker", "BootstrapProfile", "KeyboardGeometry"]
     sources = [root / ("android/src/dev/inkora/android/" + name + ".java") for name in names]
     sources.append(root / "tests/android/HostChecks.java")
     subprocess.run([str(java_home / "bin/javac"), "-encoding", "UTF-8", "-Xlint:-options", "-source", "8",

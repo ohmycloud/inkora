@@ -63,6 +63,7 @@ The pinned catalog currently offers:
 | `rare_characters` | Ice extended character table | 387,353 bytes | `927e1cf1` |
 | `frost_base` | White Frost base vocabulary | 9,937,947 bytes | `28f189bf` |
 | `frost_ext` | White Frost extended vocabulary | 7,711,375 bytes | `28f189bf` |
+| `wanxiang` | Wanxiang character and base-word tables (primary replacement) | 52,488,522 bytes | `22fe0a7c` |
 
 The White Frost source is `gaboolic/rime-frost`, pinned at
 `28f189bfb922fc8d9d6a1ab7d43a6f97d1311fab`. These packages add vocabulary to
@@ -101,7 +102,7 @@ zig build dictionaries -- --download rare_characters
 zig build dictionaries -- --root /absolute/private/store --download frost_base
 ```
 
-For a repeatable, isolated development gate, explicitly download all three
+For a repeatable, isolated development gate, explicitly download all four
 packages into `.zig-cache/inkora-dictionary-fixtures`, then run:
 
 ```sh
@@ -133,3 +134,73 @@ Automated fixtures and native diagnostics establish only their recorded scope.
 Installed physical switching, operator-driven network UI interaction, external
 applications and release compatibility still require separate acceptance. The
 explicit native worker diagnostic covers only the isolated window/event loop.
+
+## Original offline starter glosses
+
+`inkora-starter-1` is a built-in, independently hashed 50-entry MIT package of
+original concise English/Chinese definitions. Its source is
+`src/data/gloss.tsv`; it uses no downloaded MSIME dictionary. Settings shows the
+version/hash and an opt-in display toggle. Core only replaces owned candidate
+comments; text, order, indexes and committed bytes stay unchanged. Unknown words
+are unchanged. This package is intentionally small; it is not a general
+translation dictionary and has no translated-commit or online lookup action.
+See [the delivery ledger](msime-delivery.md) for tests and acceptance boundaries.
+
+## Wanxiang as the default Chinese vocabulary
+
+The requested default on this development host uses the character table and
+base vocabulary from `amzxyz/rime-wanxiang`, pinned at
+`22fe0a7ce1cd2aba7bccb465149eb7d295b36c13`:
+
+| Material | Bytes | SHA-256 |
+| --- | ---: | --- |
+| `dicts/jichu.dict.yaml` | 51,871,927 | `44b1c395196dd25c8ae04b6d42ddd5fa96df839c903d5fb1d32d35696d77b25e` |
+| `dicts/zi.dict.yaml` | 616,595 | `72d19be950e11a71688b1991534f35ddc9a56fcbf6692baa7524cdf8be478777` |
+| `LICENSE` (CC-BY-4.0) | 18,656 | `9e5f1b3c610b9c2da5c313bf81d577a7d1acec686bdb0384edefa6df0f90cd94` |
+
+Both tables, the complete license and immutable provenance are verified together
+before publication or activation. This package contains 51,053 character rows
+and 1,574,677 base-word rows; counts include alternate pronunciations, not unique
+words. It is a vocabulary replacement, not an additional Ice base/extended word
+list. Optional vocabulary packages remain independently selectable.
+
+Original source bytes and weights stay in the package. Startup creates a marked
+private `inkora_wanxiang` composite importing only the Wanxiang tables and any
+explicitly selected supplements. Public Rime spelling algebra normalizes tone
+marks before existing full-pinyin/Flypy and fuzzy rules; no key is rewritten.
+The radical annotation filter uses the same Wanxiang reverse dictionary.
+Current schema IDs, Shift bindings, English/mixed helpers and the original
+learning-database identity are retained. Private phrases and learned data are
+neither cleared nor copied from another input method. The Wanxiang grammar
+model and its Lua/schema feature set are outside this vocabulary-only switch.
+
+In Settings, download **Wanxiang · Default vocabulary**, then select **Set as
+default vocabulary**, save and restart. The general page identifies the primary
+vocabulary separately from the full/Flypy input scheme. A missing/corrupt table
+or companion refuses activation; it can still be disabled offline.
+
+The equivalent explicit maintenance command downloads/verifies, checks a fixed
+conversion in a fresh isolated workspace, then saves with exact prior bytes
+retained under `.inkora-preferences-backups`:
+
+```sh
+zig build update-ime -Doptimize=safe -- --confirm-update
+zig build dictionaries -- --use-default wanxiang
+./scripts/restart_macos.sh --timeout 180
+```
+
+Use `--config /absolute/fixture/ime.json` for a separate review configuration.
+The package store must be the adjacent `dictionaries` directory so startup reads
+the same verified version. `--use-default standard` restores the schema's own
+primary vocabulary while retaining downloaded packages and learning. An absent
+configuration still has the accepted bootstrap default; explicit existing
+configuration is not silently migrated to Wanxiang.
+
+Configuration v6 adds `dictionaries.wanxiang`; v1–v5 remain readable with this
+replacement disabled. Older application bundles must be updated before saving
+v6. The new main/settings builds are 6/7. External Wanxiang data is downloaded
+only by an explicit action and is not added to the default redistributable bundle.
+Rolling back to an older app also requires restoring its compatible saved
+configuration; switching vocabulary off alone still saves configuration v6.
+Original headers, CC-BY-4.0 attribution and source provenance remain with it;
+the existing public-release audit remains separate.

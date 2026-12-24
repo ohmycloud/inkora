@@ -109,7 +109,13 @@ int main(int argc, const char **argv) {
         CHECK(type(controller, @"nihao"));
         CHECK([controller setLayout:IKNineKey error:NULL] && !controller.frame.preedit.length && first.writes == 1);
         CHECK([controller key:'\'' error:NULL] && first.writes == 1);
-        CHECK(type(controller, @"64426") && choose(controller, @"你好", @"ni hao"));
+        NSArray<NSString *> *syllables = IKSyllables();
+        CHECK(syllables.count == 415);
+        NSUInteger ni = [syllables indexOfObject:@"ni"], hao = [syllables indexOfObject:@"hao"];
+        CHECK(ni != NSNotFound && hao != NSNotFound && type(controller, @"64426"));
+        NSUInteger beforeSelection = first.writes;
+        CHECK([controller syllable:(int32_t)ni error:NULL] && [controller syllable:(int32_t)hao error:NULL] && first.writes == beforeSelection);
+        CHECK(choose(controller, @"你好", @"ni hao"));
         CHECK(type(controller, @"94664486") && choose(controller, @"中国", nil));
         CHECK(type(controller, @"64") && choose(controller, @"你", @"ni"));
         CHECK(type(controller, @"64") && choose(controller, @"米", @"mi"));

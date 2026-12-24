@@ -18,6 +18,10 @@ public final class InkoraService extends InputMethodService implements KeyboardV
     private int preferredLayout = KeyboardController.FULL_PINYIN;
     private String status = "Inkora · Open Settings to prepare Chinese";
 
+    @Override public void syllable(int index) {
+        if (controller != null) { controller.syllable(index); render(); }
+    }
+
     @Override public View onCreateInputView() {
         keyboard = new KeyboardView(this, this);
         EditorInfo info = getCurrentInputEditorInfo();

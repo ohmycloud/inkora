@@ -8,6 +8,8 @@ public final class NativeEngine implements KeyboardController.Engine, AutoClosea
     private final Thread owner = Thread.currentThread();
     private long runtime;
 
+    public static native String[] syllables();
+
     public static void load() { System.loadLibrary("inkora_mobile"); }
 
     public NativeEngine(File shared, File user, boolean prepare) {

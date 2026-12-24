@@ -1464,6 +1464,72 @@ desktop Phase 6 or supersede its pending manual/release acceptance.
   Updating the original Input Methods bundle for future system launches remains
   a separate installation action; the old copy was retained.
 
+## 2026-12-22 — macOS 27.3 recovery and duplicate Shift notifications
+
+- Diagnosed on macOS **27.3 (26C62)**: the running service was the older
+  `~/Library/Input Methods/Inkora.app`, rather than the newer Applications copy.
+  Its settings companion rejects a fixed version-4 configuration with
+  `UnknownField`; the newer companion accepts the same fixture. Both bundles
+  pass signature checks. The old copy also predates the held-Shift correction.
+  This identifies an installed-version mismatch; it does not establish an OS
+  event-delivery regression. No personal configuration contents were logged.
+- Implemented: a duplicate press notification for an already pending standalone
+  Shift preserves that gesture. A chord or overlapping Shift still cancels it;
+  duplicate presses cannot rearm a cancelled chord. Core continues to apply the
+  schema's binding, preserving pinned Ice's left-Shift toggle/right-Shift noop.
+  Main/settings build numbers are now **4/5** so this correction can be identified
+  separately from older developer packages that reused build numbers.
+- Test Verified: the new pure duplicate-press regression fails before the fix
+  and passes after it (**39/39** core tests). Formatting, the **35/35** default
+  build and the **54/54** Debug core/UI/bootstrap-integration/Rime/IMK/bundle
+  gate pass. The final native IMK probe also passes (**12/12** steps), covering
+  held duplicate presses on both keys, exactly one mode change, duplicate
+  releases and an interrupted uppercase chord. These are in-process fixtures;
+  external-client transport and physical keyboard acceptance remain separate.
+- Build Verified / Test Verified: the safe build also passes **35/35** steps.
+  Its core/IMK/bundle gate passes **45/45** steps and **39/39** core tests.
+  Debug configured-Ice native probes pass for both `rime_ice` and
+  `double_pinyin_flypy`, including held duplicate left-Shift presses in both
+  directions and the unchanged right-Shift noop. All eight native settings
+  pages accept the fixed version-4 configuration, render and close cleanly,
+  without saving it. The staged safe bundle also passes the dedicated
+  bundle-check carrier with that configuration and the eight-page native
+  settings check. Main and nested settings signatures pass deep/strict checks.
+- Test Verified (temporary recovery): the existing restart script stopped the
+  old user-directory PID **1436** and observed only Applications PID **33667**
+  with the production endpoint ready. The newer settings process also launched.
+  No configuration, input-source registration, enabled/selected state or learned
+  data was changed. Updating the original Input Methods bundle, with a complete
+  old-bundle backup, remains Pending explicit installation authorization.
+- Pending: authorized installation of the corrected bundle and user
+  verification of the settings menu and physical Shift behavior on macOS 27.3.
+  Phase 6 release compatibility and the
+  remaining installed manual matrix are not inferred from these observations.
+
+## 2026-12-23 — MSIME research and proposed adoption
+
+- Source-reviewed official Windows/macOS/Android/iOS guides, CLI documentation,
+  model documentation and selected pinned MSIME/model manifests and FFI headers.
+  The comparison and acceptance criteria are in
+  [msime-research.md](msime-research.md). No MSIME app was installed or exercised;
+  documentation/source observations do not establish runtime compatibility.
+- Planned only: the user chose comparison and staged proposals before deciding
+  on implementation. Recommended order is current Phase 6 version/install
+  visibility, feature discovery and isolated quality tooling; measured English/
+  mixed-input controls and opt-in typo correction; offline candidate definitions;
+  then a separately gated local-reranking experiment. Mobile ergonomics follow
+  existing device acceptance, Android before iOS.
+- Existing Ice English/casing/mixed-input and local utility fixtures are retained
+  as implemented capabilities, not relabeled as missing or newly implemented.
+  Model reranking needs a supported metadata path and selection identity before
+  integration: current candidate snapshots do not supply the model's coverage
+  and trusted-dictionary flags, and display-only reordering is unsafe.
+- This research changes documentation only. No runtime feature, dependency,
+  installation, registration, preferences or system settings changed. The
+  earlier macOS corrected-bundle installation/manual checks and Phase 6 release
+  gates retain their Pending status. No build/test result is claimed for this
+  documentation-only research pass.
+
 ## Current limitations
 
 - The repository produces terminal tools, a candidate UI and a developer IME
@@ -1558,3 +1624,294 @@ and conflicting dry-run/confirm flags (expected refusal). The later confirmed
 installation ran only after the user explicitly authorized it on 2026-12-04.
 The installer wording was then clarified to distinguish its API calls from
 macOS default input-mode flags; formatting, default build and unit checks passed.
+
+## 2026-12-24 — ordered MSIME-inspired implementation
+
+The user authorized the full ordered proposal after the research-only checkpoint,
+with final manual acceptance deferred until development is complete.
+
+- Implemented: read-only installed-copy/configuration/endpoint health, feature
+  search, isolated JSONL lookup and fixed quality probes; an explicit backed-up
+  update/restart command retaining the previous bundle and configuration bytes.
+- Implemented: v5 configuration with legacy reads, independent Ice English and
+  mixed controls, four default-off typo policies using public spelling algebra,
+  and up to eight explicit per-app language defaults. Original spelling/Flypy,
+  core ownership, protected-input and per-client boundaries are preserved.
+- Implemented: optional original MIT 50-entry offline starter glosses, with a
+  reviewed catalog hash and comments-only decoration. Selection commits the
+  original text exactly once; no translated commit or network path is added.
+- Implemented: Android before iOS geometry preferences, current-page candidate
+  expansion, nine-key syllable refinement, handedness and floating/tablet widths.
+  Static syllable accessors are additive; mobile wire v1 remains compatible.
+- Implemented / Test Verified: standalone pinned model experiment using explicit
+  synthetic coverage/trusted facts and original selection identities. Twelve
+  original pools: 5 to 10 correct leaders, 5 gains, 0 harms, gold in 11 pools.
+  This is not Rime or real-user accuracy. No model is linked into normal input;
+  approved production metadata remains a future integration decision.
+- Build Verified: Debug and Safe desktop outputs, signed local macOS bundle,
+  signed Android debug APK and unsigned arm64 Simulator/device App/keyboard/IPA.
+  The update command's dry run passed; it did not replace or restart the installed
+  source. The running Applications PID remained unchanged.
+- Test Verified: 63 desktop tests in the combined gate; 60/60 Ice plugin fixtures,
+  full/Flypy probes, mock/real native candidate diagnostics and eight native
+  settings pages. Mobile C ABI and 97 Android / 84 iOS host checkpoints passed.
+  Release-helper fixtures passed separately. None establishes installed transport.
+- Pending: user's final desktop/device matrix and the existing Phase 6 release,
+  distribution, security, display and Spaces audits. No new installed/manual pass,
+  source registration, system setting change, user-data deletion or Git push is
+  claimed. See [delivery and acceptance](msime-delivery.md) for commands/artifacts.
+
+### 2026-12-24 — requested Wanxiang primary vocabulary
+
+- Implemented: pinned Wanxiang character and base-word tables at
+  `22fe0a7ce1cd2aba7bccb465149eb7d295b36c13`, 52,488,522 source bytes, retained
+  CC-BY-4.0 license/provenance and joint companion verification. A private
+  composite replaces the Chinese primary vocabulary; original table bytes and
+  weights remain in the immutable package. Tone normalization precedes existing
+  full/Flypy/fuzzy rules. Radical pronunciation annotations use Wanxiang too.
+- Implemented: configuration v6, backward reads of v1–v5, settings primary
+  vocabulary selection and explicit `dictionaries --use-default wanxiang|standard`.
+  The command checks an isolated conversion before a backed-up save. Existing
+  schema IDs, shortcuts, other configuration fields, private phrases and learning
+  database identity remain. This switch does not add the Wanxiang grammar model.
+- Build Verified: Debug and Safe outputs; signed main/settings builds 6/7;
+  isolated IMK and bundle checks passed. No new system input-source registration.
+- Test Verified: 62 core/UI/integration tests, four real dictionary integration
+  tests, seven Ice integration tests, 60 base plugin fixtures and another 60
+  plugin checks under the Wanxiang integration fixture. Full/Flypy probes,
+  candidate selection/commit, fuzzy/typo combinations, radical annotation,
+  missing/tampered companion refusal and switching back passed. Eight native
+  settings pages and mock/real candidate diagnostics passed. The first candidate
+  runs observed a changed foreground PID; serial reruns passed without code
+  changes. External-client/manual acceptance is not inferred from these checks.
+- Test Verified (installed maintenance): updated the existing user Input Methods
+  bundle, retained its complete previous package, preserved the exact previous
+  configuration and all existing configuration values, enabled Wanxiang and
+  normally restarted. The single process/endpoint was ready at PID 19027.
+  Both installed compiled schemas select `inkora_wanxiang` for primary and
+  radical dictionaries. The Applications copy was not removed or replaced.
+  See `zig-out/wanxiang/activation-report.json` for hashes, backups and results.
+- Manually Verified: Pending user typing/selection acceptance of this vocabulary
+  change. Existing Phase 6 distribution/security/display/Spaces audits remain
+  Pending; no real-user accuracy or general ranking improvement is claimed.
+
+### 2026-12-24 — automatic settings application and short scrollbars
+
+- Implemented: `Save configuration` replaces the clean-disk status label and
+  manual save label. Edits automatically save/apply after 450 ms of quiet time;
+  successive edits coalesce and workers run serially. Preparation, validation,
+  compilation/application and success/failure have visible header states and an
+  indeterminate progress bar. An older generation cannot confirm newer edits.
+- Implemented: worker-owned document/configuration snapshots preserve exact
+  backups and stale-write refusal. Native objects/editor text stay on the main
+  thread. Close/reload guards retain active worker state. Explicit dictionary
+  downloads and offline learning/phrase maintenance retain their own actions.
+- Implemented: signed installed maintenance helper with the existing normal
+  restart/lock policy, plus exact startup-byte digest/PID/fallback acknowledgement.
+  Success requires endpoint/PID readiness and the matching acknowledgement;
+  fallback, stale receipts and saved-only failures cannot report application.
+  Normal IME startup performs no synthetic typing. Configuration remains v6.
+- Implemented: 24 logical-pixel vertical thumbs on every settings page, with a
+  wider hit rail, drag/end-point/rail-click/accessibility/wheel behavior and
+  per-page offsets. Dependency bytes, candidate clipping/geometry and the queued
+  native geometry/lifetime guards are unchanged.
+- Build Verified: Debug outputs and signed Safe main/settings builds 7/8;
+  isolated IMK and bundle diagnostics passed. Standalone helpers are included in
+  dependency inventories and portable re-signing. The reviewed existing Wanxiang
+  notices addition is repinned in the development materials manifest; this is
+  not a redistribution approval.
+- Test Verified: 64 desktop tests (47 core, 13 UI, four real integration), three
+  real Rime conversions, mock/real native candidate checks, eight native settings
+  pages and 33 packaging-helper fixtures passed. An explicit marked native
+  worker fixture passed debounce, edits during work, responsive frames, close
+  lifetime, backup/save, external conflict and saved-but-not-applied failure.
+  The ordinary native/snapshot diagnostics remain read-only. A settings snapshot
+  was visually inspected for layout and the short thumb.
+- Test Verified (installed maintenance): updated the existing user Input Methods
+  bundle with the complete previous package retained, normally restarted and
+  checked the bundled apply helper against unchanged personal configuration.
+  New PID 33065, the production endpoint and exact startup digest agreed with no
+  fallback. Main/settings builds are 7/8. Personal configuration bytes remain
+  identical; the old Applications copy was not replaced or removed. Evidence is
+  in `zig-out/auto-apply/activation-report.json` and `health.json`.
+- Manually Verified: Pending user acceptance of the new automatic flow and
+  physical scrolling/typing. Existing external-client, release, security,
+  display and Spaces gates remain bounded/Pending as previously recorded.
+  See [automatic preferences](preferences.md) for behavior and diagnostics.
+
+### 2026-12-24 — passive applied status
+
+- Implemented: the header's applied checkmark/text has no background, button
+  semantics or click action. Clicking it cannot queue a save, restart the service
+  or re-enter progress. Other explicit save/retry controls retain their behavior.
+- Build Verified / Test Verified: formatting, Debug build/core test gate, 13 UI
+  tests (including clicking the applied label without queuing an action), signed
+  Safe bundle verification and eight read-only native settings pages passed.
+- Test Verified (installed maintenance): normally closed the existing settings
+  companion, updated the current user bundle with the old package retained, and
+  reopened settings build 9. The service/endpoint was ready at PID 37349 and the
+  personal configuration bytes remained identical. Evidence is retained under
+  `zig-out/applied-status/` and `.zig-cache/applied-status-*.log`.
+- Manually Verified: Pending user acceptance of this visual/click refinement;
+  existing external-client and release audit scope remains unchanged.
+
+### 2026-12-24 — README screenshot gallery
+
+- Implemented: five local 2x PNG captures near the front of the README, before
+  build instructions: appearance, light/dark real candidates, spelling controls
+  and dictionary management. Full-resolution links and descriptive alt text
+  accompany a large preview and compact comparison grid.
+- Implemented: `scripts/capture_readme_screenshots.sh` regenerates the actual
+  views with a fixed demo profile and real bootstrap `nihao` conversion in
+  isolated workspaces. Capture provenance is documented beside the assets.
+- Build Verified / Test Verified: regeneration, shell syntax, Zig formatting,
+  default build and core test gate passed (core tests reused their valid cache).
+  All five images were visually inspected; PNG chunk checksums, dimensions,
+  relative links and placement before Build passed. Assets total about 1 MB.
+  No installed configuration or service was changed for these captures. Existing
+  installed/manual/release acceptance remains separate.
+
+### 2026-12-24 — approved original light palette families
+
+- Implemented: Blue Sail and Sea Salt Rose each have clean and soft-gradient
+  styles (A1/A2/B1/B2), exposed first in the appearance gallery. Original themes
+  keep light settings chrome, coordinated sidebar/controls and light candidate
+  panels even on a dark desktop. No dark variants were added. Existing classic
+  presets, configuration values, fonts and layout settings remain available.
+- Implemented: allocation-free core palettes and process-lifetime horizontal
+  BGRA ramps cached by nanoui. Texel-center sampling avoids transparent-atlas
+  edge dimming. Candidate text stays regular, selection uses accent text only,
+  and thin borders/opacity remain. Decoration adds no animation or geometry
+  scheduling; the deferred native resize and owner guards are unchanged.
+- Implemented: automatic save/apply uses four additive version-6 scheme IDs.
+  The passive green applied status retains its transparent background and no
+  action. Main/settings builds are 8/10 and must be updated together before
+  using the new IDs. No installed app or personal configuration was changed.
+- Build Verified: formatting, default Debug build and signed Safe bundle passed;
+  the isolated bundle verification completed 39/39 steps with no input-source
+  registration. The reviewable package is `zig-out/palette-safe/Inkora.app`.
+- Test Verified: 48 core and 14 UI tests passed, including legacy preset
+  compatibility, original-theme save/reload, light rendering on a dark system,
+  4.5:1 text contrast at gradient endpoints, distinct pixels in both layouts,
+  horizontal ramps and absence of vertical atlas-edge dimming.
+- Test Verified: all four themes passed mock and real native candidate checks
+  (eight runs), preserving targeted clicks, activation, 100-update geometry,
+  deferred-close lifetime and zero extra frames in each 250 ms idle observation.
+  All four passed the read-only eight-page native settings diagnostic.
+- Test Verified: eight actual 2x settings/candidate PNGs were captured and
+  visually inspected. The repeatable capture script uses public demo settings
+  and real bootstrap candidates in private workspaces; see [themes](rime-themes.md).
+  Host logs are `.zig-cache/palette-{build,tests,safe-bundle,captures}.log` and
+  `.zig-cache/palette-native/`.
+- Manually Verified: Pending installed-theme acceptance and physical typing/
+  selection by the user. Existing external-client, security, display, Spaces
+  and release audit gates retain their previous bounded/Pending status.
+
+### 2026-12-24 — compact settings window
+
+- Implemented: default/minimum settings content size is 840 × 640 logical
+  points, reduced from 1040 × 750; users can enlarge the window. Host windows,
+  offscreen captures and UI fixtures share the same size. Sidebar rows/group
+  spacing, page/card padding and fixed-width editor controls fit the compact
+  layout. Footer actions remain fixed while longer pages scroll.
+- Implemented: candidate preview width accounts for the sidebar, rail and card
+  insets. The preview container fits the candidate's measured height plus padding
+  before layout/painting. Live candidate geometry, font sizes, queued native
+  resize policy and input handling are unchanged. Settings build is 11; main
+  remains 8. No installed app, input source or personal configuration was changed.
+- Build Verified: formatting, Debug build and signed Safe bundle verification
+  passed (39/39 bundle steps). The package is `zig-out/compact-settings/Inkora.app`.
+- Test Verified: 48 core tests retain their valid cache; 15 UI tests passed,
+  including navigation/footer/text bounds through every page's scroll range at
+  compact and enlarged sizes with both classic and original themes. Existing
+  theme persistence, passive status and short-thumb interaction checks passed.
+- Test Verified: all four original themes passed eight-page native checks at
+  840 × 640, 1040 × 750 and back (96 page/size checkpoints). Serial mock/real
+  candidate diagnostics passed focus, geometry and zero extra frames during the
+  bounded idle observations. An initial mock run observed a changed foreground
+  PID while another native diagnostic was running; the serial rerun passed.
+- Test Verified: settings screenshot assets were regenerated at 1680 × 1280
+  pixels. Appearance, spelling and dictionary views were visually inspected;
+  capture scripts remain isolated/read-only with respect to the installed app.
+  Logs are `.zig-cache/compact-settings-*.log` and `.zig-cache/compact-settings/`.
+- Manually Verified: Pending user acceptance of the installed window size and
+  physical interaction. Existing release/external-client/security/display/
+  Spaces acceptance remains bounded/Pending as previously recorded.
+
+### 2026-12-24 — themed header and single-column settings gallery
+
+- Implemented: the selected Blue Sail or Sea Salt Rose family colors the full
+  content header, including title, page heading and application status. Gradient
+  variants use the same family's pale header color. The heading stays above the
+  scrolling controls; applied status remains passive, transparent and green.
+- Implemented: every original and classic theme example occupies one full-width
+  72-point row, with its candidate sample beside its label and swatches. Default
+  and minimum window size is now 740 × 640 logical points, with a 172-point
+  sidebar. Users can enlarge it. Settings build is 12; main remains 8.
+- Build Verified: formatting, the default Debug build and signed Safe bundle
+  verification passed (39/39 bundle steps). The reviewable package is
+  `zig-out/single-column-settings/Inkora.app`.
+- Test Verified: the core test gate retained its valid cache and all 15 UI tests
+  passed. Theme persistence now also verifies all four tinted headers, fixed
+  heading bounds and all 13 full-width, non-overlapping gallery rows. The full
+  page-scroll text/footer/navigation bounds checks passed at compact and enlarged
+  sizes with classic and original themes.
+- Test Verified: screenshot scripts regenerated the actual settings views at
+  1480 × 1280 pixels and the real bootstrap candidate samples in isolated
+  workspaces. The compact appearance, spelling and dictionary renders were
+  visually inspected. README assets and capture provenance use the new size.
+- Test Verified: four original themes passed eight-page native settings checks
+  at 740 × 640, 1040 × 750 and back (96 page/size checkpoints). Standalone mock
+  and real native candidate checks passed focus/click/geometry/lifetime checks
+  and zero extra frames during each 250 ms idle observation. An initial mock
+  run observed a changed foreground PID at its post-click checkpoint; the
+  standalone rerun passed. Logs are `.zig-cache/single-column-settings-*.log`,
+  `.zig-cache/single-column-readme-captures.log` and
+  `.zig-cache/single-column-settings-native/`.
+- Manually Verified: Pending installed layout acceptance by the user. No installed
+  application, input source or personal configuration was changed. Existing
+  external-client, security, display, Spaces and release gates remain bounded/
+  Pending as previously recorded.
+
+### 2026-12-24 — compact theme picker and solid candidate swatches
+
+- Implemented: the 67-point content header replaces the application/page titles
+  and introductory copy with the full selected theme name and four clickable
+  color circles. Original theme labels use their family and Clean/Gradient
+  treatment, without prototype codes. Header, passive applied status and footer
+  remain fixed while the single-column gallery scrolls.
+- Implemented: a header circle selects one exact family color for the live
+  candidate panel, Shift badge and miniature samples. Clean/Gradient changes
+  settings decoration only; the candidate renderer has no image-ramp dependency.
+  All four colors per family have tested 4.5:1 text/label/comment contrast. The
+  first Blue Sail color uses light text; other choices use dark text. Font,
+  opacity, accent-only selection and deferred native geometry remain intact.
+- Implemented: configuration version 7 persists `candidate.background_swatch`.
+  Older configurations default to the second swatch and retain their other
+  values; normal saves retain exact backups. Main/settings builds are 9/13 and
+  their configuration compatibility metadata is 7. The matching bundle must be
+  updated together. Playground exposes `--background-swatch 1..4` for diagnostics.
+- Build Verified: formatting, Debug build and signed Safe bundle verification
+  passed (39/39 steps). The package is `zig-out/solid-palette/Inkora.app`.
+- Test Verified: all 48 core and 16 UI tests passed. Coverage includes swatch
+  click/save/reload across all four themes, legacy defaults and invalid values,
+  compact header/card bounds, first-frame text pixels, every candidate swatch
+  in both layouts, solid Shift badges, and identical candidate pixels for the
+  clean/gradient versions of each family. Existing automatic-apply/passive-status
+  and short-scrollbar checks passed.
+- Test Verified: four themes passed read-only eight-page native settings checks
+  at compact/enlarged/restored sizes (96 checkpoints). Screenshot scripts
+  regenerated actual settings and real bootstrap candidate PNGs in isolated
+  workspaces. README now demonstrates the named picker and solid rose background.
+- Test Verified: all eight family/swatch combinations passed mock and real
+  native candidate diagnostics (16 runs), including clicks, focus retention,
+  geometry transitions, queued-close lifetime and zero extra candidate frames
+  during each bounded 250 ms idle observation. Four integration tests and the
+  real Rime probe passed. Real candidate PNG checksums match between each
+  family's clean/gradient settings treatments. Logs are
+  `.zig-cache/solid-palette-*.log`, `.zig-cache/solid-readme-captures.log` and
+  `.zig-cache/solid-palette-native/`.
+- Manually Verified: Pending installed theme/swatch acceptance and physical input
+  by the user. No installed app, personal configuration or input source was
+  changed. Existing external-client/security/display/Spaces/release acceptance
+  retains its previous bounded/Pending scope.

@@ -139,6 +139,13 @@ pub const RimeEngine = struct {
         return self.api.process_key.?(@backingInt(session), key.code, key.modifiers) != 0;
     }
 
+    /// Own a validated copy of this session's raw composition, not editor text.
+    pub fn getInput(self: *RimeEngine, session: core.SessionId) core.Error![]u8 {
+        try self.checkSession(session);
+        const get = try abi.require(self.api, "get_input");
+        return self.allocator.dupe(u8, try abi.utf8String(get(@backingInt(session))));
+    }
+
     /// Deep-copy data before freeing the foreign allocation, including OOM paths.
     pub fn getContext(self: *RimeEngine, session: core.SessionId) core.Error!core.Context {
         try self.checkSession(session);

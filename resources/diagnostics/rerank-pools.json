@@ -1,0 +1,248 @@
+[
+  {
+    "id": "work",
+    "category": "sentence",
+    "context": "",
+    "candidates": [
+      "我今天去伤斑",
+      "我今天去上班",
+      "我今天去商办"
+    ],
+    "gold": 1,
+    "coverage": [
+      true,
+      true,
+      true
+    ],
+    "trusted": [
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "id": "computer",
+    "category": "sentence",
+    "context": "",
+    "candidates": [
+      "请帮我打开电恼",
+      "请帮我打开电脑",
+      "请帮我大开电脑"
+    ],
+    "gold": 1,
+    "coverage": [
+      true,
+      true,
+      true
+    ],
+    "trusted": [
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "id": "weather",
+    "category": "sentence",
+    "context": "",
+    "candidates": [
+      "今天填起很好",
+      "今天天气很好",
+      "今天田七很好"
+    ],
+    "gold": 1,
+    "coverage": [
+      true,
+      true,
+      true
+    ],
+    "trusted": [
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "id": "learning",
+    "category": "sentence",
+    "context": "",
+    "candidates": [
+      "我喜欢学习中文",
+      "我喜欢雪习中文",
+      "我喜换学习中文"
+    ],
+    "gold": 0,
+    "coverage": [
+      true,
+      true,
+      true
+    ],
+    "trusted": [
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "id": "meeting",
+    "category": "sentence",
+    "context": "明天下午三点我们",
+    "candidates": [
+      "开会讨论项目",
+      "开回讨论项目",
+      "开会讨仑项目"
+    ],
+    "gold": 0,
+    "coverage": [
+      true,
+      true,
+      true
+    ],
+    "trusted": [
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "id": "mail",
+    "category": "sentence",
+    "context": "请把文件发到",
+    "candidates": [
+      "我的右箱",
+      "我的邮箱",
+      "我的油香"
+    ],
+    "gold": 1,
+    "coverage": [
+      true,
+      true,
+      true
+    ],
+    "trusted": [
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "id": "thanks",
+    "category": "sentence",
+    "context": "",
+    "candidates": [
+      "非常感谢你的帮助",
+      "非常敢谢你的帮住",
+      "飞常感谢你的帮助"
+    ],
+    "gold": 0,
+    "coverage": [
+      true,
+      true,
+      true
+    ],
+    "trusted": [
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "id": "xian",
+    "category": "segmentation",
+    "context": "暑假我们计划去陕西省会",
+    "candidates": [
+      "现",
+      "西安",
+      "先"
+    ],
+    "gold": 1,
+    "coverage": [
+      true,
+      true,
+      true
+    ],
+    "trusted": [
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "id": "trusted",
+    "category": "trusted",
+    "context": "这是一家很好的",
+    "candidates": [
+      "公司",
+      "公式"
+    ],
+    "gold": 0,
+    "coverage": [
+      true,
+      true
+    ],
+    "trusted": [
+      true,
+      false
+    ]
+  },
+  {
+    "id": "prefix",
+    "category": "partial",
+    "context": "",
+    "candidates": [
+      "中国",
+      "中",
+      "中国人"
+    ],
+    "gold": 0,
+    "coverage": [
+      true,
+      false,
+      false
+    ],
+    "trusted": [
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "id": "prefix_leader",
+    "category": "partial",
+    "context": "",
+    "candidates": [
+      "中",
+      "中国",
+      "中国人"
+    ],
+    "gold": 1,
+    "coverage": [
+      false,
+      true,
+      false
+    ],
+    "trusted": [
+      false,
+      false,
+      false
+    ]
+  },
+  {
+    "id": "out_of_pool",
+    "category": "ceiling",
+    "context": "",
+    "candidates": [
+      "我明天去公圆",
+      "我明天去公元"
+    ],
+    "gold": null,
+    "coverage": [
+      true,
+      true
+    ],
+    "trusted": [
+      false,
+      false
+    ]
+  }
+]

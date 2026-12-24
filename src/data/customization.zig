@@ -8,6 +8,8 @@ pub const Settings = struct {
     profile: @import("../core/ime_config.zig").Profile,
     fuzzy: @import("../core/fuzzy.zig").Settings = .{},
     dictionaries: dictionaries.Selection = .{},
+    english: @import("../core/typing.zig").English = .{},
+    typos: @import("../core/typing.zig").Typos = .{},
     /// Borrowed only during initialization. Never used for network access.
     downloads: ?[]const u8 = null,
 };
@@ -34,10 +36,17 @@ pub fn apply(allocator: std.mem.Allocator, guard: *workspace.Guard, shared: []co
             const owned = try std.mem.concat(allocator, u8, &.{ marker, data });
             defer allocator.free(owned);
             try writeManaged(allocator, io, dir, name, owned);
+            if (entry.characters != null) {
+                const characters = try dictionaries.readCharacters(allocator, io, root, index);
+                defer allocator.free(characters);
+                const managed = try std.mem.concat(allocator, u8, &.{ marker, characters });
+                defer allocator.free(managed);
+                try writeManaged(allocator, io, dir, "inkora_dicts/wanxiang_characters.dict.yaml", managed);
+            }
         };
         const composite = try dictionary(allocator, io, shared, settings);
         defer allocator.free(composite);
-        try writeManaged(allocator, io, dir, if (settings.profile == .ice) "inkora_ice.dict.yaml" else "inkora_pinyin.dict.yaml", composite);
+        try writeManaged(allocator, io, dir, if (settings.dictionaries.wanxiang) "inkora_wanxiang.dict.yaml" else if (settings.profile == .ice) "inkora_ice.dict.yaml" else "inkora_pinyin.dict.yaml", composite);
     }
     if (settings.profile == .ice) {
         try schema(allocator, io, dir, "rime_ice.custom.yaml", settings, false);
@@ -48,7 +57,7 @@ pub fn apply(allocator: std.mem.Allocator, guard: *workspace.Guard, shared: []co
 fn schema(allocator: std.mem.Allocator, io: std.Io, dir: std.Io.Dir, name: []const u8, settings: Settings, flypy: bool) !void {
     const previous = try readOptional(allocator, io, dir, name);
     defer if (previous) |bytes| allocator.free(bytes);
-    const active = settings.dictionaries.enabled() or (!flypy and settings.fuzzy.enabled());
+    const active = settings.dictionaries.enabled() or (!flypy and (settings.fuzzy.enabled() or settings.typos.enabled())) or (settings.profile == .ice and !std.meta.eql(settings.english, @import("../core/typing.zig").English{}));
     if (!active and (previous == null or !std.mem.startsWith(u8, previous.?, marker))) return;
     if (previous) |bytes| if (!std.mem.startsWith(u8, bytes, marker)) return error.CustomizationConflict;
     var out: std.Io.Writer.Allocating = .init(allocator);
@@ -58,16 +67,40 @@ fn schema(allocator: std.mem.Allocator, io: std.Io, dir: std.Io.Dir, name: []con
         // A user custom file shadows the shared one; retain all v3 adapters.
         const compatibility = ice.generated[3].data;
         const start = (std.mem.indexOf(u8, compatibility, "patch:\n") orelse unreachable) + "patch:\n".len;
-        try out.writer.writeAll(compatibility[start..]);
+        var lines = std.mem.splitScalar(u8, compatibility[start..], '\n');
+        while (lines.next()) |line| {
+            if (!std.meta.eql(settings.english, @import("../core/typing.zig").English{}) and std.mem.indexOf(u8, line, "engine/translators/@") != null) continue;
+            if (line.len != 0) try out.writer.print("{s}\n", .{line});
+        }
+        if (!std.meta.eql(settings.english, @import("../core/typing.zig").English{})) {
+            try out.writer.writeAll("  engine/translators:\n");
+            const translators = [_][]const u8{ "punct_translator", "script_translator", "lua_translator@*date_translator", "lua_translator@*lunar", "lua_translator@*uuid", "table_translator@custom_phrase", "table_translator@melt_eng", "table_translator@cn_en", "table_translator@radical_lookup", "lua_translator@*inkora_unicode", "lua_translator@*number_translator", "lua_translator@*inkora_calc", "lua_translator@*force_gc" };
+            for (translators, 0..) |translator, i| {
+                if ((i == 6 and !settings.english.words) or (i == 7 and !settings.english.mixed)) continue;
+                try out.writer.print("    - '{s}'\n", .{translator});
+            }
+            try out.writer.print("  melt_eng/enable_completion: {}\n", .{settings.english.completion});
+        }
+    }
+    if (settings.dictionaries.wanxiang) {
+        // Public Rime algebra normalizes spelling before the existing full/
+        // Flypy rules. The pinned dictionary bytes and weights stay unchanged.
+        try out.writer.writeAll("  speller/algebra/0+:\n    - 'xlit/āáǎàēéěèīíǐìōóǒòūúǔùüǖǘǚǜńňǹḿ/aaaaeeeeiiiioooouuuuvvvvvnnnm/'\n    - 'xform/[̄̀]//'\n    - 'xform/^ng$/eng/'\n    - 'xform/^n$/en/'\n    - 'xform/^m$/me/'\n");
     }
     if (!flypy) {
         const rules = try settings.fuzzy.patch(allocator);
         defer allocator.free(rules);
-        try out.writer.writeAll(rules);
+        // Both normalizing and fuzzy rules share one YAML append operation.
+        const header = "  speller/algebra/0+:\n";
+        try out.writer.writeAll(if (settings.dictionaries.wanxiang and std.mem.startsWith(u8, rules, header)) rules[header.len..] else rules);
+        const typos = try @import("../core/typing.zig").patch(allocator, settings.typos);
+        defer allocator.free(typos);
+        try out.writer.writeAll(typos);
     }
+    if (settings.profile == .ice and settings.dictionaries.wanxiang) try out.writer.writeAll("  radical_reverse_lookup/dictionary: inkora_wanxiang\n");
     if (settings.dictionaries.enabled()) {
         try out.writer.print("  translator/dictionary: {s}\n  translator/user_dict: {s}\n", .{
-            if (settings.profile == .ice) "inkora_ice" else "inkora_pinyin",
+            if (settings.dictionaries.wanxiang) "inkora_wanxiang" else if (settings.profile == .ice) "inkora_ice" else "inkora_pinyin",
             if (settings.profile == .ice) "rime_ice" else "pinyin_simp",
         });
     }
@@ -112,7 +145,11 @@ fn dictionary(allocator: std.mem.Allocator, io: std.Io, shared: []const u8, sett
     var out: std.Io.Writer.Allocating = .init(allocator);
     errdefer out.deinit();
     try out.writer.writeAll(marker);
-    if (settings.profile == .ice) {
+    if (settings.dictionaries.wanxiang) {
+        try out.writer.writeAll("# Wanxiang data by amzxyz and contributors, CC-BY-4.0.\n# Original source, LICENSE and hashes remain in the selected package.\n---\nname: inkora_wanxiang\nversion: '22fe0a7c'\nsort: by_weight\nuse_preset_vocabulary: false\nimport_tables:\n  - inkora_dicts/wanxiang_characters\n  - inkora_dicts/wanxiang\n");
+        for (dictionaries.catalog, 0..) |entry, index| if (index != 3 and settings.dictionaries.contains(index)) try out.writer.print("  - inkora_dicts/{s}\n", .{entry.id});
+        try out.writer.writeAll("...\n");
+    } else if (settings.profile == .ice) {
         var source = try std.Io.Dir.cwd().openDir(io, shared, .{ .follow_symlinks = false });
         defer source.close(io);
         const original = try dictionaries.regularBytes(allocator, io, source, "rime_ice.dict.yaml", 64 * 1024);
@@ -133,7 +170,7 @@ fn dictionary(allocator: std.mem.Allocator, io: std.Io, shared: []const u8, sett
 }
 
 fn readOptional(allocator: std.mem.Allocator, io: std.Io, dir: std.Io.Dir, name: []const u8) !?[]u8 {
-    return dictionaries.regularBytes(allocator, io, dir, name, 32 * 1024 * 1024) catch |err| switch (err) {
+    return dictionaries.regularBytes(allocator, io, dir, name, 128 * 1024 * 1024) catch |err| switch (err) {
         error.FileNotFound => null,
         else => return err,
     };

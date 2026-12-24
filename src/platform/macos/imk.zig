@@ -67,6 +67,7 @@ pub const Runtime = struct {
     app: *nanoui.App,
     io: std.Io,
     schema: [:0]const u8,
+    app_modes: inkora.typing.AppModes = inkora.typing.no_apps,
     session_defaults: ?inkora.ime_config.SessionDefaults = null,
     candidate_settings: inkora.ime_config.CandidateSettings = .{},
     /// Borrowed startup path; the process Init/arena outlives this runtime.
@@ -343,6 +344,12 @@ pub const Controller = struct {
         self.mode_hint.cancel();
         self.shift_gesture.cancel();
         self.failed_client = false;
+        // Public foreground-application metadata only; never ask the editor for text.
+        const workspace = objc.msg(objc.Object, objc.class("NSWorkspace"), "sharedWorkspace", .{});
+        if (objc.msg(?objc.Object, workspace, "frontmostApplication", .{})) |front| {
+            const identifier = objc.fromNSString(objc.msg(?objc.Object, front, "bundleIdentifier", .{}));
+            if (inkora.typing.asciiFor(self.runtime.app_modes, identifier)) |ascii| self.app.setAsciiMode(ascii) catch |err| self.runtime.report(err);
+        }
         if (self.runtime.security.enabled()) self.cancel() else self.publish();
     }
     pub fn deactivate(self: *Controller) void {

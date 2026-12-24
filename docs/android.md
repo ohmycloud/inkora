@@ -392,3 +392,25 @@ Pending, with explicit installation/enablement authorization:
   accessibility, 4 KiB/16 KiB devices, cold start, memory and battery behavior.
 
 No item in this device gate is inferred from host fixtures or Java compilation.
+
+## Ergonomics and explicit syllables (2026-12-24)
+
+The current keyboard adds private height/gap choices, full/left/right/floating
+widths, a floating drag handle inside the IME area and a bounded tablet width.
+The Layout menu selects explicit values. Candidate expansion presents the current
+page as a grid, preserving page-relative engine indexes and ordinary paging.
+It closes after commit or protected/direct-field interruption.
+
+Nine-key input now accepts explicit canonical syllable choices alongside digits.
+For `64426`, choose `ni` then `hao`, then select the word. Core checks that each
+choice matches the current unresolved digit prefix before replacing composition;
+choosing a syllable never commits. Stale view callbacks do nothing. The public
+static syllable accessor shares bootstrap's 415 codes with iOS without changing
+wire v1. No host surrounding text is read.
+
+Java compilation, a signed Safe arm64 APK, 97 JNI/editor host checkpoints and the
+mobile C ABI gate passed. The host JDK emitted five `-Xcheck:jni` warnings around
+object-method calls; the diagnostic continued to its successful result. This is
+recorded as an observed host diagnostic warning, not a claim about device JNI.
+Touch/editor/rotation and physical-device acceptance remain Pending. See
+[final acceptance](msime-delivery.md).

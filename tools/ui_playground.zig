@@ -46,6 +46,12 @@ const Options = struct {
             index += 1;
             if (index >= args.len) return error.InvalidArguments;
             const value = args[index];
+            if (std.mem.eql(u8, arg, "--background-swatch")) {
+                const swatch = std.fmt.parseInt(u8, value, 10) catch return error.InvalidArguments;
+                if (swatch < 1 or swatch > 4) return error.InvalidArguments;
+                result.settings.background_swatch = @fromBackingInt(@intCast(swatch - 1));
+                continue;
+            }
             if (std.mem.eql(u8, arg, "--snapshot")) result.snapshot = value else if (std.mem.eql(u8, arg, "--color-scheme")) result.settings.color_scheme = std.meta.stringToEnum(inkora.candidate_theme.Scheme, value) orelse return error.InvalidArguments else if (std.mem.eql(u8, arg, "--theme")) result.settings.appearance = std.meta.stringToEnum(candidate.Appearance, value) orelse return error.InvalidArguments else if (std.mem.eql(u8, arg, "--layout")) result.settings.layout = std.meta.stringToEnum(candidate.Layout, value) orelse return error.InvalidArguments else if (std.mem.eql(u8, arg, "--input")) result.input = value else if (std.mem.eql(u8, arg, "--user-data")) result.engine.user_data = value else if (std.mem.eql(u8, arg, "--shared-data")) result.engine.shared_data = value else if (std.mem.eql(u8, arg, "--schema")) result.engine.schema = value else if (std.mem.eql(u8, arg, "--font")) result.settings.font_family = value else if (std.mem.eql(u8, arg, "--font-size")) {
                 result.settings.font_size = try std.fmt.parseFloat(f32, value);
                 if (!std.math.isFinite(result.settings.font_size) or result.settings.font_size < 12 or result.settings.font_size > 36) return error.InvalidArguments;
@@ -66,7 +72,7 @@ pub fn main(init: std.process.Init) !void {
         var buffer: [1024]u8 = undefined;
         var out = std.Io.File.stdout().writer(init.io, &buffer);
         try out.interface.writeAll("Inkora Candidate Playground\n  --theme system|light|dark  --layout vertical|horizontal\n  --color-scheme ID         inkora, aqua, azure, luna, ink, apathy, mojave_dark, solarized_light, solarized_dark\n  --snapshot PATH           Render offscreen and exit\n  --rime --input PINYIN      Use the real Rime engine (isolated workspace)\n  --user-data PATH          Override the isolated Rime workspace\n  --shared-data PATH --schema ID --no-deploy\n  --font FAMILY --font-size 12..36\n  --native-check            Brief nonactivating panel / targeted in-process event checks\n");
-        try out.interface.writeAll("  --mode-hint chinese|english  Snapshot the compact input-mode badge\n");
+        try out.interface.writeAll("  Original schemes: blue_sail, sea_salt_rose, blue_sail_gradient, sea_salt_rose_gradient\n  --background-swatch 1..4   Solid candidate background from the selected family (default 2)\n  --mode-hint chinese|english  Snapshot the compact input-mode badge\n");
         return out.interface.flush();
     }
     if (options.rime) {

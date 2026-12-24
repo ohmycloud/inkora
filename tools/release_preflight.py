@@ -150,7 +150,7 @@ def preflight(bundle, architecture=None, minimum_macos=None):
         result["issues"].append("A code image or app signature failed verification")
     result["passed"] = not result["issues"]
     teams = {s["team_fingerprint"] for s in signatures}
-    executables = {a["executable"] for a in apps}
+    executables = {label(Path(p)) for p in inventory["executables"]}
     signed_for_distribution = integrity and len(teams) == 1 and None not in teams and all(
         s["developer_id_application"] and not s["ad_hoc"] and s["secure_timestamp"]
         and (s["path"] not in executables or s["hardened_runtime"]) for s in signatures)

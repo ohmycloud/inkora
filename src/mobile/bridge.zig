@@ -5,7 +5,7 @@ const App = inkora.App(inkora.RimeEngine);
 const allocator = std.heap.c_allocator;
 
 const Status = enum(c_int) { ok, invalid_argument, invalid_handle, wrong_thread, already_open, workspace_busy, engine_error, out_of_memory };
-const Client = struct { app: App };
+const Client = struct { app: App, nine_key: bool = false };
 
 /// One stable allocation owns its I/O backend, Rime runtime, guard and clients.
 /// All entry points except buffer_free are confined to this runtime's thread.
@@ -181,6 +181,16 @@ fn apply(client: *Client, action: u32, input: i32) ![]u8 {
             };
             try client.app.selectSchema(schema);
             try client.app.setAsciiMode(false);
+            client.nine_key = input == 1;
+        },
+        8 => {
+            if (!client.nine_key or input < 0 or try client.app.isAsciiMode()) return error.InvalidArgument;
+            const original = try client.app.backend.getInput(client.app.session);
+            defer allocator.free(original);
+            const replacement = try inkora.nine_key.refine(allocator, original, @intCast(input));
+            defer allocator.free(replacement);
+            try client.app.clear();
+            for (replacement) |ch| if (!try client.app.processKey(.{ .code = ch })) return error.InvalidArgument;
         },
         else => return error.InvalidArgument,
     }
@@ -201,4 +211,20 @@ fn validKey(input: i32) bool {
 
 pub export fn inkora_mobile_buffer_free(bytes: ?[*]u8, size: usize) void {
     if (bytes) |data| allocator.free(data[0..size]);
+}
+
+/// Read-only static public spelling data. Borrowed for the library lifetime;
+/// valid concurrently and independent of any runtime or client handle.
+pub export fn inkora_mobile_syllable_count() u32 {
+    return inkora.nine_key.count;
+}
+pub export fn inkora_mobile_syllable(index: u32, text: ?*?[*]const u8, length: ?*usize) c_int {
+    const out = text orelse return @backingInt(Status.invalid_argument);
+    const size = length orelse return @backingInt(Status.invalid_argument);
+    out.* = null;
+    size.* = 0;
+    const word = inkora.nine_key.syllable(index) orelse return @backingInt(Status.invalid_argument);
+    out.* = word.ptr;
+    size.* = word.len;
+    return 0;
 }

@@ -45,7 +45,7 @@ pub const CandidateWindow = struct {
             .light => false,
             .dark => true,
         };
-        const palette = themes.resolve(self.settings.color_scheme, follows_dark);
+        const palette = themes.resolveCandidate(self.settings.color_scheme, follows_dark, self.settings.background_swatch);
         const dark = if (self.settings.color_scheme == .inkora) follows_dark else themes.metadata(self.settings.color_scheme).dark;
         const ctx = self.model.context orelse return;
         if (ctx.candidates.len == 0) {
@@ -55,20 +55,19 @@ pub const CandidateWindow = struct {
                 ui.row(c, .{
                     .width = .{ .px = hint_size.w - 2 * inset },
                     .height = .{ .px = hint_size.h - 2 * inset },
-                    .padding = .xy(12, 10),
-                    .gap = 10,
-                    .align_items = .center,
                     .radius = self.settings.radius,
                     .background = color(palette.background),
                     .border = color(palette.border),
                     .shadow = .{ .color = ui.Color.black.alpha(0.12), .blur = 10, .y = 3 },
                 });
+                ui.row(c, .{ .width = .fill, .height = .fill, .padding = .xy(12, 10), .gap = 10, .align_items = .center });
                 ui.column(c, .{ .width = .{ .px = 32 }, .height = .{ .px = 32 }, .align_items = .center, .justify = .center, .radius = 8, .background = color(palette.selected_background) });
                 ui.text(c, if (mode == .chinese) "中" else "英", .{ .size = 20, .weight = .semibold, .color = color(palette.selected_text) });
                 ui.end(c);
                 ui.column(c, .{ .gap = 2 });
                 ui.text(c, mode.label(), .{ .size = 14, .weight = .semibold, .color = color(palette.text) });
                 ui.text(c, "⇧ Shift", .{ .size = 10, .color = color(palette.comment) });
+                ui.end(c);
                 ui.end(c);
                 ui.end(c);
                 ui.end(c);
@@ -123,12 +122,12 @@ pub const CandidateWindow = struct {
         ui.column(c, .{
             .width = .{ .px = self.desired.w - 2 * inset },
             .height = .{ .px = body_height },
-            .padding = .all(padding),
             .radius = self.settings.radius,
             .background = color(palette.background).alpha(std.math.clamp(self.settings.opacity, 0.5, 1)),
             .border = color(palette.border),
             .shadow = .{ .color = ui.Color.black.alpha(if (dark) 0.22 else 0.12), .blur = 10, .y = 3 },
         });
+        ui.column(c, .{ .width = .fill, .height = .fill, .padding = .all(padding) });
         ui.column(c, .{ .width = .fill, .height = .fill, .scroll = natural_height > body_height, .clip = true, .scroll_bar = false });
         if (horizontal) ui.row(c, .{ .gap = 4, .height = .{ .px = row_height } });
         line_width = 0;
@@ -179,6 +178,7 @@ pub const CandidateWindow = struct {
             ui.text(c, mode.label(), .{ .size = 11, .color = color(palette.preedit), .line_height = 18 });
             ui.end(c);
         }
+        ui.end(c);
         ui.end(c);
         ui.end(c);
 

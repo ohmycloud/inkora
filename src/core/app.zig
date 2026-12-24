@@ -8,6 +8,7 @@ pub fn App(comptime Backend: type) type {
         backend: *Backend,
         session: engine.SessionId,
         active: bool = true,
+        offline_glosses: bool = false,
 
         const Self = @This();
 
@@ -53,7 +54,10 @@ pub fn App(comptime Backend: type) type {
 
         pub fn context(self: *Self) engine.Error!engine.Context {
             try self.ensureActive();
-            return self.backend.getContext(self.session);
+            var snapshot = try self.backend.getContext(self.session);
+            errdefer snapshot.deinit();
+            if (self.offline_glosses) try @import("gloss.zig").decorate(&snapshot);
+            return snapshot;
         }
 
         pub fn selectCandidate(self: *Self, index: usize) engine.Error!void {
@@ -91,6 +95,7 @@ pub fn App(comptime Backend: type) type {
         }
 
         pub fn configure(self: *Self, defaults: @import("ime_config.zig").SessionDefaults) engine.Error!void {
+            self.offline_glosses = defaults.offline_glosses;
             try self.setOption("traditionalization", defaults.traditional);
             try self.setOption("emoji", defaults.emoji);
             try self.setAsciiMode(defaults.ascii);
@@ -142,4 +147,29 @@ test "equals and minus page Chinese candidates without swallowing symbols or sho
     try testing.expectEqual(@as(usize, 0), backend.page);
     try testing.expectEqualStrings("nihao", backend.input[0..backend.length]);
     try testing.expect((try client.takeCommit()) == null);
+}
+
+test "offline gloss comments never change candidate identity or committed text" {
+    const t = @import("std").testing;
+    const Mock = @import("mock_engine.zig").MockEngine;
+    var backend = Mock.initialize(t.allocator);
+    defer backend.deinitialize();
+    var client = try App(Mock).init(&backend, "mock_pinyin");
+    defer client.deinit();
+    try client.typePinyin("nihao");
+    client.offline_glosses = true;
+    var decorated = try client.context();
+    defer decorated.deinit();
+    try t.expectEqualStrings("Hello", decorated.candidates[3].text);
+    try t.expect(@import("std").mem.indexOf(u8, decorated.candidates[3].comment, "你好") != null);
+    try client.selectCandidate(3);
+    const committed = (try client.takeCommit()).?;
+    defer t.allocator.free(committed);
+    try t.expectEqualStrings("Hello", committed);
+    try t.expect((try client.takeCommit()) == null);
+    try client.typePinyin("nihao");
+    client.offline_glosses = false;
+    var plain = try client.context();
+    defer plain.deinit();
+    try t.expectEqualStrings("English", plain.candidates[3].comment);
 }

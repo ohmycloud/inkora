@@ -4,9 +4,48 @@ A Chinese input method for macOS, built with Zig, librime, nanoui and
 InputMethodKit. Input processing and learning stay on your device.
 
 - Native candidate panel, configurable appearance and Rime color presets.
+- Blue Sail and Sea Salt Rose themes with four solid candidate colors per family.
 - Native settings with configuration backups and previews.
+- Automatic configuration saving/application with visible progress and short scrollers.
 - Independent client sessions and protected-input handling.
 - Built-in Rime Ice full pinyin/Flypy, fuzzy spelling and optional dictionary downloads.
+- Wanxiang character/base vocabulary can replace the primary Chinese dictionary,
+  retaining existing full/Flypy keys and private learning. See the
+  [default-vocabulary workflow](docs/dictionaries.md#wanxiang-as-the-default-chinese-vocabulary).
+
+## Screenshots
+
+Native macOS settings, configurable candidate panels, and spelling tools.
+Click any image to view it at full resolution.
+
+[Blue Sail and Sea Salt Rose](docs/rime-themes.md#original-light-designs) each offer
+clean or soft-gradient settings decoration and solid-color candidate panels.
+
+<p align="center">
+  <a href="docs/screenshots/appearance.png"><img src="docs/screenshots/appearance.png" alt="Inkora appearance settings with a horizontal candidate preview and theme palettes" width="740"></a>
+</p>
+
+<table>
+  <tr>
+    <th align="left">Light candidates</th>
+    <th align="left">Dark candidates</th>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><a href="docs/screenshots/candidates-light.png"><img src="docs/screenshots/candidates-light.png" alt="Real librime nihao candidates in Inkora's light theme" width="100%"></a></td>
+    <td width="50%" valign="top"><a href="docs/screenshots/candidates-dark.png"><img src="docs/screenshots/candidates-dark.png" alt="Real librime nihao candidates in Inkora's dark theme" width="100%"></a></td>
+  </tr>
+  <tr>
+    <th align="left">Fuzzy pinyin &amp; spelling correction</th>
+    <th align="left">Dictionary management</th>
+  </tr>
+  <tr>
+    <td valign="top"><a href="docs/screenshots/fuzzy.png"><img src="docs/screenshots/fuzzy.png" alt="Directional fuzzy-pinyin and spelling-correction controls" width="100%"></a></td>
+    <td valign="top"><a href="docs/screenshots/dictionary.png"><img src="docs/screenshots/dictionary.png" alt="Built-in Ice vocabulary, offline glosses and optional dictionary downloads" width="100%"></a></td>
+  </tr>
+</table>
+
+Settings use a fixed demo profile; the candidate panels show an actual librime
+conversion. [Capture details and regeneration](docs/screenshots/README.md).
 
 ## Build
 
@@ -63,14 +102,20 @@ bundle now includes its pinned data and notices; public redistribution review
 continues. Settings can download and verify optional vocabulary without installing
 another input source. See [spelling and dictionaries](docs/dictionaries.md).
 
+The MSIME-inspired implementation adds explicit English/typo/app preferences,
+optional offline starter glosses, mobile layout/selection controls and an isolated
+model experiment. See [delivery and final acceptance](docs/msime-delivery.md).
+
 ## Documentation
 
+- [Automatic settings and progress](docs/preferences.md)
 - [Development and installation](docs/development.md)
 - [Architecture](docs/architecture.md)
 - [Android keyboard development](docs/android.md)
 - [iOS keyboard development](docs/ios.md)
 - [Rime Ice setup](docs/phase4-data.md)
 - [Roadmap and verification status](docs/roadmap.md)
+- [MSIME comparison and proposed adoption stages](docs/msime-research.md)
 - [Portable test bundles](docs/portable-bundle.md) · [Release preflight](docs/release-preflight.md)
 
 Original code: [MIT](LICENSE). Dependencies and data retain their own licenses;
